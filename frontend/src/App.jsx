@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000/api/generate-trip";
+const API_URL = "https://prayaan-v6yg.onrender.com/api/generate-trip";
 
 const LANGUAGES = [
   "English",
