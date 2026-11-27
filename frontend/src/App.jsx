@@ -1,21 +1,72 @@
 import { useState } from "react";
 import "./App.css";
 
+const API_URL = "http://127.0.0.1:8000/api/generate-trip";
+
+const LANGUAGES = [
+  "English",
+  "Telugu",
+  "Hindi",
+  "Tamil",
+  "Kannada",
+  "Malayalam",
+  "Bengali",
+  "Marathi",
+  "Gujarati",
+  "Punjabi",
+  "Odia",
+  "Assamese",
+  "Urdu",
+  "Sanskrit",
+  "Spanish",
+  "French",
+  "German",
+  "Portuguese",
+  "Italian",
+  "Dutch",
+  "Russian",
+  "Ukrainian",
+  "Polish",
+  "Arabic",
+  "Hebrew",
+  "Persian",
+  "Turkish",
+  "Chinese",
+  "Japanese",
+  "Korean",
+  "Thai",
+  "Vietnamese",
+  "Indonesian",
+  "Malay",
+  "Filipino",
+  "Swahili",
+  "Greek",
+  "Swedish",
+  "Norwegian",
+  "Danish",
+  "Finnish",
+  "Czech",
+  "Romanian",
+  "Hungarian",
+  "Nepali",
+  "Sinhala",
+  "Burmese",
+  "Khmer",
+  "Lao",
+];
+
 const getLocalDateString = (date) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 };
 
 const formatDate = (dateString) => {
   if (!dateString) return "";
-
   const [year, month, day] = dateString.split("-").map(Number);
-  const date = new Date(year, month - 1, day);
 
-  return date.toLocaleDateString("en-IN", {
+  return new Date(year, month - 1, day).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -28,14 +79,9 @@ const getTripDuration = (startDate, endDate) => {
   const start = new Date(`${startDate}T00:00:00`);
   const end = new Date(`${endDate}T00:00:00`);
 
-  const difference = Math.round(
-    (end - start) / (1000 * 60 * 60 * 24)
-  );
-
-  return Math.max(1, difference + 1);
+  return Math.max(1, Math.round((end - start) / 86400000) + 1);
 };
 
-// Reusable Calendar Component
 function DateCalendar({
   calendarType,
   activeCalendar,
@@ -60,39 +106,14 @@ function DateCalendar({
     zIndex: 20,
   };
 
-  const calendarButtonStyle = {
-    border: "none",
-    background: "transparent",
-    cursor: "pointer",
-    color: "#25352c",
-    fontSize: "21px",
-    padding: "5px 10px",
-  };
-
-  const dayButtonStyle = {
-    width: "36px",
-    height: "36px",
-    border: "none",
-    borderRadius: "50%",
-    background: "transparent",
-    color: "#25352c",
-    cursor: "pointer",
-    fontSize: "13px",
-  };
-
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
-
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
   const startingDay = (firstDay.getDay() + 6) % 7;
-
   const calendarDays = [];
 
-  for (let i = 0; i < startingDay; i++) {
-    calendarDays.push(null);
-  }
-
+  for (let i = 0; i < startingDay; i++) calendarDays.push(null);
   for (let day = 1; day <= lastDay.getDate(); day++) {
     calendarDays.push(new Date(year, month, day));
   }
@@ -103,9 +124,7 @@ function DateCalendar({
   return (
     <div className="form-group" style={{ position: "relative" }}>
       <label>
-        {calendarType === "departure"
-          ? "Departure Date"
-          : "Return Date"}
+        {calendarType === "departure" ? "Departure Date" : "Return Date"}
       </label>
 
       <input
@@ -133,9 +152,15 @@ function DateCalendar({
           >
             <button
               type="button"
-              style={calendarButtonStyle}
+              style={{
+                border: "none",
+                background: "transparent",
+                cursor: "pointer",
+                color: "#25352c",
+                fontSize: "21px",
+                padding: "5px 10px",
+              }}
               onClick={() => changeMonth(-1)}
-              aria-label="Previous month"
             >
               ‹
             </button>
@@ -149,9 +174,15 @@ function DateCalendar({
 
             <button
               type="button"
-              style={calendarButtonStyle}
+              style={{
+                border: "none",
+                background: "transparent",
+                cursor: "pointer",
+                color: "#25352c",
+                fontSize: "21px",
+                padding: "5px 10px",
+              }}
               onClick={() => changeMonth(1)}
-              aria-label="Next month"
             >
               ›
             </button>
@@ -166,20 +197,18 @@ function DateCalendar({
               marginBottom: "8px",
             }}
           >
-            {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(
-              (day) => (
-                <span
-                  key={day}
-                  style={{
-                    fontSize: "11px",
-                    color: "#888",
-                    fontWeight: "600",
-                  }}
-                >
-                  {day}
-                </span>
-              )
-            )}
+            {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => (
+              <span
+                key={day}
+                style={{
+                  fontSize: "11px",
+                  color: "#888",
+                  fontWeight: "600",
+                }}
+              >
+                {day}
+              </span>
+            ))}
           </div>
 
           <div
@@ -191,9 +220,7 @@ function DateCalendar({
             }}
           >
             {calendarDays.map((date, index) => {
-              if (!date) {
-                return <span key={`empty-${index}`} />;
-              }
+              if (!date) return <span key={`empty-${index}`} />;
 
               const dateString = getLocalDateString(date);
               const isSelected = dateString === selectedValue;
@@ -210,26 +237,18 @@ function DateCalendar({
                   disabled={isDisabled}
                   onClick={() => selectDate(date)}
                   style={{
-                    ...dayButtonStyle,
-                    background: isSelected
-                      ? "#234d38"
-                      : "transparent",
+                    width: "36px",
+                    height: "36px",
+                    border: "none",
+                    borderRadius: "50%",
+                    background: isSelected ? "#234d38" : "transparent",
                     color: isSelected
                       ? "#fff"
                       : isDisabled
                         ? "#c8c8c8"
                         : "#25352c",
                     cursor: isDisabled ? "not-allowed" : "pointer",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isDisabled && !isSelected) {
-                      e.currentTarget.style.background = "#edf2ed";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.background = "transparent";
-                    }
+                    fontSize: "13px",
                   }}
                 >
                   {date.getDate()}
@@ -251,13 +270,21 @@ function App() {
   const [endDate, setEndDate] = useState("");
   const [budget, setBudget] = useState("");
 
-  // Custom Calendar
+  // Language Selection
+  const [language, setLanguage] = useState("English");
+
+  // Calendar
   const [activeCalendar, setActiveCalendar] = useState("");
   const [visibleMonth, setVisibleMonth] = useState(new Date());
 
-  // Step navigation
+  // Navigation
   const [step, setStep] = useState(1);
   const [showResults, setShowResults] = useState(false);
+
+  // AI integration states
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiItinerary, setAiItinerary] = useState("");
+  const [apiError, setApiError] = useState("");
 
   // Step 2 - Traveller Details
   const [travellers, setTravellers] = useState("1");
@@ -289,7 +316,6 @@ function App() {
     });
   };
 
-  // Open calendar
   const openCalendar = (calendarType) => {
     setActiveCalendar(calendarType);
 
@@ -331,15 +357,10 @@ function App() {
     if (activeCalendar === "departure") {
       setStartDate(selectedDate);
 
-      if (endDate && endDate < selectedDate) {
-        setEndDate("");
-      }
+      if (endDate && endDate < selectedDate) setEndDate("");
 
       setActiveCalendar("return");
-
-      setVisibleMonth(
-        new Date(date.getFullYear(), date.getMonth(), 1)
-      );
+      setVisibleMonth(new Date(date.getFullYear(), date.getMonth(), 1));
     } else if (activeCalendar === "return") {
       setEndDate(selectedDate);
       setActiveCalendar("");
@@ -383,6 +404,11 @@ function App() {
 
     if (!budget || Number(budget) <= 0) {
       alert("Please enter your total trip budget.");
+      return;
+    }
+
+    if (!LANGUAGES.includes(language.trim())) {
+      alert("Please select a language from the suggestions.");
       return;
     }
 
@@ -438,84 +464,71 @@ function App() {
     scrollToPlanner();
   };
 
-  // Demo itinerary content based on selected travel style
-  const getActivitySuggestions = () => {
-    const suggestions = {
-      Relaxing: [
-        "Enjoy a relaxed breakfast and explore the local surroundings.",
-        "Spend time at a peaceful scenic location.",
-        "Enjoy a leisurely evening and local atmosphere.",
-      ],
-      Adventure: [
-        "Start the day with an outdoor adventure activity.",
-        "Explore an exciting nature or adventure experience.",
-        "Enjoy an evening walk and discover the surroundings.",
-      ],
-      Sightseeing: [
-        "Explore popular attractions and local landmarks.",
-        "Discover the destination's famous sights and viewpoints.",
-        "Spend the evening exploring local streets and attractions.",
-      ],
-      Spiritual: [
-        "Visit an important spiritual or peaceful location.",
-        "Explore local heritage and places of spiritual interest.",
-        "Spend some quiet time and enjoy the peaceful surroundings.",
-      ],
-      "Nature & Wildlife": [
-        "Explore a natural landscape or nearby green space.",
-        "Discover local nature and wildlife experiences.",
-        "Enjoy a scenic outdoor experience.",
-      ],
+  // Connect React frontend to FastAPI + Gemini backend
+  const handleGenerateTrip = async () => {
+    setIsGenerating(true);
+    setApiError("");
+    setAiItinerary("");
+
+    const tripData = {
+      from_location: fromLocation.trim(),
+      destination: destination.trim(),
+      departure_date: startDate,
+      return_date: endDate,
+      budget: Number(budget),
+      travellers: Number(totalTravellers),
+      travelling_with: tripType,
+      travel_style: travelStyle,
+      stay_type: stayPreference,
+      transport: transportPreference,
+      language: language,
     };
 
-    return suggestions[travelStyle] || suggestions.Sightseeing;
-  };
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(tripData),
+      });
 
-  const getItinerary = () => {
-    const activities = getActivitySuggestions();
+      const data = await response.json();
 
-    return Array.from({ length: tripDuration }, (_, index) => ({
-      day: index + 1,
-      title:
-        index === 0
-          ? "Arrival & Exploration"
-          : index === tripDuration - 1
-            ? "Final Day & Departure"
-            : `Explore ${destination}`,
-      morning: activities[index % activities.length],
-      afternoon:
-        index === tripDuration - 1
-          ? "Enjoy your remaining time and prepare for your return journey."
-          : "Take a break for lunch and continue exploring the destination.",
-      evening:
-        index === tripDuration - 1
-          ? "Complete your checkout and begin your return journey."
-          : activities[(index + 1) % activities.length],
-    }));
-  };
+      if (!response.ok) {
+        throw new Error(
+          data.detail || "Unable to generate your trip. Please try again."
+        );
+      }
 
-  // Demo budget distribution
-  const getBudgetBreakdown = () => {
-    const total = Number(budget) || 0;
+      if (!data.success || !data.itinerary) {
+        throw new Error("AI returned an empty itinerary. Please try again.");
+      }
 
-    return [
-      { label: "Stay", percentage: 35, amount: total * 0.35 },
-      { label: "Transport", percentage: 25, amount: total * 0.25 },
-      { label: "Food", percentage: 25, amount: total * 0.25 },
-      { label: "Activities", percentage: 15, amount: total * 0.15 },
-    ];
-  };
+      setAiItinerary(data.itinerary);
+      setShowResults(true);
+      scrollToPlanner();
+    } catch (error) {
+      console.error("PRAYAAN API Error:", error);
 
-  const formatCurrency = (amount) =>
-    `₹${Math.round(amount).toLocaleString("en-IN")}`;
-
-  const handleGenerateTrip = () => {
-    setShowResults(true);
-    scrollToPlanner();
+      if (error instanceof TypeError) {
+        setApiError(
+          "Backend server tho connect avvalekapothunnam. Backend running lo undho check chesi try again cheyyandi."
+        );
+      } else {
+        setApiError(
+          error.message || "Something went wrong. Please try again."
+        );
+      }
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleBackToSummary = () => {
     setShowResults(false);
+    setApiError("");
     scrollToPlanner();
   };
 
@@ -538,11 +551,17 @@ function App() {
     setTransportPreference("");
     setActiveCalendar("");
 
+    setAiItinerary("");
+    setApiError("");
+    setIsGenerating(false);
+
+    // Language preference is preserved for the next trip.
+
     scrollToPlanner();
   };
 
-  const itinerary = getItinerary();
-  const budgetBreakdown = getBudgetBreakdown();
+  const formatCurrency = (amount) =>
+    `₹${Math.round(amount).toLocaleString("en-IN")}`;
 
   const resultCardStyle = {
     background: "rgba(255,255,255,0.78)",
@@ -587,9 +606,7 @@ function App() {
           <div className="hero-slide slide-three"></div>
         </div>
 
-        <p className="tagline">
-          TRAVEL SMARTER. TRAVEL BETTER.
-        </p>
+        <p className="tagline">TRAVEL SMARTER. TRAVEL BETTER.</p>
 
         <h1>
           Every journey
@@ -610,9 +627,10 @@ function App() {
           <div className="preview-content">
             <span className="preview-label">COMING UP NEXT</span>
             <h3>Plan Your Next Adventure</h3>
-            <p>Choose your starting point, destination, dates and budget</p>
+            <p>
+              Choose your starting point, destination, dates and budget
+            </p>
           </div>
-
           <span className="preview-arrow">↓</span>
         </a>
       </main>
@@ -741,7 +759,6 @@ function App() {
                 </div>
               </div>
 
-              {/* FROM AND TO */}
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="from-location">FROM</label>
@@ -804,6 +821,40 @@ function App() {
                 />
               </div>
 
+              {/* NEW - LANGUAGE SELECTION */}
+              <div className="form-group">
+                <label htmlFor="language">
+                  Select Your Preferred Language
+                </label>
+
+                <input
+                  type="text"
+                  id="language"
+                  list="prayaan-languages"
+                  placeholder="Search and select your language"
+                  value={language}
+                  autoComplete="off"
+                  onChange={(e) => setLanguage(e.target.value)}
+                />
+
+                <datalist id="prayaan-languages">
+                  {LANGUAGES.map((item) => (
+                    <option key={item} value={item} />
+                  ))}
+                </datalist>
+
+                <p
+                  style={{
+                    color: "#718075",
+                    fontSize: "12px",
+                    marginTop: "7px",
+                  }}
+                >
+                  PRAYAAN AI will generate your trip itinerary in this
+                  language.
+                </p>
+              </div>
+
               <button
                 className="planner-submit"
                 onClick={handleStartPlanning}
@@ -849,16 +900,11 @@ function App() {
                     setExactTravellers("");
                   }}
                 >
-                  <option value="1">1 Traveller</option>
-                  <option value="2">2 Travellers</option>
-                  <option value="3">3 Travellers</option>
-                  <option value="4">4 Travellers</option>
-                  <option value="5">5 Travellers</option>
-                  <option value="6">6 Travellers</option>
-                  <option value="7">7 Travellers</option>
-                  <option value="8">8 Travellers</option>
-                  <option value="9">9 Travellers</option>
-                  <option value="10">10 Travellers</option>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <option key={i + 1} value={String(i + 1)}>
+                      {i + 1} {i === 0 ? "Traveller" : "Travellers"}
+                    </option>
+                  ))}
                   <option value="10+">10+ Travellers</option>
                 </select>
               </div>
@@ -1054,7 +1100,6 @@ function App() {
                   <label>FROM</label>
                   <p>{fromLocation || "Not entered"}</p>
                 </div>
-
                 <div className="form-group">
                   <label>TO</label>
                   <p>{destination || "Not entered"}</p>
@@ -1066,7 +1111,6 @@ function App() {
                   <label>Departure Date</label>
                   <p>{formatDate(startDate) || "Not selected"}</p>
                 </div>
-
                 <div className="form-group">
                   <label>Return Date</label>
                   <p>{formatDate(endDate) || "Not selected"}</p>
@@ -1075,11 +1119,12 @@ function App() {
 
               <div className="form-group">
                 <label>Total Trip Budget</label>
-                <p>
-                  {budget
-                    ? `₹${Number(budget).toLocaleString("en-IN")}`
-                    : "Not entered"}
-                </p>
+                <p>{formatCurrency(Number(budget))}</p>
+              </div>
+
+              <div className="form-group">
+                <label>Preferred Language</label>
+                <p>{language}</p>
               </div>
 
               <div className="form-group">
@@ -1107,12 +1152,46 @@ function App() {
                 <p>{transportPreference || "Not selected"}</p>
               </div>
 
+              {apiError && (
+                <div
+                  role="alert"
+                  style={{
+                    background: "#fff0ed",
+                    border: "1px solid #e5aaa0",
+                    borderRadius: "12px",
+                    padding: "14px",
+                    color: "#9b3024",
+                    marginBottom: "16px",
+                    fontSize: "14px",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <strong>Trip generation failed</strong>
+                  <p>{apiError}</p>
+                </div>
+              )}
+
               <button
                 className="planner-submit"
                 onClick={handleGenerateTrip}
+                disabled={isGenerating}
+                style={{
+                  opacity: isGenerating ? 0.7 : 1,
+                  cursor: isGenerating ? "not-allowed" : "pointer",
+                }}
               >
-                Generate My Trip <span>→</span>
+                {isGenerating ? "Generating Your Trip..." : "Generate My Trip"}
+                {!isGenerating && <span>→</span>}
               </button>
+
+              {isGenerating && (
+                <p
+                  className="planner-note"
+                  style={{ marginTop: "15px" }}
+                >
+                  PRAYAAN AI is preparing your itinerary. Please wait...
+                </p>
+              )}
 
               <button
                 type="button"
@@ -1126,6 +1205,7 @@ function App() {
                   border: "1px solid rgba(255,255,255,0.85)",
                 }}
                 onClick={handleBackToPreferences}
+                disabled={isGenerating}
               >
                 ← Back
               </button>
@@ -1137,7 +1217,7 @@ function App() {
           </>
         )}
 
-        {/* TRIP PLAN RESULTS PAGE */}
+        {/* AI TRIP PLAN RESULTS PAGE */}
         {showResults && (
           <div
             style={{
@@ -1147,26 +1227,9 @@ function App() {
           >
             <div className="section-heading">
               <p className="tagline">YOUR JOURNEY STARTS HERE</p>
-              <h2>Your Trip Plan</h2>
+              <h2>Your AI Trip Plan</h2>
               <p>
-                Here's a demo travel plan based on your preferences.
-              </p>
-            </div>
-
-            {/* Demo Notice */}
-            <div
-              style={{
-                ...resultCardStyle,
-                borderLeft: "4px solid #c49a62",
-              }}
-            >
-              <p style={{ ...resultTextStyle, fontWeight: "600" }}>
-                Demo itinerary
-              </p>
-              <p style={resultTextStyle}>
-                This is a sample plan. Specific attractions, bookings,
-                routes and live prices will be added when we connect
-                the travel data and AI services.
+                PRAYAAN AI created this itinerary based on your preferences.
               </p>
             </div>
 
@@ -1198,15 +1261,13 @@ function App() {
               >
                 {[
                   { label: "Duration", value: `${tripDuration} Days` },
-                  {
-                    label: "Travellers",
-                    value: `${totalTravellers} People`,
-                  },
+                  { label: "Travellers", value: `${totalTravellers} People` },
                   {
                     label: "Total Budget",
                     value: formatCurrency(Number(budget)),
                   },
                   { label: "Travel Style", value: travelStyle },
+                  { label: "Language", value: language },
                 ].map((item) => (
                   <div
                     key={item.label}
@@ -1262,141 +1323,48 @@ function App() {
               </div>
             </div>
 
-            {/* Day-wise Itinerary */}
+            {/* Actual Gemini AI Response */}
             <div style={resultCardStyle}>
-              <h3 style={resultHeadingStyle}>Your Day-wise Itinerary</h3>
-
-              <p style={{ ...resultTextStyle, marginBottom: "20px" }}>
-                A sample daily structure for your journey from {fromLocation} to {destination}.
-              </p>
-
-              {itinerary.map((day) => (
-                <div
-                  key={day.day}
-                  style={{
-                    padding: "18px",
-                    marginBottom: "14px",
-                    background: "rgba(35,77,56,0.06)",
-                    borderRadius: "14px",
-                    borderLeft: "3px solid #c49a62",
-                  }}
-                >
-                  <p
-                    style={{
-                      color: "#a47b46",
-                      fontSize: "12px",
-                      fontWeight: "700",
-                      marginBottom: "6px",
-                    }}
-                  >
-                    DAY {day.day}
-                  </p>
-
-                  <h4
-                    style={{
-                      color: "#234d38",
-                      fontSize: "18px",
-                      marginBottom: "14px",
-                    }}
-                  >
-                    {day.title}
-                  </h4>
-
-                  <div style={{ display: "grid", gap: "12px" }}>
-                    <p style={resultTextStyle}>
-                      <strong>☀ Morning</strong>
-                      <br />
-                      {day.morning}
-                    </p>
-
-                    <p style={resultTextStyle}>
-                      <strong>🌤 Afternoon</strong>
-                      <br />
-                      {day.afternoon}
-                    </p>
-
-                    <p style={resultTextStyle}>
-                      <strong>🌙 Evening</strong>
-                      <br />
-                      {day.evening}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Budget Breakdown */}
-            <div style={resultCardStyle}>
-              <h3 style={resultHeadingStyle}>Estimated Budget Breakdown</h3>
+              <h3 style={resultHeadingStyle}>
+                Your AI-Generated Itinerary
+              </h3>
 
               <p style={{ ...resultTextStyle, marginBottom: "18px" }}>
-                Sample allocation of your total trip budget.
+                Generated by PRAYAAN AI in {language}.
               </p>
-
-              {budgetBreakdown.map((item) => (
-                <div key={item.label} style={{ marginBottom: "18px" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: "10px",
-                      marginBottom: "7px",
-                    }}
-                  >
-                    <strong style={{ color: "#34483a", fontSize: "14px" }}>
-                      {item.label}
-                    </strong>
-
-                    <span style={{ color: "#536257", fontSize: "14px" }}>
-                      {formatCurrency(item.amount)} ({item.percentage}%)
-                    </span>
-                  </div>
-
-                  <div
-                    style={{
-                      height: "9px",
-                      background: "#e8e9e3",
-                      borderRadius: "20px",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: `${item.percentage}%`,
-                        height: "100%",
-                        background: "#52765d",
-                        borderRadius: "20px",
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
 
               <div
                 style={{
-                  borderTop: "1px solid #e4e5df",
-                  paddingTop: "16px",
-                  marginTop: "8px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "10px",
+                  color: "#536257",
+                  fontSize: "14px",
+                  lineHeight: 1.8,
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere",
                 }}
               >
-                <strong style={{ color: "#234d38" }}>Total Budget</strong>
-                <strong style={{ color: "#234d38" }}>
-                  {formatCurrency(Number(budget))}
-                </strong>
+                {aiItinerary}
               </div>
+            </div>
 
-              <p
-                style={{
-                  ...resultTextStyle,
-                  fontSize: "12px",
-                  marginTop: "14px",
-                }}
-              >
-                These are illustrative percentages, not actual quotes
-                or confirmed travel costs.
+            {/* Important travel notice */}
+            <div
+              style={{
+                ...resultCardStyle,
+                borderLeft: "4px solid #c49a62",
+              }}
+            >
+              <h3 style={resultHeadingStyle}>Important Travel Information</h3>
+
+              <p style={resultTextStyle}>
+                AI-generated prices are estimates, not live booking prices.
+                They are not confirmed quotes or reservations.
+              </p>
+
+              <p style={{ ...resultTextStyle, marginTop: "10px" }}>
+                Before travelling, independently verify attraction opening
+                hours, ticket prices, routes, transport schedules, weather,
+                accessibility and activity safety. Availability and local
+                conditions may change.
               </p>
             </div>
 
