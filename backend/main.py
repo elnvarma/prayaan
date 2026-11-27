@@ -9,26 +9,31 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from google import genai
 
-# Load environment variables
+# Load local environment variables.
+# On Render, environment variables are configured in the dashboard.
 load_dotenv()
 
 # Gemini configuration
 API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 if not API_KEY:
-    raise RuntimeError("GEMINI_API_KEY is missing in .env file")
+    raise RuntimeError(
+        "GEMINI_API_KEY is missing. Configure it in the environment."
+    )
 
 client = genai.Client(api_key=API_KEY)
 
 # Create FastAPI application
 app = FastAPI(title="PRAYAAN AI Backend")
 
-# Allow React frontend to communicate with backend
+# Allow local frontend and deployed Vercel frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://prayaan-chi.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -47,6 +52,7 @@ class TripRequest(BaseModel):
     travel_style: str
     stay_type: str
     transport: str
+    language: str = "English"
 
 
 def get_error_code(error):
@@ -107,6 +113,15 @@ def generate_trip(trip: TripRequest):
     Preferred stay: {trip.stay_type}
     Preferred transport: {trip.transport}
 
+    Selected language: {trip.language}
+
+    IMPORTANT LANGUAGE REQUIREMENT:
+    Generate the entire itinerary in {trip.language}.
+    All headings, descriptions, schedules, budget details,
+    travel tips and explanations must be in {trip.language}.
+    Do not switch to English unless English is the selected language.
+    Keep place names and proper nouns recognizable.
+
     Requirements:
     1. Create a day-by-day travel itinerary.
     2. Suggest attractions and activities.
@@ -116,6 +131,7 @@ def generate_trip(trip: TripRequest):
     6. Give useful travel tips.
     7. Do not claim live prices or availability.
     8. Clearly mention when information is estimated.
+    9. Include appropriate safety precautions for activities.
 
     Format the response with clear headings and readable sections.
     """
@@ -127,7 +143,7 @@ def generate_trip(trip: TripRequest):
         try:
             print(
                 f"Gemini request: attempt {attempt}/{max_attempts}, "
-                f"model: {MODEL}"
+                f"model: {MODEL}, language: {trip.language}"
             )
 
             response = client.models.generate_content(
@@ -146,6 +162,7 @@ def generate_trip(trip: TripRequest):
             return {
                 "success": True,
                 "destination": trip.destination,
+                "language": trip.language,
                 "itinerary": response.text
             }
 
@@ -161,7 +178,7 @@ def generate_trip(trip: TripRequest):
                 f"HTTP {error_code} - {str(error)}"
             )
 
-            # Retry only temporary server overload errors
+            # Retry temporary server overload errors
             if error_code == 503 and attempt < max_attempts:
 
                 wait_time = 2 * attempt
