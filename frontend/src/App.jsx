@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "./App.css";
 
@@ -246,6 +245,7 @@ function DateCalendar({
 
 function App() {
   // Step 1 - Journey Details
+  const [fromLocation, setFromLocation] = useState("");
   const [destination, setDestination] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -348,8 +348,21 @@ function App() {
 
   // Step 1 Validation
   const handleStartPlanning = () => {
+    if (!fromLocation.trim()) {
+      alert("Please enter your starting location (FROM).");
+      return;
+    }
+
     if (!destination.trim()) {
-      alert("Please enter your destination.");
+      alert("Please enter your destination (TO).");
+      return;
+    }
+
+    if (
+      fromLocation.trim().toLowerCase() ===
+      destination.trim().toLowerCase()
+    ) {
+      alert("FROM and TO locations cannot be the same.");
       return;
     }
 
@@ -510,6 +523,7 @@ function App() {
     setShowResults(false);
     setStep(1);
 
+    setFromLocation("");
     setDestination("");
     setStartDate("");
     setEndDate("");
@@ -596,7 +610,7 @@ function App() {
           <div className="preview-content">
             <span className="preview-label">COMING UP NEXT</span>
             <h3>Plan Your Next Adventure</h3>
-            <p>Choose your destination, dates and budget</p>
+            <p>Choose your starting point, destination, dates and budget</p>
           </div>
 
           <span className="preview-arrow">↓</span>
@@ -727,15 +741,29 @@ function App() {
                 </div>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="destination">Destination</label>
-                <input
-                  type="text"
-                  id="destination"
-                  placeholder="Where do you want to travel?"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                />
+              {/* FROM AND TO */}
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="from-location">FROM</label>
+                  <input
+                    type="text"
+                    id="from-location"
+                    placeholder="Enter your starting location"
+                    value={fromLocation}
+                    onChange={(e) => setFromLocation(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="destination">TO</label>
+                  <input
+                    type="text"
+                    id="destination"
+                    placeholder="Where do you want to travel?"
+                    value={destination}
+                    onChange={(e) => setDestination(e.target.value)}
+                  />
+                </div>
               </div>
 
               <div className="form-row">
@@ -1021,9 +1049,16 @@ function App() {
                 </div>
               </div>
 
-              <div className="form-group">
-                <label>Destination</label>
-                <p>{destination || "Not entered"}</p>
+              <div className="form-row">
+                <div className="form-group">
+                  <label>FROM</label>
+                  <p>{fromLocation || "Not entered"}</p>
+                </div>
+
+                <div className="form-group">
+                  <label>TO</label>
+                  <p>{destination || "Not entered"}</p>
+                </div>
               </div>
 
               <div className="form-row">
@@ -1146,7 +1181,7 @@ function App() {
                   margin: "10px 0",
                 }}
               >
-                {destination}
+                {fromLocation} → {destination}
               </h2>
 
               <p style={resultTextStyle}>
@@ -1232,7 +1267,7 @@ function App() {
               <h3 style={resultHeadingStyle}>Your Day-wise Itinerary</h3>
 
               <p style={{ ...resultTextStyle, marginBottom: "20px" }}>
-                A sample daily structure for your {destination} trip.
+                A sample daily structure for your journey from {fromLocation} to {destination}.
               </p>
 
               {itinerary.map((day) => (
