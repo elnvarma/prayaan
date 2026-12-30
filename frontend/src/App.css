@@ -3607,7 +3607,7 @@
 
 .chat-widget-panel {
   width: min(370px, calc(100vw - 32px));
-  height: min(520px, calc(100vh - 110px));
+  height: min(480px, calc(100vh - 180px));
   border-radius: 20px;
   border: 1px solid var(--border-color, #dfd8c9);
   background: var(--card-bg, #ffffff);
