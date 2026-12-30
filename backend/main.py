@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -22,20 +23,24 @@ if not API_KEY:
 
 client = genai.Client(api_key=API_KEY)
 
-app = FastAPI(title="PRAYAAN AI Backend")
+app = FastAPI(title="LOKHVIHAR AI Backend")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://prayaan-chi.vercel.app",
+        "https://LOKHVIHAR-chi.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+# -----------------------------------------
+# REQUEST MODELS
+# -----------------------------------------
 
 class TripRequest(BaseModel):
     from_location: str = Field(min_length=2)
@@ -50,6 +55,20 @@ class TripRequest(BaseModel):
     transport: str
     language: str = "English"
 
+
+class ChatHistoryMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    history: list[ChatHistoryMessage] = Field(default_factory=list)
+
+
+# -----------------------------------------
+# COMMON GEMINI HELPERS
+# -----------------------------------------
 
 def get_error_code(error):
     """Extract HTTP error code from Gemini SDK errors."""
@@ -81,7 +100,12 @@ def parse_json_response(text):
         return None
 
     cleaned = text.strip()
-    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"^```(?:json)?\s*",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
     cleaned = re.sub(r"\s*```$", "", cleaned)
 
     try:
@@ -90,7 +114,6 @@ def parse_json_response(text):
     except json.JSONDecodeError:
         pass
 
-    # Try extracting the first complete JSON object.
     start = cleaned.find("{")
     end = cleaned.rfind("}")
 
@@ -103,6 +126,10 @@ def parse_json_response(text):
 
     return None
 
+
+# -----------------------------------------
+# ITINERARY NORMALIZATION
+# -----------------------------------------
 
 def normalize_itinerary(data):
     """Keep the structured response safe and predictable for the frontend."""
@@ -182,10 +209,14 @@ def normalize_itinerary(data):
     }
 
 
+# -----------------------------------------
+# HOME AND HEALTH
+# -----------------------------------------
+
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to PRAYAAN AI Backend",
+        "message": "Welcome to LOKHVIHAR AI Backend",
         "status": "Running",
     }
 
@@ -199,11 +230,16 @@ def health():
     }
 
 
+# -----------------------------------------
+# AI TRIP GENERATOR
+# EXISTING ENDPOINT - PRESERVED
+# -----------------------------------------
+
 @app.post("/api/generate-trip")
 def generate_trip(trip: TripRequest):
 
     prompt = f"""
-You are PRAYAAN, an intelligent travel planning assistant.
+You are LOKHVIHAR, an intelligent travel planning assistant.
 
 Create a practical, realistic, day-by-day travel itinerary.
 
@@ -324,7 +360,6 @@ Return a complete itinerary for the requested trip duration.
                     **structured,
                 }
 
-            # Compatibility fallback if Gemini does not return valid JSON.
             print(
                 "Gemini response was not valid structured JSON. "
                 "Returning text fallback."
@@ -386,5 +421,144 @@ Return a complete itinerary for the requested trip duration.
                 status_code=502,
                 detail=(
                     "Unable to generate the trip due to a Gemini API error."
+                ),
+            )
+
+
+# -----------------------------------------
+# LOKHVIHAR AI CHATBOT
+# NEW ENDPOINT
+# -----------------------------------------
+
+@app.post("/api/chat")
+def chat_with_ai(chat: ChatRequest):
+
+    # Keep only the most recent conversation messages.
+    recent_history = chat.history[-12:]
+
+    conversation = []
+
+    for item in recent_history:
+        speaker = "User" if item.role == "user" else "Assistant"
+        conversation.append(
+            f"{speaker}: {item.content}"
+        )
+
+    conversation_text = "\n".join(conversation)
+
+    prompt = f"""
+You are LOKHVIHAR AI Assistant, a friendly and intelligent
+travel assistant inside the LOKHVIHAR travel planning application.
+
+YOUR ROLE:
+- Help users plan domestic and international trips.
+- Suggest destinations based on budget and preferences.
+- Explain travel routes and transport options.
+- Help users understand hotels, stays and activities.
+- Give packing suggestions and practical travel tips.
+- Help users understand itinerary planning.
+- Answer general travel-related questions.
+- Help users use the LOKHVIHAR application.
+
+LANGUAGE:
+- Reply in the same language used by the user.
+- Support Telugu, English, Hindi and other languages.
+- If the user writes in Telugu using English letters,
+  reply in friendly Telugu written using English letters.
+- Keep answers clear, natural and easy to understand.
+
+IMPORTANT RULES:
+1. Be polite, helpful and conversational.
+2. Ask a short follow-up question when important trip details are missing.
+3. Respect the user's stated budget.
+4. Do not invent live flight prices, hotel prices or availability.
+5. Do not claim that any booking has been made or confirmed.
+6. Clearly identify estimates as estimates.
+7. Never ask users for passwords, OTPs or payment card details.
+8. If a question is unrelated to travel, answer briefly and politely
+   guide the conversation back to travel when appropriate.
+9. Do not pretend to access live booking systems.
+10. Keep responses readable and avoid unnecessary long answers.
+
+RECENT CONVERSATION:
+{conversation_text}
+
+CURRENT USER MESSAGE:
+{chat.message}
+
+Reply directly to the user's current message.
+"""
+
+    max_attempts = 3
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            print(
+                f"Gemini chatbot request: "
+                f"attempt {attempt}/{max_attempts}, model: {MODEL}"
+            )
+
+            response = client.models.generate_content(
+                model=MODEL,
+                contents=prompt,
+            )
+
+            answer = response.text
+
+            if not answer:
+                raise HTTPException(
+                    status_code=502,
+                    detail="Gemini returned an empty chatbot response.",
+                )
+
+            return {
+                "success": True,
+                "reply": answer.strip(),
+            }
+
+        except HTTPException:
+            raise
+
+        except Exception as error:
+            error_code = get_error_code(error)
+
+            print(
+                f"Gemini chatbot error on attempt {attempt}: "
+                f"HTTP {error_code} - {str(error)}"
+            )
+
+            if error_code == 503 and attempt < max_attempts:
+                wait_time = 2 * attempt
+
+                print(
+                    f"Gemini is temporarily unavailable. "
+                    f"Retrying in {wait_time} seconds..."
+                )
+
+                time.sleep(wait_time)
+                continue
+
+            if error_code == 503:
+                raise HTTPException(
+                    status_code=503,
+                    detail=(
+                        "LOKHVIHAR AI is temporarily busy. "
+                        "Please try again shortly."
+                    ),
+                )
+
+            if error_code == 429:
+                raise HTTPException(
+                    status_code=429,
+                    detail=(
+                        "Gemini API request limit reached. "
+                        "Please try again later."
+                    ),
+                )
+
+            raise HTTPException(
+                status_code=502,
+                detail=(
+                    "Unable to get a response from LOKHVIHAR AI."
                 ),
             )

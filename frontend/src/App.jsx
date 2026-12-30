@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 
 const API_URL = "https://prayaan-v6yg.onrender.com/api/generate-trip";
@@ -223,8 +222,8 @@ function DateCalendar({
             left: 0,
             width: "min(320px, 90vw)",
             padding: "18px",
-            background: "#fff",
-            border: "1px solid #e4e0d7",
+            background: "var(--card-bg)",
+            border: "1px solid var(--border-color)",
             borderRadius: "16px",
             boxShadow: "0 12px 35px rgba(0,0,0,0.16)",
             zIndex: 20,
@@ -239,7 +238,7 @@ function DateCalendar({
             }}
           >
             <button type="button" onClick={() => changeMonth(-1)}>‹</button>
-            <strong style={{ color: "#25352c" }}>
+            <strong style={{ color: "var(--text-primary)" }}>
               {visibleMonth.toLocaleDateString("en-IN", {
                 month: "long",
                 year: "numeric",
@@ -258,7 +257,7 @@ function DateCalendar({
             }}
           >
             {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => (
-              <span key={day} style={{ fontSize: "11px", color: "#888" }}>
+              <span key={day} style={{ fontSize: "11px", color: "var(--text-muted)" }}>
                 {day}
               </span>
             ))}
@@ -293,12 +292,12 @@ function DateCalendar({
                     height: "36px",
                     border: "none",
                     borderRadius: "50%",
-                    background: isSelected ? "#234d38" : "transparent",
+                    background: isSelected ? "var(--brand-solid)" : "transparent",
                     color: isSelected
-                      ? "#fff"
+                      ? "var(--on-brand)"
                       : isDisabled
-                        ? "#c8c8c8"
-                        : "#25352c",
+                        ? "var(--disabled-text)"
+                        : "var(--text-primary)",
                     cursor: isDisabled ? "not-allowed" : "pointer",
                     fontSize: "13px",
                   }}
@@ -315,10 +314,28 @@ function DateCalendar({
 }
 
 function App() {
-  // Main navigation
   const [activePage, setActivePage] = useState("home");
 
-  // Booking navigation and search
+  // THEME: "light" | "dark" (saved in browser)
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("prayaan-theme");
+      return saved === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("prayaan-theme", theme);
+    } catch {
+      /* storage unavailable, ignore */
+    }
+    // body background kuda match avvali (overscroll / page edges)
+    document.body.style.background = theme === "dark" ? "#111a16" : "#f8f6f0";
+  }, [theme]);
+
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [bookingFrom, setBookingFrom] = useState("");
   const [bookingTo, setBookingTo] = useState("");
@@ -328,7 +345,6 @@ function App() {
   const [bookingCurrency, setBookingCurrency] = useState("INR");
   const [bookingSearchSubmitted, setBookingSearchSubmitted] = useState(false);
 
-  // Trip planner - Journey
   const [fromLocation, setFromLocation] = useState("");
   const [destination, setDestination] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -336,11 +352,9 @@ function App() {
   const [budget, setBudget] = useState("");
   const [language, setLanguage] = useState("English");
 
-  // Planner calendar
   const [activeCalendar, setActiveCalendar] = useState("");
   const [visibleMonth, setVisibleMonth] = useState(new Date());
 
-  // Planner steps and AI
   const [step, setStep] = useState(1);
   const [showResults, setShowResults] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -352,13 +366,11 @@ function App() {
   const [aiTravelTips, setAiTravelTips] = useState([]);
   const [apiError, setApiError] = useState("");
 
-  // Planner - Traveller details
   const [travellers, setTravellers] = useState("1");
   const [exactTravellers, setExactTravellers] = useState("");
   const [tripType, setTripType] = useState("");
   const [travelStyle, setTravelStyle] = useState("");
 
-  // Planner - Stay and transport
   const [stayPreference, setStayPreference] = useState("");
   const [transportPreference, setTransportPreference] = useState("");
 
@@ -482,7 +494,6 @@ function App() {
     }
   };
 
-  // Planner step 1
   const handleStartPlanning = () => {
     if (!fromLocation.trim()) {
       alert("Please enter your starting location (FROM).");
@@ -534,7 +545,6 @@ function App() {
     scrollToPlanner();
   };
 
-  // Planner step 2
   const handleContinue = () => {
     if (!tripType || !travelStyle) {
       alert("Please select your trip type and travel style.");
@@ -560,7 +570,6 @@ function App() {
     scrollToPlanner();
   };
 
-  // Planner step 3
   const handleFinish = () => {
     if (!stayPreference || !transportPreference) {
       alert("Please select your stay and transport preferences.");
@@ -576,7 +585,6 @@ function App() {
     scrollToPlanner();
   };
 
-  // Generate AI trip
   const handleGenerateTrip = async () => {
     setIsGenerating(true);
     setApiError("");
@@ -637,7 +645,7 @@ function App() {
       setShowResults(true);
       scrollToPlanner();
     } catch (error) {
-      console.error("PRAYAAN API Error:", error);
+      console.error("LOKHVIHAR API Error:", error);
 
       if (error instanceof TypeError) {
         setApiError(
@@ -690,8 +698,8 @@ function App() {
     `₹${Math.round(Number(amount) || 0).toLocaleString("en-IN")}`;
 
   const resultCardStyle = {
-    background: "rgba(255,255,255,0.78)",
-    border: "1px solid rgba(255,255,255,0.9)",
+    background: "var(--glass-strong)",
+    border: "1px solid var(--glass-border)",
     borderRadius: "18px",
     padding: "24px",
     marginBottom: "20px",
@@ -699,20 +707,20 @@ function App() {
   };
 
   const resultHeadingStyle = {
-    color: "#234d38",
+    color: "var(--brand)",
     marginBottom: "8px",
   };
 
   const resultTextStyle = {
-    color: "#536257",
+    color: "var(--text-secondary)",
     lineHeight: 1.7,
     fontSize: "14px",
   };
 
   const timelineStyles = {
     day: {
-      background: "#fffdf8",
-      border: "1px solid #eee8dc",
+      background: "var(--card-bg)",
+      border: "1px solid var(--border-color)",
       borderRadius: "20px",
       padding: "22px",
       marginBottom: "24px",
@@ -728,21 +736,21 @@ function App() {
       width: "30px",
       height: "30px",
       borderRadius: "50%",
-      background: "#234d38",
-      color: "#fff",
+      background: "var(--brand-solid)",
+      color: "var(--on-brand)",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       fontSize: "12px",
       fontWeight: 700,
       zIndex: 1,
-      boxShadow: "0 0 0 5px #e9efe9",
+      boxShadow: "0 0 0 5px var(--ring-color)",
     },
     stopCard: {
       overflow: "hidden",
-      border: "1px solid #e9e4d9",
+      border: "1px solid var(--border-color)",
       borderRadius: "16px",
-      background: "#fff",
+      background: "var(--card-bg)",
       marginBottom: "18px",
     },
   };
@@ -750,12 +758,35 @@ function App() {
   const currentCategory = selectedCategory;
 
   return (
-    <div className="app">
+    <div className="app" data-theme={theme}>
       {/* NAVIGATION */}
       <nav className="navbar">
-        <h2 className="logo" onClick={() => navigate("home")}>
-          PRAYAAN
-        </h2>
+        <div className="logo-wrap" onClick={() => navigate("home")}>
+          <svg
+            className="logo-icon"
+            viewBox="0 0 48 48"
+            aria-hidden="true"
+          >
+            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="2" />
+            <g
+              transform="translate(24 24) scale(1.12) translate(-12 -12)"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21.5 2.5 10.5 13.5" />
+              <path d="M21.5 2.5 14.5 21.5l-4-8-8-4z" />
+            </g>
+            <path d="M13 8 14.5 11.5 18 13 14.5 14.5 13 18 11.5 14.5 8 13 11.5 11.5Z" fill="currentColor" />
+          </svg>
+
+          <div className="logo-text">
+            <h2 className="logo">LOKHVIHAR</h2>
+            <span className="logo-subtitle">The AI Trip Planner</span>
+          </div>
+        </div>
 
         <div className="nav-links">
           <button
@@ -785,11 +816,41 @@ function App() {
           >
             Bookings
           </button>
+
+          <button
+            className={activePage === "about" ? "active" : ""}
+            onClick={() => navigate("about")}
+          >
+            About
+          </button>
         </div>
 
-        <button className="login-btn" onClick={() => alert("Sign in will be available when account authentication is integrated.")}>
-          Sign In
-        </button>
+        <div className="nav-right">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          >
+            {theme === "dark" ? (
+              /* SUN icon (tap for light) */
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </svg>
+            ) : (
+              /* MOON icon (tap for dark) */
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            )}
+          </button>
+
+          <button className="login-btn" onClick={() => alert("Sign in will be available when account authentication is integrated.")}>
+            Sign In
+          </button>
+        </div>
       </nav>
 
       {/* HOME PAGE */}
@@ -814,32 +875,19 @@ function App() {
             and make every moment unforgettable.
           </p>
 
-          <button className="plan-btn" onClick={openPlanner}>
-            Plan Your Trip →
-          </button>
+          <div className="hero-actions">
+            <button className="plan-btn" onClick={openPlanner}>
+              Plan Your Trip →
+            </button>
 
-          <button
-            className="plan-btn"
-            style={{ marginTop: "14px", background: "#C49A62", color: "#25352c" }}
-            onClick={() => navigate("bookings")}
-          >
-            Explore Bookings →
-          </button>
-
-          <button
-            className="section-preview"
-            onClick={openPlanner}
-            style={{ cursor: "pointer" }}
-          >
-            <div className="preview-content">
-              <span className="preview-label">COMING UP NEXT</span>
-              <h3>Plan Your Next Adventure</h3>
-              <p>
-                Choose your starting point, destination, dates and budget
-              </p>
-            </div>
-            <span className="preview-arrow">↓</span>
-          </button>
+            <button
+              className="plan-btn"
+              style={{ background: "#C49A62", color: "var(--on-gold)" }}
+              onClick={() => navigate("bookings")}
+            >
+              Explore Bookings →
+            </button>
+          </div>
         </main>
       )}
 
@@ -853,12 +901,19 @@ function App() {
                 margin: "0 auto 40px",
                 padding: "22px 18px",
                 borderRadius: "16px",
-                background: "rgba(255,255,255,0.30)",
-                border: "1px solid rgba(255,255,255,0.75)",
+                background: "var(--glass-bg)",
+                border: "1px solid var(--glass-border)",
                 backdropFilter: "blur(10px)",
               }}
             >
-              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+              {/* FIXED PROGRESS BAR */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  width: "100%",
+                }}
+              >
                 {progressSteps.map((item, index) => {
                   const isCompleted = step > item.number;
                   const isActive = step === item.number;
@@ -869,44 +924,51 @@ function App() {
                       key={item.number}
                       style={{
                         flex: 1,
+                        minWidth: 0,
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
-                        minWidth: 0,
+                        position: "relative",
                       }}
                     >
-                      <div style={{ display: "flex", alignItems: "center", width: "100%" }}>
+                      {index !== progressSteps.length - 1 && (
                         <div
                           style={{
-                            width: "34px",
-                            height: "34px",
-                            minWidth: "34px",
-                            borderRadius: "50%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            margin: "0 auto",
-                            background: isReached ? "#234d38" : "#e4e2dc",
-                            color: isReached ? "#fff" : "#777",
-                            border: isActive ? "3px solid #c49a62" : "2px solid transparent",
-                            fontSize: "13px",
-                            fontWeight: "700",
+                            position: "absolute",
+                            top: "16px",
+                            left: "calc(50% + 17px)",
+                            width: "calc(100% - 34px)",
+                            height: "3px",
+                            background:
+                              step > item.number ? "var(--brand-solid)" : "var(--track-bg)",
+                            borderRadius: "5px",
+                            zIndex: 0,
                           }}
-                        >
-                          {isCompleted ? "✓" : item.number}
-                        </div>
+                        />
+                      )}
 
-                        {index !== progressSteps.length - 1 && (
-                          <div
-                            style={{
-                              flex: 1,
-                              height: "3px",
-                              background: step > item.number ? "#234d38" : "#d9d7d0",
-                              margin: "0 5px",
-                              borderRadius: "5px",
-                            }}
-                          />
-                        )}
+                      <div
+                        style={{
+                          width: "34px",
+                          height: "34px",
+                          minWidth: "34px",
+                          boxSizing: "border-box",
+                          borderRadius: "50%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          background: isReached ? "var(--brand-solid)" : "var(--track-bg)",
+                          color: isReached ? "var(--on-brand)" : "var(--text-muted)",
+                          border: isActive
+                            ? "3px solid #c49a62"
+                            : "2px solid transparent",
+                          fontSize: "13px",
+                          fontWeight: "700",
+                          position: "relative",
+                          zIndex: 1,
+                        }}
+                      >
+                        {isCompleted ? "✓" : item.number}
                       </div>
 
                       <span
@@ -914,7 +976,7 @@ function App() {
                           marginTop: "10px",
                           fontSize: "clamp(9px, 1.5vw, 12px)",
                           fontWeight: isActive ? "700" : "500",
-                          color: isReached ? "#234d38" : "#888",
+                          color: isReached ? "var(--brand)" : "var(--text-muted)",
                           textAlign: "center",
                           whiteSpace: "nowrap",
                         }}
@@ -1011,21 +1073,21 @@ function App() {
                   <input
                     type="text"
                     id="language"
-                    list="prayaan-languages"
+                    list="LOKHVIHAR-languages"
                     placeholder="Search and select your language"
                     value={language}
                     autoComplete="off"
                     onChange={(e) => setLanguage(e.target.value)}
                   />
 
-                  <datalist id="prayaan-languages">
+                  <datalist id="LOKHVIHAR-languages">
                     {LANGUAGES.map((item) => (
                       <option key={item} value={item} />
                     ))}
                   </datalist>
 
-                  <p style={{ color: "#718075", fontSize: "12px", marginTop: "7px" }}>
-                    PRAYAAN AI will generate your trip itinerary in this language.
+                  <p style={{ color: "var(--text-muted)", fontSize: "12px", marginTop: "7px" }}>
+                    LOKHVIHAR AI will generate your trip itinerary in this language.
                   </p>
                 </div>
 
@@ -1118,7 +1180,7 @@ function App() {
                 <button
                   type="button"
                   className="plan-btn"
-                  style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "rgba(255,255,255,0.35)", color: "#25352c", border: "1px solid rgba(255,255,255,0.85)" }}
+                  style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "var(--glass-bg)", color: "var(--text-primary)", border: "1px solid var(--glass-border)" }}
                   onClick={handleBackToJourney}
                 >
                   ← Back
@@ -1178,7 +1240,7 @@ function App() {
                 <button
                   type="button"
                   className="plan-btn"
-                  style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "rgba(255,255,255,0.35)", color: "#25352c", border: "1px solid rgba(255,255,255,0.85)" }}
+                  style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "var(--glass-bg)", color: "var(--text-primary)", border: "1px solid var(--glass-border)" }}
                   onClick={handleBackToTravellerDetails}
                 >
                   ← Back
@@ -1245,7 +1307,7 @@ function App() {
                 ))}
 
                 {apiError && (
-                  <div role="alert" style={{ background: "#fff0ed", border: "1px solid #e5aaa0", borderRadius: "12px", padding: "14px", color: "#9b3024", marginBottom: "16px", fontSize: "14px" }}>
+                  <div role="alert" style={{ background: "var(--error-bg)", border: "1px solid var(--error-border)", borderRadius: "12px", padding: "14px", color: "var(--error-text)", marginBottom: "16px", fontSize: "14px" }}>
                     <strong>Trip generation failed</strong>
                     <p>{apiError}</p>
                   </div>
@@ -1261,12 +1323,12 @@ function App() {
                   {!isGenerating && <span>→</span>}
                 </button>
 
-                {isGenerating && <p className="planner-note">PRAYAAN AI is preparing your itinerary. Please wait...</p>}
+                {isGenerating && <p className="planner-note">LOKHVIHAR AI is preparing your itinerary. Please wait...</p>}
 
                 <button
                   type="button"
                   className="plan-btn"
-                  style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "rgba(255,255,255,0.35)", color: "#25352c", border: "1px solid rgba(255,255,255,0.85)" }}
+                  style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "var(--glass-bg)", color: "var(--text-primary)", border: "1px solid var(--glass-border)" }}
                   onClick={handleBackToPreferences}
                   disabled={isGenerating}
                 >
@@ -1284,12 +1346,12 @@ function App() {
               <div className="section-heading">
                 <p className="tagline">YOUR JOURNEY STARTS HERE</p>
                 <h2>Your AI Trip Plan</h2>
-                <p>PRAYAAN AI created this itinerary based on your preferences.</p>
+                <p>LOKHVIHAR AI created this itinerary based on your preferences.</p>
               </div>
 
               <div style={resultCardStyle}>
                 <p className="tagline">TRIP OVERVIEW</p>
-                <h2 style={{ color: "#234d38", fontSize: "30px", margin: "10px 0" }}>
+                <h2 style={{ color: "var(--brand)", fontSize: "30px", margin: "10px 0" }}>
                   {fromLocation} → {destination}
                 </h2>
                 <p style={resultTextStyle}>{formatDate(startDate)} – {formatDate(endDate)}</p>
@@ -1304,9 +1366,9 @@ function App() {
                     { label: "Travel Style", value: travelStyle },
                     { label: "Language", value: language },
                   ].map((item) => (
-                    <div key={item.label} style={{ background: "rgba(35,77,56,0.07)", borderRadius: "12px", padding: "14px" }}>
-                      <p style={{ color: "#718075", fontSize: "12px", marginBottom: "7px" }}>{item.label}</p>
-                      <strong style={{ color: "#234d38", fontSize: "15px", overflowWrap: "anywhere" }}>{item.value}</strong>
+                    <div key={item.label} style={{ background: "var(--tint-bg)", borderRadius: "12px", padding: "14px" }}>
+                      <p style={{ color: "var(--text-muted)", fontSize: "12px", marginBottom: "7px" }}>{item.label}</p>
+                      <strong style={{ color: "var(--brand)", fontSize: "15px", overflowWrap: "anywhere" }}>{item.value}</strong>
                     </div>
                   ))}
                 </div>
@@ -1334,16 +1396,16 @@ function App() {
                       <section key={`${day.day_number || dayIndex}-${day.title}`} style={timelineStyles.day}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "10px" }}>
                           <div>
-                            <p style={{ color: "#a27b45", fontSize: "11px", fontWeight: 700, letterSpacing: "2px", marginBottom: "6px" }}>
+                            <p style={{ color: "var(--accent)", fontSize: "11px", fontWeight: 700, letterSpacing: "2px", marginBottom: "6px" }}>
                               DAY {day.day_number || dayIndex + 1}
                             </p>
-                            <h3 style={{ color: "#234d38", fontSize: "21px", margin: 0 }}>
+                            <h3 style={{ color: "var(--brand)", fontSize: "21px", margin: 0 }}>
                               {day.title || `Day ${dayIndex + 1}`}
                             </h3>
                           </div>
 
                           {day.date && (
-                            <span style={{ color: "#68756b", fontSize: "12px", background: "#f2eee5", padding: "8px 12px", borderRadius: "20px" }}>
+                            <span style={{ color: "var(--text-secondary)", fontSize: "12px", background: "var(--soft-bg)", padding: "8px 12px", borderRadius: "20px" }}>
                               {day.date}
                             </span>
                           )}
@@ -1363,7 +1425,7 @@ function App() {
                                 </div>
 
                                 <article style={timelineStyles.stopCard}>
-                                  <div style={{ width: "100%", height: "190px", overflow: "hidden", background: "#e9e5dc" }}>
+                                  <div style={{ width: "100%", height: "190px", overflow: "hidden", background: "var(--soft-bg)" }}>
                                     <img
                                       src={getStopImage(stop.category, dayIndex + stopIndex)}
                                       alt={`Illustrative travel image for ${stop.name}`}
@@ -1374,32 +1436,32 @@ function App() {
 
                                   <div style={{ padding: "18px" }}>
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
-                                      <span style={{ color: "#a27b45", fontSize: "12px", fontWeight: 700 }}>
+                                      <span style={{ color: "var(--accent)", fontSize: "12px", fontWeight: 700 }}>
                                         {stop.time || "Suggested stop"}
                                       </span>
                                       {stop.duration && (
-                                        <span style={{ color: "#68756b", fontSize: "11px", background: "#f3f0e8", padding: "6px 10px", borderRadius: "20px" }}>
+                                        <span style={{ color: "var(--text-secondary)", fontSize: "11px", background: "var(--soft-bg)", padding: "6px 10px", borderRadius: "20px" }}>
                                           {stop.duration}
                                         </span>
                                       )}
                                     </div>
 
-                                    <h4 style={{ color: "#234d38", fontSize: "19px", marginBottom: "9px" }}>{stop.name}</h4>
+                                    <h4 style={{ color: "var(--brand)", fontSize: "19px", marginBottom: "9px" }}>{stop.name}</h4>
 
                                     {stop.description && <p style={{ ...resultTextStyle, marginBottom: "13px" }}>{stop.description}</p>}
 
                                     {Array.isArray(stop.activities) && stop.activities.length > 0 && (
                                       <div style={{ marginTop: "12px" }}>
-                                        <p style={{ color: "#234d38", fontWeight: 700, fontSize: "12px", marginBottom: "8px" }}>WHAT YOU CAN DO</p>
-                                        <ul style={{ paddingLeft: "19px", margin: 0, color: "#536257", lineHeight: 1.8, fontSize: "13px" }}>
+                                        <p style={{ color: "var(--brand)", fontWeight: 700, fontSize: "12px", marginBottom: "8px" }}>WHAT YOU CAN DO</p>
+                                        <ul style={{ paddingLeft: "19px", margin: 0, color: "var(--text-secondary)", lineHeight: 1.8, fontSize: "13px" }}>
                                           {stop.activities.map((activity, activityIndex) => <li key={activityIndex}>{activity}</li>)}
                                         </ul>
                                       </div>
                                     )}
 
                                     {stop.travel_to_next && stopIndex !== day.stops.length - 1 && (
-                                      <div style={{ marginTop: "16px", padding: "12px", borderRadius: "10px", background: "#f5f2e9", color: "#536257", fontSize: "12px", lineHeight: 1.6 }}>
-                                        <strong style={{ color: "#a27b45" }}>NEXT STOP →</strong>
+                                      <div style={{ marginTop: "16px", padding: "12px", borderRadius: "10px", background: "var(--soft-bg)", color: "var(--text-secondary)", fontSize: "12px", lineHeight: 1.6 }}>
+                                        <strong style={{ color: "var(--accent)" }}>NEXT STOP →</strong>
                                         <p style={{ marginTop: "4px" }}>{stop.travel_to_next}</p>
                                       </div>
                                     )}
@@ -1412,19 +1474,19 @@ function App() {
                           <p style={resultTextStyle}>No individual stops were returned for this day.</p>
                         )}
 
-                        <div style={{ marginLeft: "47px", marginTop: "4px", color: "#234d38", fontSize: "12px", fontWeight: 700 }}>
+                        <div style={{ marginLeft: "47px", marginTop: "4px", color: "var(--brand)", fontSize: "12px", fontWeight: 700 }}>
                           DAY {day.day_number || dayIndex + 1} COMPLETE ✓
                         </div>
                       </section>
                     ))}
                   </div>
                 ) : (
-                  <div style={{ background: "#f7f5ee", borderLeft: "3px solid #c49a62", borderRadius: "0 14px 14px 0", padding: "24px", color: "#536257", fontSize: "14px", lineHeight: 1.9, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                  <div style={{ background: "var(--soft-bg)", borderLeft: "3px solid #c49a62", borderRadius: "0 14px 14px 0", padding: "24px", color: "var(--text-secondary)", fontSize: "14px", lineHeight: 1.9, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                     {aiItinerary}
                   </div>
                 )}
 
-                <p style={{ color: "#8a8f87", fontSize: "11px", marginTop: "18px", lineHeight: 1.6 }}>
+                <p style={{ color: "var(--text-muted)", fontSize: "11px", marginTop: "18px", lineHeight: 1.6 }}>
                   Photos are illustrative category references and may not show the exact attraction. Verify the place before travelling.
                 </p>
               </div>
@@ -1436,19 +1498,19 @@ function App() {
 
                   <div style={{ marginTop: "18px" }}>
                     {aiBudgetBreakdown.map((item, index) => (
-                      <div key={`${item.category}-${index}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "15px", padding: "13px 0", borderBottom: "1px solid #eee8dc" }}>
+                      <div key={`${item.category}-${index}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "15px", padding: "13px 0", borderBottom: "1px solid var(--border-color)" }}>
                         <div>
-                          <strong style={{ color: "#234d38", fontSize: "14px" }}>{item.category}</strong>
-                          {item.notes && <p style={{ color: "#718075", fontSize: "12px", marginTop: "4px" }}>{item.notes}</p>}
+                          <strong style={{ color: "var(--brand)", fontSize: "14px" }}>{item.category}</strong>
+                          {item.notes && <p style={{ color: "var(--text-muted)", fontSize: "12px", marginTop: "4px" }}>{item.notes}</p>}
                         </div>
-                        <strong style={{ color: "#234d38", whiteSpace: "nowrap" }}>{formatCurrency(item.amount)}</strong>
+                        <strong style={{ color: "var(--brand)", whiteSpace: "nowrap" }}>{formatCurrency(item.amount)}</strong>
                       </div>
                     ))}
                   </div>
 
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", marginTop: "18px", padding: "16px", background: "#f2eee5", borderRadius: "12px" }}>
-                    <strong style={{ color: "#234d38" }}>Estimated Total</strong>
-                    <strong style={{ color: "#234d38", fontSize: "18px" }}>{formatCurrency(aiEstimatedTotal)}</strong>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", marginTop: "18px", padding: "16px", background: "var(--soft-bg)", borderRadius: "12px" }}>
+                    <strong style={{ color: "var(--brand)" }}>Estimated Total</strong>
+                    <strong style={{ color: "var(--brand)", fontSize: "18px" }}>{formatCurrency(aiEstimatedTotal)}</strong>
                   </div>
                 </div>
               )}
@@ -1457,7 +1519,7 @@ function App() {
                 <div style={resultCardStyle}>
                   <p className="tagline">BE PREPARED</p>
                   <h3 style={{ ...resultHeadingStyle, fontSize: "23px", marginTop: "8px" }}>Travel Tips</h3>
-                  <ul style={{ paddingLeft: "20px", marginTop: "15px", color: "#536257", lineHeight: 1.9, fontSize: "14px" }}>
+                  <ul style={{ paddingLeft: "20px", marginTop: "15px", color: "var(--text-secondary)", lineHeight: 1.9, fontSize: "14px" }}>
                     {aiTravelTips.map((tip, index) => <li key={index} style={{ marginBottom: "8px" }}>{tip}</li>)}
                   </ul>
                 </div>
@@ -1480,7 +1542,7 @@ function App() {
               <button
                 type="button"
                 className="plan-btn"
-                style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "rgba(255,255,255,0.35)", color: "#25352c", border: "1px solid rgba(255,255,255,0.85)" }}
+                style={{ width: "100%", marginTop: "15px", textAlign: "center", background: "var(--glass-bg)", color: "var(--text-primary)", border: "1px solid var(--glass-border)" }}
                 onClick={handleBackToSummary}
               >
                 ← Back to Summary
@@ -1489,13 +1551,334 @@ function App() {
               <button
                 type="button"
                 className="planner-submit"
-                style={{ marginTop: "15px", background: "#C49A62", color: "#25352c" }}
+                style={{ marginTop: "15px", background: "#C49A62", color: "var(--on-gold)" }}
                 onClick={() => navigate("bookings")}
               >
                 Explore Booking Options <span>→</span>
               </button>
             </div>
           )}
+        </section>
+      )}
+
+      {/* ABOUT LOKHVIHAR PAGE */}
+      {activePage === "about" && (
+        <section className="legal-page">
+          <div className="legal-hero">
+            <p className="booking-eyebrow">GET TO KNOW US</p>
+            <h1>About LOKHVIHAR</h1>
+            <p>Travel smarter. Travel better. Make every journey meaningful.</p>
+          </div>
+
+          <div className="legal-content">
+            <article className="legal-card legal-intro-card">
+              <p className="legal-eyebrow">OUR STORY</p>
+              <h2>Every journey begins with a dream.</h2>
+              <p>
+                LOKHVIHAR is being built as a global travel planning platform to help
+                people discover destinations, organise their travel ideas and prepare
+                for journeys with greater confidence. Our aim is to bring trip planning
+                and travel-service discovery together in one convenient place.
+              </p>
+            </article>
+
+            <div className="legal-info-grid">
+              <article className="legal-card">
+                <span className="legal-icon">🧭</span>
+                <h3>Our Mission</h3>
+                <p>
+                  Make travel planning simpler and more accessible by helping travellers
+                  explore destinations, shape itineraries and find relevant travel options.
+                </p>
+              </article>
+              <article className="legal-card">
+                <span className="legal-icon">🌍</span>
+                <h3>Our Vision</h3>
+                <p>
+                  Build a travel companion for journeys across countries and cultures,
+                  with support for different destinations, languages and currencies as
+                  the platform grows.
+                </p>
+              </article>
+              <article className="legal-card">
+                <span className="legal-icon">✨</span>
+                <h3>AI-Assisted Planning</h3>
+                <p>
+                  LOKHVIHAR uses AI-assisted features to help create trip ideas and
+                  itineraries from the details travellers provide. Suggestions are
+                  starting points and should be independently checked before travel.
+                </p>
+              </article>
+            </div>
+
+            <article className="legal-card">
+              <p className="legal-eyebrow">WHAT YOU CAN EXPLORE</p>
+              <h2>One place to plan your next journey</h2>
+              <ul className="legal-list">
+                <li>Explore destinations and create AI-assisted trip plans.</li>
+                <li>Review your trip details in the My Trips area.</li>
+                <li>Discover travel booking categories such as flights, stays, transport,
+                  cruises and experiences.</li>
+                <li>As the platform develops, access domestic and international holiday
+                  packages, including ready-made and AI-customised package ideas.</li>
+              </ul>
+              <p className="legal-note">
+                LOKHVIHAR is under development. Some booking categories and features may
+                currently be demonstrations or search-preparation tools only. Live
+                inventory, prices, availability, payments and confirmed reservations
+                require supported travel-partner integrations and will be identified
+                when available.
+              </p>
+            </article>
+          </div>
+        </section>
+      )}
+
+      {/* TERMS AND CONDITIONS PAGE */}
+      {activePage === "terms" && (
+        <section className="legal-page">
+          <div className="legal-hero">
+            <p className="booking-eyebrow">PLEASE READ CAREFULLY</p>
+            <h1>Terms &amp; Conditions</h1>
+            <p>These terms explain the current use of the LOKHVIHAR platform.</p>
+          </div>
+          <div className="legal-content legal-document">
+            <p className="legal-updated">Last updated: 29 November 2026</p>
+            <article className="legal-card">
+              <h2>1. About these terms</h2>
+              <p>
+                These Terms &amp; Conditions apply when you access or use LOKHVIHAR
+                ("LOKHVIHAR", "we", "us" or "our"). By using the platform, you agree
+                to these terms. If you do not agree, please do not use the platform.
+              </p>
+
+              <h2>2. What LOKHVIHAR currently provides</h2>
+              <p>
+                LOKHVIHAR is a travel-planning and travel-service discovery platform in
+                development. Features may include AI-assisted itinerary suggestions,
+                trip organisation and forms that prepare travel-search details. Feature
+                availability may change as development continues.
+              </p>
+              <p>
+                Unless a specific booking flow clearly states otherwise, submitting
+                details on LOKHVIHAR does not make a reservation, issue a ticket, confirm
+                a hotel or activity, or take a payment. The current booking-search
+                interface may only prepare and display the details you entered.
+              </p>
+
+              <h2>3. AI-generated information</h2>
+              <p>
+                Itineraries, destination information, budgets, activity ideas and other
+                AI-generated content are provided for general planning and informational
+                purposes. They may be incomplete, inaccurate, outdated or unsuitable for
+                your circumstances. You must independently verify important details
+                before making travel decisions.
+              </p>
+
+              <h2>4. Third-party travel providers</h2>
+              <p>
+                LOKHVIHAR may display or link to independent airlines, hotels, transport
+                operators, cruise companies, activity providers and other travel services.
+                Those providers operate their own services and set their own prices,
+                availability, booking requirements, cancellation rules and refund terms.
+                A booking made with a provider is governed by that provider's terms.
+              </p>
+              <p>
+                LOKHVIHAR is not responsible for a third-party provider's acts, omissions,
+                service quality, schedule changes, cancellations, refunds or disputes.
+                Please review the provider's terms and details before paying or confirming
+                any booking.
+              </p>
+
+              <h2>5. Your responsibilities</h2>
+              <ul className="legal-list">
+                <li>Provide accurate and current information when using the platform.</li>
+                <li>Use LOKHVIHAR lawfully and do not interfere with its operation or security.</li>
+                <li>Check passport, visa, entry, health, safety and other travel requirements
+                  with the relevant official authorities.</li>
+                <li>Confirm all prices, schedules, availability and booking conditions with
+                  the relevant provider before purchase.</li>
+                <li>Do not submit payment-card details, passwords or sensitive identity
+                  documents into general trip-planning fields.</li>
+              </ul>
+
+              <h2>6. Prices, payments and commissions</h2>
+              <p>
+                Any estimates or budget suggestions are illustrative unless expressly
+                identified as live provider prices. LOKHVIHAR does not currently represent
+                that it processes travel payments or confirms bookings through the
+                planning interface. If partner or affiliate links are introduced, the
+                partner will explain its checkout, payment and applicable charges. Any
+                commission relationship will be disclosed where required.
+              </p>
+
+              <h2>7. Intellectual property and acceptable use</h2>
+              <p>
+                LOKHVIHAR's name, branding, design and original platform content are
+                protected by applicable intellectual-property laws. You may use the
+                platform for personal, lawful travel-planning purposes. You must not
+                copy, misuse, reverse engineer or attempt to disrupt the platform except
+                where applicable law permits.
+              </p>
+
+              <h2>8. Availability and limitation of liability</h2>
+              <p>
+                LOKHVIHAR is provided on an evolving, development basis. We do not promise
+                uninterrupted access or that every feature will always be available or
+                error-free. To the extent permitted by applicable law, LOKHVIHAR is not
+                liable for indirect or consequential loss arising from reliance on
+                planning suggestions, third-party services or temporary platform
+                unavailability. Nothing in these terms excludes liability that cannot
+                legally be excluded.
+              </p>
+
+              <h2>9. Changes to these terms</h2>
+              <p>
+                We may update these terms as LOKHVIHAR's features, services or legal
+                requirements change. The revised version will be published on this page
+                with an updated date. Your continued use after an update means you accept
+                the revised terms, to the extent permitted by law.
+              </p>
+
+              <h2>10. Contact</h2>
+              <p>
+                For questions about these terms, contact LOKHVIHAR at:
+                <strong> [Add official LOKHVIHAR support email before public launch]</strong>.
+              </p>
+              <p className="legal-note">
+                This is a draft platform policy for the current development version of
+                LOKHVIHAR. It should be reviewed by a qualified legal professional and
+                updated with the operating entity's legal name, address and final contact
+                details before public launch.
+              </p>
+            </article>
+          </div>
+        </section>
+      )}
+
+      {/* PRIVACY POLICY PAGE */}
+      {activePage === "privacy" && (
+        <section className="legal-page">
+          <div className="legal-hero">
+            <p className="booking-eyebrow">YOUR INFORMATION MATTERS</p>
+            <h1>Privacy Policy</h1>
+            <p>How LOKHVIHAR handles information when you use the platform.</p>
+          </div>
+          <div className="legal-content legal-document">
+            <p className="legal-updated">Last updated: 29 November 2026</p>
+            <article className="legal-card">
+              <h2>1. Introduction</h2>
+              <p>
+                This Privacy Policy describes how LOKHVIHAR ("LOKHVIHAR", "we", "us" or
+                "our") may collect, use and share information when you access the
+                platform. LOKHVIHAR is under development, and this policy describes the
+                current trip-planning experience. It will be updated if new account,
+                booking, payment or analytics features are introduced.
+              </p>
+
+              <h2>2. Information you provide</h2>
+              <p>Depending on the features you use, you may enter information such as:</p>
+              <ul className="legal-list">
+                <li>Starting location and destination.</li>
+                <li>Departure and return dates, trip duration and traveller count.</li>
+                <li>Budget, preferred language, travel style and trip type.</li>
+                <li>Accommodation and transport preferences.</li>
+                <li>Travel-search details such as destination, dates, currency and guest count.</li>
+              </ul>
+              <p>
+                Please do not enter payment-card details, account passwords, passport
+                numbers, government identity numbers or other sensitive personal
+                information into general trip-planning fields.
+              </p>
+
+              <h2>3. How information is used</h2>
+              <p>Information you provide may be used to:</p>
+              <ul className="legal-list">
+                <li>Operate the trip planner and respond to your requests.</li>
+                <li>Generate AI-assisted itineraries and travel suggestions.</li>
+                <li>Display your trip details and prepare booking-search information.</li>
+                <li>Maintain, troubleshoot, protect and improve the platform.</li>
+                <li>Respond to questions or support requests if you contact us.</li>
+              </ul>
+
+              <h2>4. AI processing and service providers</h2>
+              <p>
+                When you request an AI-generated trip plan, the trip details you submit
+                are sent from the LOKHVIHAR frontend to its backend service for processing.
+                The backend may send relevant prompt information to Google's Gemini AI
+                service to generate a response. The platform is also hosted using
+                third-party infrastructure providers. Those providers may process
+                technical information needed to operate, secure and deliver the service.
+              </p>
+              <p>
+                These providers process information under their own terms and privacy
+                practices. Their handling, retention and processing locations may differ.
+                Please review the applicable provider policies for further details.
+              </p>
+
+              <h2>5. Sharing of information</h2>
+              <p>
+                We do not offer your trip details for sale. Information may be shared with
+                service providers that help operate LOKHVIHAR, where needed to provide a
+                feature, comply with law, protect users or protect the platform. If future
+                booking or affiliate integrations require sharing information with a
+                travel provider, the relevant flow should explain what is shared and why
+                before you proceed.
+              </p>
+
+              <h2>6. Storage and retention</h2>
+              <p>
+                The current website experience does not provide a full user-account
+                dashboard or a user-facing data-deletion control. Information may be
+                temporarily held in your browser while you use the app and may also be
+                processed or logged by infrastructure and AI service providers as part of
+                delivering the service. Actual retention periods depend on the relevant
+                systems and provider settings. We will publish more specific retention
+                details as the production data systems are finalised.
+              </p>
+
+              <h2>7. Security</h2>
+              <p>
+                We take reasonable steps appropriate to the development stage of the
+                platform to protect information. No internet transmission or storage
+                system can be guaranteed to be completely secure. Please avoid submitting
+                sensitive information through the current planning forms.
+              </p>
+
+              <h2>8. Your choices and requests</h2>
+              <p>
+                You can choose what information to enter into the planner and stop using
+                the platform at any time. For questions or requests concerning personal
+                information, contact us using the support contact below. We may need to
+                verify your request and will respond in accordance with applicable law.
+              </p>
+
+              <h2>9. Children</h2>
+              <p>
+                LOKHVIHAR is not designed to knowingly collect personal information directly
+                from children without appropriate authorisation. If you believe a child
+                has provided personal information, contact us so the matter can be reviewed.
+              </p>
+
+              <h2>10. Changes to this policy</h2>
+              <p>
+                We may revise this policy when the platform or applicable requirements
+                change. The latest version and its update date will be shown on this page.
+              </p>
+
+              <h2>11. Contact us</h2>
+              <p>
+                For privacy questions or requests, contact LOKHVIHAR at:
+                <strong> [Add official LOKHVIHAR privacy/support email before public launch]</strong>.
+              </p>
+              <p className="legal-note">
+                This is a draft privacy notice based on the current development flow. Before
+                public launch, confirm the legal entity, data flows, hosting and AI provider
+                terms, retention settings, user-rights process and applicable legal
+                requirements with a qualified privacy/legal professional.
+              </p>
+            </article>
+          </div>
         </section>
       )}
 
@@ -1536,7 +1919,7 @@ function App() {
               <div className="booking-confirmation">
                 <span>🧳</span>
                 <h3>No Trips Yet</h3>
-                <p>Your generated travel plans will appear here. Start planning your first adventure with PRAYAAN.</p>
+                <p>Your generated travel plans will appear here. Start planning your first adventure with LOKHVIHAR.</p>
                 <button className="booking-search-button" onClick={openPlanner}>
                   Create Your First Trip
                 </button>
@@ -1545,7 +1928,7 @@ function App() {
           </div>
 
           <div className="booking-footer">
-            <p>PRAYAAN</p>
+            <p>LOKHVIHAR</p>
             <span>Every journey begins with a dream.</span>
           </div>
         </section>
@@ -1595,7 +1978,7 @@ function App() {
           ) : (
             <>
               <div className="booking-hero">
-                <p className="booking-eyebrow">PRAYAAN GLOBAL BOOKINGS</p>
+                <p className="booking-eyebrow">LOKHVIHAR GLOBAL BOOKINGS</p>
                 <h1>{currentCategory.icon} {currentCategory.name}</h1>
                 <p>{currentCategory.description}</p>
               </div>
@@ -1737,7 +2120,7 @@ function App() {
 
                       <div className="booking-demo-notice">
                         Your search details are ready. Live listings, availability,
-                        prices and reservations will appear here after PRAYAAN is
+                        prices and reservations will appear here after LOKHVIHAR is
                         connected to the relevant booking partners. No booking has
                         been made and no payment has been taken.
                       </div>
@@ -1756,10 +2139,25 @@ function App() {
           )}
 
           <div className="booking-footer">
-            <p>PRAYAAN</p>
+            <p>LOKHVIHAR</p>
             <span>Explore the world. Plan your journey. Travel better.</span>
           </div>
         </section>
+      )}
+
+      {["home", "planner", "about", "terms", "privacy"].includes(activePage) && (
+        <footer className="site-footer">
+          <div className="site-footer-brand">
+            <strong>LOKHVIHAR</strong>
+            <span>Explore the world. Plan your journey. Travel better.</span>
+          </div>
+          <div className="site-footer-links" aria-label="Legal and information links">
+            <button type="button" onClick={() => navigate("about")}>About LOKHVIHAR</button>
+            <button type="button" onClick={() => navigate("terms")}>Terms &amp; Conditions</button>
+            <button type="button" onClick={() => navigate("privacy")}>Privacy Policy</button>
+          </div>
+          <p className="site-footer-copy">© {new Date().getFullYear()} LOKHVIHAR. All rights reserved.</p>
+        </footer>
       )}
     </div>
   );

@@ -1,4 +1,3 @@
-
 .app {
   width: 100%;
   min-height: 100vh;
@@ -88,7 +87,7 @@
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 130px 20px 190px;
+  padding: 130px 20px 130px;
 }
 
 /* SLIDESHOW */
@@ -459,7 +458,7 @@
 }
 
 /* ==========================================
-   PRAYAAN IMMERSIVE AI RESULTS PAGE
+   LOKHVIHAR IMMERSIVE AI RESULTS PAGE
    ========================================== */
 
 /* Results page outer container */
@@ -917,7 +916,7 @@
 }
 
 /* ==========================================
-   PRAYAAN GLOBAL BOOKINGS
+   LOKHVIHAR GLOBAL BOOKINGS
    ========================================== */
 
 .navbar {
@@ -1626,4 +1625,1013 @@
   .booking-detail-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ==========================================
+   LOKHVIHAR ABOUT & LEGAL PAGES
+   ========================================== */
+
+.legal-page {
+  min-height: 100vh;
+  padding-top: 90px;
+  background: #f8f6f0;
+  color: #25352c;
+}
+
+.legal-hero {
+  min-height: 310px;
+  padding: 82px 20px 65px;
+  text-align: center;
+  background:
+    linear-gradient(rgba(248, 246, 240, 0.70), rgba(248, 246, 240, 0.91)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85") center / cover;
+}
+
+.legal-hero h1 {
+  margin: 0 0 16px;
+  color: #25352c;
+  font-size: clamp(36px, 5vw, 58px);
+}
+
+.legal-hero > p:last-child {
+  max-width: 680px;
+  margin: 0 auto;
+  color: #536257;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.legal-content {
+  width: min(1050px, 92%);
+  margin: 0 auto;
+  padding: 55px 0 80px;
+}
+
+.legal-card {
+  margin-bottom: 24px;
+  padding: 32px;
+  border: 1px solid #ece6da;
+  border-radius: 20px;
+  background: #fffdf8;
+  box-shadow: 0 12px 35px rgba(37, 53, 44, 0.055);
+}
+
+.legal-intro-card {
+  padding: 42px;
+  background: linear-gradient(135deg, #fffdf8, #f1eadc);
+}
+
+.legal-eyebrow {
+  margin-bottom: 12px;
+  color: #a27b45;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.legal-card h2 {
+  margin: 0 0 16px;
+  color: #234d38;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.3;
+}
+
+.legal-card h3 {
+  margin: 10px 0 12px;
+  color: #234d38;
+  font-size: 21px;
+}
+
+.legal-card p,
+.legal-card li {
+  color: #59675d;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.legal-card p + p {
+  margin-top: 12px;
+}
+
+.legal-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.legal-info-grid .legal-card {
+  margin-bottom: 0;
+}
+
+.legal-icon {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #f1eadc;
+  font-size: 23px;
+}
+
+.legal-list {
+  margin: 14px 0 20px;
+  padding-left: 23px;
+}
+
+.legal-list li {
+  padding-left: 5px;
+  margin-bottom: 8px;
+}
+
+.legal-note {
+  margin-top: 22px !important;
+  padding: 16px 18px;
+  border-left: 3px solid #c49a62;
+  border-radius: 0 10px 10px 0;
+  background: #f5f0e6;
+  color: #625b4e !important;
+  font-size: 13px !important;
+}
+
+.legal-document {
+  max-width: 920px;
+}
+
+.legal-document .legal-card {
+  padding: 38px 42px;
+}
+
+.legal-document .legal-card h2 {
+  margin-top: 30px;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.legal-document .legal-card h2:first-child {
+  margin-top: 0;
+}
+
+.legal-document .legal-card p,
+.legal-document .legal-card li {
+  font-size: 14px;
+}
+
+.legal-updated {
+  margin: 0 0 15px;
+  color: #8a806f;
+  font-size: 12px;
+  text-align: right;
+}
+
+.site-footer {
+  padding: 34px 6% 22px;
+  background: #234d38;
+  color: #fff;
+  text-align: center;
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.site-footer-brand strong {
+  font-size: 19px;
+  letter-spacing: 3px;
+}
+
+.site-footer-brand span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+  margin: 23px 0 20px;
+}
+
+.site-footer-links button {
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+  text-underline-offset: 4px;
+}
+
+.site-footer-links button:hover {
+  color: #e9c58e;
+}
+
+.site-footer-copy {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .legal-page {
+    padding-top: 145px;
+  }
+
+  .legal-hero {
+    min-height: 260px;
+    padding: 60px 18px 48px;
+  }
+
+  .legal-content {
+    width: 92%;
+    padding: 38px 0 55px;
+  }
+
+  .legal-card,
+  .legal-intro-card,
+  .legal-document .legal-card {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .legal-info-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .legal-document .legal-card h2 {
+    font-size: 18px;
+  }
+
+  .site-footer {
+    padding: 30px 18px 20px;
+  }
+
+  .site-footer-links {
+    gap: 12px 18px;
+  }
+}
+
+/* ==========================================
+   LOKHVIHAR THEME SYSTEM
+   LIGHT / DARK / SYSTEM
+   ========================================== */
+
+.app {
+  --page-bg: #f8f6f0;
+  --card-bg: #fffdf8;
+  --card-bg-secondary: #f1eadc;
+  --input-bg: #ffffff;
+  --text-primary: #25352c;
+  --text-secondary: #59675d;
+  --text-muted: #858f87;
+  --brand: #234d38;
+  --brand-hover: #376b4d;
+  --accent: #a27b45;
+  --border-color: #e7e1d6;
+  --soft-bg: #f5f2e9;
+  --shadow-color: rgba(0, 0, 0, 0.08);
+
+  background: var(--page-bg);
+  color: var(--text-primary);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* LIGHT THEME */
+
+.app[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* DARK THEME */
+
+.app[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-bg: #111a16;
+  --card-bg: #1c2922;
+  --card-bg-secondary: #26372e;
+  --input-bg: #26372e;
+  --text-primary: #edf3ee;
+  --text-secondary: #c0cec4;
+  --text-muted: #94a69a;
+  --brand: #8bb99a;
+  --brand-hover: #a5d0b0;
+  --accent: #e1bd85;
+  --border-color: #394b40;
+  --soft-bg: #26372e;
+  --shadow-color: rgba(0, 0, 0, 0.25);
+}
+
+/* SYSTEM THEME */
+
+@media (prefers-color-scheme: dark) {
+  .app[data-theme="system"] {
+    color-scheme: dark;
+
+    --page-bg: #111a16;
+    --card-bg: #1c2922;
+    --card-bg-secondary: #26372e;
+    --input-bg: #26372e;
+    --text-primary: #edf3ee;
+    --text-secondary: #c0cec4;
+    --text-muted: #94a69a;
+    --brand: #8bb99a;
+    --brand-hover: #a5d0b0;
+    --accent: #e1bd85;
+    --border-color: #394b40;
+    --soft-bg: #26372e;
+    --shadow-color: rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* GENERAL BACKGROUNDS */
+
+.app[data-theme="dark"] .trip-planner,
+.app[data-theme="system"] .trip-planner {
+  background-image:
+    linear-gradient(
+      rgba(12, 22, 17, 0.88),
+      rgba(12, 22, 17, 0.92)
+    ),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85");
+}
+
+.app[data-theme="dark"] .booking-page,
+.app[data-theme="dark"] .legal-page,
+.app[data-theme="system"] .booking-page,
+.app[data-theme="system"] .legal-page {
+  background: var(--page-bg);
+  color: var(--text-primary);
+}
+
+/* NAVBAR */
+
+.app[data-theme="dark"] .logo,
+.app[data-theme="dark"] .nav-links a,
+.app[data-theme="dark"] .nav-links button,
+.app[data-theme="system"] .logo,
+.app[data-theme="system"] .nav-links a,
+.app[data-theme="system"] .nav-links button {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .nav-links a,
+.app[data-theme="dark"] .nav-links button,
+.app[data-theme="system"] .nav-links a,
+.app[data-theme="system"] .nav-links button {
+  background: rgba(28, 41, 34, 0.8);
+  border-color: var(--border-color);
+}
+
+.app[data-theme="dark"] .nav-links a:hover,
+.app[data-theme="dark"] .nav-links button:hover,
+.app[data-theme="dark"] .nav-links button.active,
+.app[data-theme="system"] .nav-links a:hover,
+.app[data-theme="system"] .nav-links button:hover,
+.app[data-theme="system"] .nav-links button.active {
+  background: var(--card-bg-secondary);
+  border-color: var(--accent);
+}
+
+/* HERO */
+
+.app[data-theme="dark"] .hero::after,
+.app[data-theme="system"] .hero::after {
+  background: rgba(12, 22, 17, 0.78);
+}
+
+.app[data-theme="dark"] .hero h1,
+.app[data-theme="dark"] .hero .section-preview,
+.app[data-theme="system"] .hero h1,
+.app[data-theme="system"] .hero .section-preview {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .description,
+.app[data-theme="dark"] .preview-content p,
+.app[data-theme="system"] .description,
+.app[data-theme="system"] .preview-content p {
+  color: var(--text-secondary);
+}
+
+/* PLANNER */
+
+.app[data-theme="dark"] .section-heading h2,
+.app[data-theme="dark"] .planner-card-heading h3,
+.app[data-theme="dark"] .form-group label,
+.app[data-theme="system"] .section-heading h2,
+.app[data-theme="system"] .planner-card-heading h3,
+.app[data-theme="system"] .form-group label {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .section-heading > p:last-child,
+.app[data-theme="dark"] .planner-card-heading p,
+.app[data-theme="dark"] .planner-note,
+.app[data-theme="system"] .section-heading > p:last-child,
+.app[data-theme="system"] .planner-card-heading p,
+.app[data-theme="system"] .planner-note {
+  color: var(--text-secondary);
+}
+
+.app[data-theme="dark"] .planner-card,
+.app[data-theme="system"] .planner-card {
+  background: rgba(28, 41, 34, 0.86);
+  border-color: var(--border-color);
+  box-shadow: 0 20px 60px var(--shadow-color);
+}
+
+.app[data-theme="dark"] .planner-card-heading,
+.app[data-theme="system"] .planner-card-heading {
+  border-bottom-color: var(--border-color);
+}
+
+.app[data-theme="dark"] .form-group input,
+.app[data-theme="dark"] .form-group select,
+.app[data-theme="system"] .form-group input,
+.app[data-theme="system"] .form-group select {
+  background: var(--input-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.app[data-theme="dark"] .form-group input::placeholder,
+.app[data-theme="system"] .form-group input::placeholder {
+  color: var(--text-muted);
+}
+
+.app[data-theme="dark"] .form-group input:focus,
+.app[data-theme="dark"] .form-group select:focus,
+.app[data-theme="system"] .form-group input:focus,
+.app[data-theme="system"] .form-group select:focus {
+  background: var(--card-bg-secondary);
+  border-color: var(--accent);
+}
+
+/* AI RESULTS */
+
+.app[data-theme="dark"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(3),
+.app[data-theme="system"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(3) {
+  background: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+}
+
+.app[data-theme="dark"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(4),
+.app[data-theme="system"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(4) {
+  background: var(--card-bg) !important;
+  border-color: var(--border-color) !important;
+}
+
+.app[data-theme="dark"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(4) > div:last-child,
+.app[data-theme="system"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(4) > div:last-child {
+  background: var(--card-bg-secondary);
+  color: var(--text-secondary) !important;
+}
+
+.app[data-theme="dark"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(5),
+.app[data-theme="system"] #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(5) {
+  background: var(--card-bg-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* BOOKINGS */
+
+.app[data-theme="dark"] .booking-category-card,
+.app[data-theme="dark"] .booking-search-card,
+.app[data-theme="dark"] .booking-detail-card,
+.app[data-theme="dark"] .booking-result-card,
+.app[data-theme="dark"] .booking-confirmation,
+.app[data-theme="system"] .booking-category-card,
+.app[data-theme="system"] .booking-search-card,
+.app[data-theme="system"] .booking-detail-card,
+.app[data-theme="system"] .booking-result-card,
+.app[data-theme="system"] .booking-confirmation {
+  background: var(--card-bg);
+  border-color: var(--border-color);
+  box-shadow: 0 10px 30px var(--shadow-color);
+}
+
+.app[data-theme="dark"] .booking-hero,
+.app[data-theme="dark"] .legal-hero,
+.app[data-theme="system"] .booking-hero,
+.app[data-theme="system"] .legal-hero {
+  background-image:
+    linear-gradient(
+      rgba(12, 22, 17, 0.78),
+      rgba(12, 22, 17, 0.92)
+    ),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85");
+}
+
+.app[data-theme="dark"] .booking-category-info h3,
+.app[data-theme="dark"] .booking-search-card h3,
+.app[data-theme="dark"] .booking-detail-card h3,
+.app[data-theme="dark"] .booking-results-heading h3,
+.app[data-theme="dark"] .booking-result-info h3,
+.app[data-theme="dark"] .booking-result-times strong,
+.app[data-theme="dark"] .booking-price,
+.app[data-theme="dark"] .booking-detail-grid strong,
+.app[data-theme="dark"] .booking-seat-section h4,
+.app[data-theme="dark"] .booking-passenger-form h4,
+.app[data-theme="dark"] .booking-confirmation h3,
+.app[data-theme="system"] .booking-category-info h3,
+.app[data-theme="system"] .booking-search-card h3,
+.app[data-theme="system"] .booking-detail-card h3,
+.app[data-theme="system"] .booking-results-heading h3,
+.app[data-theme="system"] .booking-result-info h3,
+.app[data-theme="system"] .booking-result-times strong,
+.app[data-theme="system"] .booking-price,
+.app[data-theme="system"] .booking-detail-grid strong,
+.app[data-theme="system"] .booking-seat-section h4,
+.app[data-theme="system"] .booking-passenger-form h4,
+.app[data-theme="system"] .booking-confirmation h3 {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .booking-category-info p,
+.app[data-theme="dark"] .booking-results-heading p,
+.app[data-theme="dark"] .booking-seat-info,
+.app[data-theme="dark"] .booking-seat-section > p,
+.app[data-theme="dark"] .booking-confirmation p,
+.app[data-theme="system"] .booking-category-info p,
+.app[data-theme="system"] .booking-results-heading p,
+.app[data-theme="system"] .booking-seat-info,
+.app[data-theme="system"] .booking-seat-section > p,
+.app[data-theme="system"] .booking-confirmation p {
+  color: var(--text-secondary);
+}
+
+.app[data-theme="dark"] .booking-field label,
+.app[data-theme="system"] .booking-field label {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .booking-field input,
+.app[data-theme="dark"] .booking-field select,
+.app[data-theme="system"] .booking-field input,
+.app[data-theme="system"] .booking-field select {
+  background: var(--input-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .booking-back,
+.app[data-theme="system"] .booking-back {
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.app[data-theme="dark"] .booking-back:hover,
+.app[data-theme="system"] .booking-back:hover {
+  background: var(--card-bg-secondary);
+}
+
+.app[data-theme="dark"] .booking-detail-grid div,
+.app[data-theme="dark"] .booking-seat-section,
+.app[data-theme="system"] .booking-detail-grid div,
+.app[data-theme="system"] .booking-seat-section {
+  background: var(--card-bg-secondary);
+}
+
+.app[data-theme="dark"] .booking-seat,
+.app[data-theme="system"] .booking-seat {
+  background: #263e31;
+  color: #dcefe1;
+  border-color: #496b55;
+}
+
+.app[data-theme="dark"] .booking-seat.selected,
+.app[data-theme="system"] .booking-seat.selected {
+  background: #39764e;
+  color: white;
+}
+
+.app[data-theme="dark"] .booking-seat.occupied,
+.app[data-theme="system"] .booking-seat.occupied {
+  background: #343a36;
+  color: #8d9890;
+  border-color: #454d48;
+}
+
+.app[data-theme="dark"] .booking-passenger-form,
+.app[data-theme="system"] .booking-passenger-form {
+  border-top-color: var(--border-color);
+}
+
+/* ABOUT / TERMS / PRIVACY */
+
+.app[data-theme="dark"] .legal-card,
+.app[data-theme="system"] .legal-card {
+  background: var(--card-bg);
+  border-color: var(--border-color);
+  box-shadow: 0 12px 35px var(--shadow-color);
+}
+
+.app[data-theme="dark"] .legal-intro-card,
+.app[data-theme="system"] .legal-intro-card {
+  background: linear-gradient(135deg, var(--card-bg), var(--card-bg-secondary));
+}
+
+.app[data-theme="dark"] .legal-card h2,
+.app[data-theme="dark"] .legal-card h3,
+.app[data-theme="system"] .legal-card h2,
+.app[data-theme="system"] .legal-card h3 {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .legal-card p,
+.app[data-theme="dark"] .legal-card li,
+.app[data-theme="dark"] .legal-hero > p:last-child,
+.app[data-theme="system"] .legal-card p,
+.app[data-theme="system"] .legal-card li,
+.app[data-theme="system"] .legal-hero > p:last-child {
+  color: var(--text-secondary);
+}
+
+.app[data-theme="dark"] .legal-note,
+.app[data-theme="system"] .legal-note {
+  background: var(--card-bg-secondary);
+  color: var(--text-secondary) !important;
+}
+
+.app[data-theme="dark"] .legal-icon,
+.app[data-theme="system"] .legal-icon {
+  background: var(--card-bg-secondary);
+}
+
+/* THEME SELECTOR */
+
+.theme-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-selector select {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 25px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.theme-selector select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(162, 123, 69, 0.15);
+}
+
+.app[data-theme="dark"] .theme-selector select,
+.app[data-theme="system"] .theme-selector select {
+  background: var(--card-bg);
+  color: var(--text-primary);
+}
+
+/* SMOOTH THEME TRANSITION */
+
+.app,
+.app .booking-category-card,
+.app .booking-search-card,
+.app .booking-detail-card,
+.app .booking-result-card,
+.app .legal-card,
+.app .planner-card,
+.app input,
+.app select,
+.app textarea {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* MOBILE THEME SELECTOR */
+
+@media (max-width: 600px) {
+  .theme-selector {
+    justify-self: end;
+  }
+
+  .theme-selector select {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+/* NAV RIGHT (theme selector + sign in) */
+
+.nav-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==========================================
+   EXTRA THEME VARIABLES (used by App.jsx inline styles)
+   ========================================== */
+
+.app {
+  --brand-solid: #234d38;
+  --on-brand: #ffffff;
+  --on-gold: #25352c;
+  --track-bg: #d9d7d0;
+  --disabled-text: #c8c8c8;
+  --glass-bg: rgba(255, 255, 255, 0.35);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --tint-bg: rgba(35, 77, 56, 0.07);
+  --ring-color: #e9efe9;
+  --error-bg: #fff0ed;
+  --error-border: #e5aaa0;
+  --error-text: #9b3024;
+}
+
+.app[data-theme="dark"] {
+  --brand-solid: #3f7a58;
+  --on-brand: #ffffff;
+  --on-gold: #25352c;
+  --track-bg: #394b40;
+  --disabled-text: #5d6e63;
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(28, 41, 34, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --tint-bg: rgba(139, 185, 154, 0.14);
+  --ring-color: #2c4036;
+  --error-bg: #3a1f1b;
+  --error-border: #7a3b32;
+  --error-text: #ffb4a8;
+}
+
+/* ==========================================
+   DARK THEME: remaining hardcoded colors
+   ========================================== */
+
+.app[data-theme="dark"] .booking-hero h1,
+.app[data-theme="dark"] .booking-section-heading h2,
+.app[data-theme="dark"] .legal-hero h1 {
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .booking-hero > p:last-child {
+  color: var(--text-secondary);
+}
+
+.app[data-theme="dark"] .planner-icon,
+.app[data-theme="dark"] .booking-category-icon,
+.app[data-theme="dark"] .booking-result-number {
+  background: var(--card-bg-secondary);
+}
+
+.app[data-theme="dark"] .planner-icon,
+.app[data-theme="dark"] .booking-result-number {
+  color: var(--accent);
+}
+
+.app[data-theme="dark"] .demo-label {
+  background: rgba(225, 189, 133, 0.16);
+  color: var(--accent);
+}
+
+.app[data-theme="dark"] .booking-demo-notice {
+  background: rgba(225, 189, 133, 0.10);
+  color: var(--text-secondary);
+}
+
+.app[data-theme="dark"] .booking-result-type {
+  background: var(--card-bg-secondary);
+  color: var(--text-secondary);
+}
+
+.app[data-theme="dark"] .booking-confirmation > span {
+  background: var(--tint-bg);
+  color: var(--brand);
+}
+
+.app[data-theme="dark"] .booking-selected-count {
+  color: var(--brand) !important;
+}
+
+/* LOGO + SUBTITLE */
+
+.logo-wrap {
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.logo-subtitle {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .logo-subtitle {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+}
+
+/* LOGO ICON + TEXT LAYOUT */
+
+.logo-wrap {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.logo-text .logo {
+  line-height: 1.1;
+}
+
+@media (max-width: 600px) {
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .logo-wrap {
+    gap: 9px;
+  }
+}
+
+/* NAVBAR: medium screens (laptops / tablets) */
+
+@media (min-width: 601px) and (max-width: 1200px) {
+  .navbar {
+    padding: 0 3%;
+  }
+
+  .logo-wrap {
+    gap: 9px;
+  }
+
+  .logo-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .logo-text .logo {
+    font-size: 21px;
+    letter-spacing: 2px;
+  }
+
+  .logo-subtitle {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .nav-links {
+    gap: 6px;
+  }
+
+  .nav-links button {
+    padding: 9px 13px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .nav-right {
+    gap: 8px;
+  }
+
+  .login-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+/* NAVBAR: phones */
+
+@media (max-width: 600px) {
+  .logo-text .logo {
+    font-size: 19px;
+    letter-spacing: 1.5px;
+  }
+
+  .logo-subtitle {
+    font-size: 8px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .logo-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nav-right {
+    gap: 6px;
+  }
+
+  .login-btn {
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .nav-links button {
+    padding: 8px 13px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* THEME TOGGLE BUTTON (tap to switch light / dark) */
+
+.theme-toggle {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--card-bg);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.2s ease;
+}
+
+.theme-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  transform: rotate(15deg);
+}
+
+.theme-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(162, 123, 69, 0.3);
+}
+
+@media (max-width: 600px) {
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .theme-toggle svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* HERO BUTTONS: side by side */
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+/* DARK THEME: brighter hero tagline */
+
+.app[data-theme="dark"] .hero .tagline {
+  color: var(--accent);
 }

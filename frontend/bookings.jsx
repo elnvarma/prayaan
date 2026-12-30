@@ -265,7 +265,7 @@ function BookingsPage() {
 
           <div className="booking-section-heading">
             <span className="booking-category-icon large">{category.icon}</span>
-            <p className="booking-eyebrow">PRAYAAN BOOKINGS</p>
+            <p className="booking-eyebrow">LOKHVIHAR BOOKINGS</p>
             <h2>{category.name}</h2>
             <p>{category.description}. Search for options around the world.</p>
           </div>
@@ -530,7 +530,7 @@ function BookingsPage() {
       )}
 
       <footer className="booking-footer">
-        <p>PRAYAAN · Explore the world, your way.</p>
+        <p>LOKHVIHAR · Explore the world, your way.</p>
         <span>Prices and availability are subject to provider confirmation.</span>
       </footer>
     </main>
