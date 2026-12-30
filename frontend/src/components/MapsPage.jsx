@@ -3,6 +3,8 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const QUICK_CATEGORIES = [
+  { id: "bike rental", label: "Bike Rentals", icon: "🏍️" },
+  { id: "car rental", label: "Car Rentals", icon: "🚗" },
   { id: "tourist attractions", label: "Attractions", icon: "📍" },
   { id: "restaurants", label: "Restaurants", icon: "🍽️" },
   { id: "hotels", label: "Hotels", icon: "🏨" },
@@ -39,11 +41,18 @@ const buildPopupNode = (titleText, subtitleText, mapsUrl) => {
   return wrap;
 };
 
-const geocodePlaces = async (query, limit = 6) => {
-  const res = await fetch(
-    `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}&q=${encodeURIComponent(query)}`,
-    { headers: { Accept: "application/json" } }
-  );
+const geocodePlaces = async (query, limit = 6, nearCoords = null) => {
+  let url = `https://nominatim.openstreetmap.org/search?format=json&limit=${limit}&q=${encodeURIComponent(query)}`;
+  if (nearCoords) {
+    // ~18km bounding box around user GPS coordinates
+    const delta = 0.16;
+    const left = nearCoords.lon - delta;
+    const right = nearCoords.lon + delta;
+    const top = nearCoords.lat + delta;
+    const bottom = nearCoords.lat - delta;
+    url += `&viewbox=${left},${top},${right},${bottom}&bounded=1`;
+  }
+  const res = await fetch(url, { headers: { Accept: "application/json" } });
   if (!res.ok) throw new Error("Unable to search location right now.");
   const list = await res.json();
   return (list || []).map((item, idx) => ({
@@ -59,6 +68,8 @@ function MapsPage({ defaultFrom = "", defaultTo = "", onToast }) {
   const [mode, setMode] = useState("explore"); // "explore" | "directions"
   const [searchQuery, setSearchQuery] = useState(defaultTo || "Hyderabad");
   const [activePlace, setActivePlace] = useState(defaultTo || "Hyderabad");
+  const [userCoords, setUserCoords] = useState(null);
+  const [activeNearbyLabel, setActiveNearbyLabel] = useState("");
   const [results, setResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
 
@@ -156,7 +167,7 @@ function MapsPage({ defaultFrom = "", defaultTo = "", onToast }) {
     };
   }, [defaultTo]);
 
-  const handleExploreSearch = async (event, overrideQuery) => {
+  const handleExploreSearch = async (event, overrideQuery, nearCoords = null) => {
     if (event) event.preventDefault();
     const query = (overrideQuery ?? searchQuery).trim();
     if (!query) {
@@ -167,14 +178,22 @@ function MapsPage({ defaultFrom = "", defaultTo = "", onToast }) {
     setIsSearching(true);
     setRoutePoints(null);
     try {
-      const items = await geocodePlaces(query, 8);
+      const items = await geocodePlaces(query, 8, nearCoords);
       if (items.length === 0) {
         setResults([]);
-        onToast?.(`No map results found for "${query}".`, "error");
+        onToast?.(
+          nearCoords
+            ? `No nearby OpenStreetMap results for "${query}". Try the Google Maps nearby button below.`
+            : `No map results found for "${query}".`,
+          "error"
+        );
         return;
       }
       setResults(items);
-      if (!overrideQuery) setActivePlace(query);
+      if (!overrideQuery) {
+        setActivePlace(query);
+        setActiveNearbyLabel("");
+      }
       plotResultsOnMap(items);
     } catch {
       onToast?.("Map search failed. Please try again.", "error");
@@ -184,35 +203,65 @@ function MapsPage({ defaultFrom = "", defaultTo = "", onToast }) {
   };
 
   const handleCategoryClick = (categoryQuery) => {
+    if (userCoords) {
+      setActiveNearbyLabel(categoryQuery);
+      handleExploreSearch(null, categoryQuery, userCoords);
+      return;
+    }
     const city = (activePlace || searchQuery || "Hyderabad").split(",")[0].trim();
-    const fullQuery = `${categoryQuery} in ${city}`;
-    handleExploreSearch(null, fullQuery);
+    setActiveNearbyLabel(categoryQuery);
+    handleExploreSearch(null, `${categoryQuery} in ${city}`);
+  };
+
+  const runWithGps = (onCoords) => {
+    if (userCoords) {
+      onCoords(userCoords);
+      return;
+    }
+    if (!navigator.geolocation) {
+      onToast?.("GPS location is not supported on this browser.", "error");
+      return;
+    }
+    onToast?.("Getting your GPS location...", "info");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+        };
+        setUserCoords(coords);
+        onCoords(coords);
+      },
+      () => {
+        onToast?.("Location permission denied. Please allow GPS or search any city above.", "error");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   };
 
   const handleMyLocation = () => {
-    if (!navigator.geolocation) {
-      onToast?.("Location is not supported on this browser.", "error");
-      return;
-    }
-    onToast?.("Requesting your current location...", "info");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        const me = {
-          id: "my-location",
-          name: "Your Current Location",
-          address: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
-          lat: latitude,
-          lon: longitude,
-        };
-        setResults([me]);
-        setRoutePoints(null);
-        plotResultsOnMap([me]);
-      },
-      () => {
-        onToast?.("Location permission denied. You can search any city above.", "error");
-      }
-    );
+    runWithGps((coords) => {
+      const me = {
+        id: "my-location",
+        name: "Your Current Location",
+        address: `${coords.lat.toFixed(4)}, ${coords.lon.toFixed(4)}`,
+        lat: coords.lat,
+        lon: coords.lon,
+      };
+      setResults([me]);
+      setRoutePoints(null);
+      setActiveNearbyLabel("");
+      plotResultsOnMap([me]);
+      onToast?.("GPS locked! Tap Nearby Bikes or Cars to search around you.", "success");
+    });
+  };
+
+  const handleNearbyRentalGps = (rentalType) => {
+    const query = rentalType === "bike" ? "bike rental" : "car rental";
+    runWithGps((coords) => {
+      setActiveNearbyLabel(query);
+      handleExploreSearch(null, query, coords);
+    });
   };
 
   const handleFocusResult = (place) => {
@@ -372,8 +421,40 @@ function MapsPage({ defaultFrom = "", defaultTo = "", onToast }) {
                 className="maps-locate-btn"
                 onClick={handleMyLocation}
               >
-                ◎ Use My Current Location
+                {userCoords
+                  ? `✓ GPS Active (${userCoords.lat.toFixed(2)}, ${userCoords.lon.toFixed(2)})`
+                  : "◎ Use My Current Location (GPS)"}
               </button>
+
+              <div className="maps-nearby-rentals">
+                <button
+                  type="button"
+                  onClick={() => handleNearbyRentalGps("bike")}
+                >
+                  🏍️ Nearby Bike Rentals
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleNearbyRentalGps("car")}
+                >
+                  🚗 Nearby Car Rentals
+                </button>
+              </div>
+
+              {activeNearbyLabel && (
+                <a
+                  href={
+                    userCoords
+                      ? `https://www.google.com/maps/search/${encodeURIComponent(activeNearbyLabel)}/@${userCoords.lat},${userCoords.lon},13z`
+                      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${activeNearbyLabel} in ${activePlace}`)}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="maps-gmaps-nearby-link"
+                >
+                  See all {activeNearbyLabel} in Google Maps ↗
+                </a>
+              )}
 
               <div className="maps-quick-cats">
                 {QUICK_CATEGORIES.map((cat) => (

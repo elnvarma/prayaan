@@ -124,6 +124,25 @@ const BOOKING_CATEGORIES = [
   },
 ];
 
+const TRAVEL_STYLE_OPTIONS = [
+  { value: "Relaxing", icon: "🌿" },
+  { value: "Adventure", icon: "⛰️" },
+  { value: "Sightseeing", icon: "📸" },
+  { value: "Spiritual", icon: "🛕" },
+  { value: "Nature & Wildlife", icon: "🦜" },
+  { value: "Food & Culture", icon: "🍽️" },
+  { value: "Beaches & Coast", icon: "🏖️" },
+  { value: "Shopping", icon: "🛍️" },
+];
+
+const parseTravelStyles = (value) => {
+  if (Array.isArray(value)) return value.filter(Boolean);
+  return String(value || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
 const CURRENCIES = [
   "INR", "USD", "EUR", "GBP", "AED", "AUD", "CAD",
   "SGD", "JPY", "CHF", "THB", "MYR",
@@ -617,7 +636,16 @@ function App() {
   const [travellers, setTravellers] = useState("1");
   const [exactTravellers, setExactTravellers] = useState("");
   const [tripType, setTripType] = useState("");
-  const [travelStyle, setTravelStyle] = useState("");
+  const [travelStyles, setTravelStyles] = useState([]);
+  const travelStyle = travelStyles.join(", ");
+
+  const toggleTravelStyle = (value) => {
+    setTravelStyles((prev) =>
+      prev.includes(value)
+        ? prev.filter((item) => item !== value)
+        : [...prev, value]
+    );
+  };
 
   const [stayPreference, setStayPreference] = useState("");
   const [transportPreference, setTransportPreference] = useState("");
@@ -719,7 +747,7 @@ function App() {
     setTravellers(template.travellers);
     setExactTravellers("");
     setTripType(template.tripType);
-    setTravelStyle(template.travelStyle);
+    setTravelStyles(parseTravelStyles(template.travelStyle));
     setStayPreference(template.stayPreference);
     setTransportPreference(template.transportPreference);
     setActiveCalendar("");
@@ -742,7 +770,7 @@ function App() {
       setExactTravellers("");
     }
     setTripType(trip.tripType || "");
-    setTravelStyle(trip.travelStyle || "");
+    setTravelStyles(parseTravelStyles(trip.travelStyle));
     setStayPreference(trip.stayPreference || "");
     setTransportPreference(trip.transportPreference || "");
     setLanguage(trip.language || "English");
@@ -956,8 +984,8 @@ function App() {
   };
 
   const handleContinue = () => {
-    if (!tripType || !travelStyle) {
-      showToast("Please select your trip type and travel style.");
+    if (!tripType || travelStyles.length === 0) {
+      showToast("Please select your trip type and at least one travel style.");
       return;
     }
 
@@ -1112,7 +1140,7 @@ function App() {
     setTravellers("1");
     setExactTravellers("");
     setTripType("");
-    setTravelStyle("");
+    setTravelStyles([]);
     setStayPreference("");
     setTransportPreference("");
     setActiveCalendar("");
@@ -1708,15 +1736,31 @@ function App() {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="travel-style">What kind of experience do you prefer?</label>
-                  <select id="travel-style" value={travelStyle} onChange={(e) => setTravelStyle(e.target.value)}>
-                    <option value="">Select your travel style</option>
-                    <option value="Relaxing">Relaxing</option>
-                    <option value="Adventure">Adventure</option>
-                    <option value="Sightseeing">Sightseeing</option>
-                    <option value="Spiritual">Spiritual</option>
-                    <option value="Nature & Wildlife">Nature & Wildlife</option>
-                  </select>
+                  <label>
+                    What kind of experience do you prefer?{" "}
+                    <span className="style-hint">(Select one or more)</span>
+                  </label>
+                  <div className="style-checkbox-grid" role="group" aria-label="Travel style options">
+                    {TRAVEL_STYLE_OPTIONS.map((option) => {
+                      const isChecked = travelStyles.includes(option.value);
+                      return (
+                        <label
+                          key={option.value}
+                          className={`style-checkbox-card ${isChecked ? "selected" : ""}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleTravelStyle(option.value)}
+                          />
+                          <span className="style-checkbox-icon" aria-hidden="true">
+                            {option.icon}
+                          </span>
+                          <span className="style-checkbox-label">{option.value}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <button className="planner-submit" onClick={handleContinue}>Continue <span>→</span></button>
@@ -2805,6 +2849,17 @@ function App() {
                   <button className="booking-search-button" type="submit">
                     Find Booking Portals →
                   </button>
+
+                  {["bikes", "cars"].includes(currentCategory.id) && (
+                    <button
+                      type="button"
+                      className="maps-locate-btn"
+                      style={{ marginTop: "12px" }}
+                      onClick={() => navigate("maps")}
+                    >
+                      ◎ Find Nearby {currentCategory.id === "bikes" ? "Bike" : "Car"} Rentals using GPS Map →
+                    </button>
+                  )}
 
                   {availablePortals.length > 0 && (
                     <div className="booking-partner-preview">

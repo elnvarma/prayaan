@@ -5013,3 +5013,120 @@
     height: 400px;
   }
 }
+
+/* ==========================================
+   MULTI-SELECT TRAVEL STYLE CHECKBOXES
+   ========================================== */
+
+.style-hint {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted, #68756b);
+}
+
+.style-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.style-checkbox-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.84);
+  color: #25352c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.style-checkbox-card:hover {
+  border-color: var(--accent, #a27b45);
+  transform: translateY(-1px);
+}
+
+.style-checkbox-card.selected {
+  background: var(--brand-solid, #234d38);
+  border-color: var(--accent, #c49a62);
+  color: #ffffff;
+}
+
+.style-checkbox-card input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: #c49a62;
+  flex-shrink: 0;
+}
+
+.style-checkbox-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.style-checkbox-label {
+  min-width: 0;
+}
+
+.app[data-theme="dark"] .style-checkbox-card {
+  background: var(--input-bg);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.app[data-theme="dark"] .style-checkbox-card.selected {
+  background: var(--brand-solid);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* ==========================================
+   MAPS NEARBY GPS BIKE & CAR RENTALS
+   ========================================== */
+
+.maps-nearby-rentals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.maps-nearby-rentals button {
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #d8e2db);
+  background: var(--tint-bg, rgba(35, 77, 56, 0.08));
+  color: var(--brand, #234d38);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.maps-nearby-rentals button:hover {
+  border-color: var(--accent, #c49a62);
+  transform: translateY(-1px);
+}
+
+.maps-gmaps-nearby-link {
+  display: block;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--brand-solid, #234d38);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .style-checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+}
