@@ -6,6 +6,8 @@ import { TRIP_TEMPLATES, resolveTemplateDates } from "./data/tripTemplates";
 import ChatWidget from "./components/ChatWidget";
 import WeatherWidget from "./components/WeatherWidget";
 import TripTools from "./components/TripTools";
+import TripMap from "./components/TripMap";
+import MapsPage from "./components/MapsPage";
 import AuthPage from "./components/AuthPage";
 import ProfilePage from "./components/ProfilePage";
 import {
@@ -462,6 +464,7 @@ function DateCalendar({
 const VALID_PAGES = new Set([
   "home",
   "planner",
+  "maps",
   "mytrips",
   "bookings",
   "about",
@@ -1283,6 +1286,13 @@ function App() {
           </button>
 
           <button
+            className={activePage === "maps" ? "active" : ""}
+            onClick={() => navigate("maps")}
+          >
+            Maps
+          </button>
+
+          <button
             className={activePage === "about" ? "active" : ""}
             onClick={() => navigate("about")}
           >
@@ -1922,6 +1932,10 @@ function App() {
 
               <WeatherWidget destination={destination} />
 
+              {aiDays.length > 0 && (
+                <TripMap destination={destination} days={aiDays} />
+              )}
+
               <div className="quick-book-strip no-print">
                 <div>
                   <p className="tagline">READY TO BOOK?</p>
@@ -2189,6 +2203,15 @@ function App() {
           onSignOut={handleSignOut}
           onNavigate={navigate}
           onOpenPlanner={openPlanner}
+        />
+      )}
+
+      {/* INTERACTIVE MAPS PAGE */}
+      {activePage === "maps" && (
+        <MapsPage
+          defaultFrom={fromLocation}
+          defaultTo={destination}
+          onToast={showToast}
         />
       )}
 
@@ -2466,6 +2489,9 @@ function App() {
                 frontend to the LOKHVIHAR backend service and processed using Google's
                 Gemini AI service. To display live weather previews, your destination
                 city name is sent to the Open-Meteo geocoding and forecast API.
+                To power interactive maps and route previews, destination and place
+                names are geocoded via OpenStreetMap / Nominatim and map tiles are
+                loaded from OpenStreetMap.
                 Hosting infrastructure providers (such as Vercel and Render) may also
                 process standard technical logs needed to operate and secure the site.
               </p>
