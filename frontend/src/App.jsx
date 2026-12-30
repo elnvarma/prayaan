@@ -2246,19 +2246,19 @@ function App() {
               <p className="legal-eyebrow">WHAT YOU CAN EXPLORE</p>
               <h2>One place to plan your next journey</h2>
               <ul className="legal-list">
-                <li>Explore destinations and create AI-assisted trip plans.</li>
-                <li>Review your trip details in the My Trips area.</li>
-                <li>Discover travel booking categories such as flights, stays, transport,
-                  cruises and experiences.</li>
-                <li>As the platform develops, access domestic and international holiday
-                  packages, including ready-made and AI-customised package ideas.</li>
+                <li>Create personalised, day-by-day AI trip plans in 49 languages with quick-start trip templates.</li>
+                <li>Chat with the multilingual LOKHVIHAR AI Travel Assistant for routes, budget tips and destination ideas.</li>
+                <li>Check live 5-day weather forecasts, open every itinerary stop in Google Maps, download clean PDF plans and share via WhatsApp.</li>
+                <li>Organise saved plans in My Trips, tick off smart packing checklists and split costs with the group expense splitter.</li>
+                <li>Discover 78+ trusted booking portals across 13 travel categories — with smart auto-filled links for supported routes and destinations.</li>
               </ul>
               <p className="legal-note">
-                LOKHVIHAR is under development. Some booking categories and features may
-                currently be demonstrations or search-preparation tools only. Live
-                inventory, prices, availability, payments and confirmed reservations
-                require supported travel-partner integrations and will be identified
-                when available.
+                LOKHVIHAR is a travel-planning and booking-discovery platform. Final
+                ticket prices, availability, payments and reservations are completed
+                directly on the official third-party booking portals you select —
+                LOKHVIHAR does not process travel payments or issue tickets directly.
+                Always verify schedules, entry rules and pricing with the provider
+                before travelling.
               </p>
             </article>
           </div>
