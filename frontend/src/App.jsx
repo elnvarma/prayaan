@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { getBookingPortals, getResolvedCodes } from "./data/bookingPortals";
 import { CITY_SUGGESTIONS, resolveAirportCode, resolveRailwayCode } from "./data/locationCodes";
@@ -459,10 +459,47 @@ function DateCalendar({
   );
 }
 
+const VALID_PAGES = new Set([
+  "home",
+  "planner",
+  "mytrips",
+  "bookings",
+  "about",
+  "terms",
+  "privacy",
+  "auth",
+  "profile",
+]);
+
+const readPageFromHash = (hasUser) => {
+  if (typeof window === "undefined") return "home";
+  const raw = window.location.hash.replace(/^#\/?/, "").trim().toLowerCase();
+  if (!raw || !VALID_PAGES.has(raw)) return "home";
+  if (raw === "profile" && !hasUser) return "auth";
+  return raw;
+};
+
 function App() {
-  const [activePage, setActivePage] = useState("home");
   const [currentUser, setCurrentUser] = useState(() => getCurrentSession());
+  const [activePage, setActivePage] = useState(() =>
+    readPageFromHash(Boolean(getCurrentSession()))
+  );
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+  const accountMenuRef = useRef(null);
+
+  const showToast = (message, type = "warning") => {
+    setToast({ message, type });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3600);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // THEME: "light" | "dark" (saved in browser)
   const [theme, setTheme] = useState(() => {
@@ -520,7 +557,48 @@ function App() {
   const [language, setLanguage] = useState("English");
 
   const [activeCalendar, setActiveCalendar] = useState("");
-  const [visibleMonth, setVisibleMonth] = useState(new Date());
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date());
+
+  useEffect(() => {
+    const desiredHash = activePage === "home" ? "" : `#${activePage}`;
+    if (window.location.hash !== desiredHash) {
+      window.location.hash = desiredHash;
+    }
+  }, [activePage]);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActivePage(readPageFromHash(Boolean(currentUser)));
+      setSelectedCategory(null);
+      setBookingSearchSubmitted(false);
+      setAccountMenuOpen(false);
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, [currentUser]);
+
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setAccountMenuOpen(false);
+        setActiveCalendar("");
+      }
+    };
+    const handleClickOutside = (event) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target)
+      ) {
+        setAccountMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const [step, setStep] = useState(1);
   const [showResults, setShowResults] = useState(false);
@@ -541,7 +619,8 @@ function App() {
   const [stayPreference, setStayPreference] = useState("");
   const [transportPreference, setTransportPreference] = useState("");
 
-  const today = getLocalDateString(new Date());
+  const [today] = useState(() => getLocalDateString(new Date()));
+  const [currentYear] = useState(() => new Date().getFullYear());
   const totalTravellers =
     travellers === "10+" ? exactTravellers : travellers;
 
@@ -572,6 +651,7 @@ function App() {
     setCurrentUser(user);
     setAccountMenuOpen(false);
     setActivePage("profile");
+    showToast(`Welcome, ${user.name.split(" ")[0]}!`, "success");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -580,6 +660,7 @@ function App() {
     setCurrentUser(null);
     setAccountMenuOpen(false);
     setActivePage("home");
+    showToast("Signed out safely.", "success");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -704,9 +785,10 @@ function App() {
     try {
       await navigator.clipboard.writeText(text);
       setItineraryCopied(true);
+      showToast("Trip plan copied to clipboard!", "success");
       setTimeout(() => setItineraryCopied(false), 2000);
     } catch {
-      alert("Unable to copy itinerary automatically.");
+      showToast("Unable to copy itinerary automatically.", "error");
     }
   };
 
@@ -736,9 +818,10 @@ function App() {
     try {
       await navigator.clipboard.writeText(summary);
       setSearchCopied(true);
+      showToast("Booking search details copied!", "success");
       setTimeout(() => setSearchCopied(false), 2000);
     } catch {
-      alert(summary);
+      showToast(summary, "info");
     }
   };
 
@@ -748,12 +831,12 @@ function App() {
     if (!selectedCategory) return;
 
     if (!bookingTo.trim()) {
-      alert("Please enter your destination.");
+      showToast("Please enter your destination.");
       return;
     }
 
     if (selectedCategory.id !== "restaurants" && !bookingStartDate) {
-      alert("Please select your travel date.");
+      showToast("Please select your travel date.");
       return;
     }
 
@@ -762,7 +845,7 @@ function App() {
       bookingEndDate &&
       bookingEndDate < bookingStartDate
     ) {
-      alert("Return date cannot be earlier than departure date.");
+      showToast("Return date cannot be earlier than departure date.", "error");
       return;
     }
 
@@ -820,42 +903,42 @@ function App() {
 
   const handleStartPlanning = () => {
     if (!fromLocation.trim()) {
-      alert("Please enter your starting location (FROM).");
+      showToast("Please enter your starting location (FROM).");
       return;
     }
 
     if (!destination.trim()) {
-      alert("Please enter your destination (TO).");
+      showToast("Please enter your destination (TO).");
       return;
     }
 
     if (fromLocation.trim().toLowerCase() === destination.trim().toLowerCase()) {
-      alert("FROM and TO locations cannot be the same.");
+      showToast("FROM and TO locations cannot be the same.", "error");
       return;
     }
 
     if (!startDate) {
-      alert("Please select your departure date.");
+      showToast("Please select your departure date.");
       return;
     }
 
     if (!endDate) {
-      alert("Please select your return date.");
+      showToast("Please select your return date.");
       return;
     }
 
     if (endDate < startDate) {
-      alert("Return date cannot be earlier than departure date.");
+      showToast("Return date cannot be earlier than departure date.", "error");
       return;
     }
 
     if (!budget || Number(budget) <= 0) {
-      alert("Please enter your total trip budget.");
+      showToast("Please enter your total trip budget.");
       return;
     }
 
     if (!LANGUAGES.includes(language.trim())) {
-      alert("Please select a language from the suggestions.");
+      showToast("Please select a language from the suggestions.");
       return;
     }
 
@@ -871,7 +954,7 @@ function App() {
 
   const handleContinue = () => {
     if (!tripType || !travelStyle) {
-      alert("Please select your trip type and travel style.");
+      showToast("Please select your trip type and travel style.");
       return;
     }
 
@@ -881,7 +964,7 @@ function App() {
         !Number.isInteger(Number(exactTravellers)) ||
         Number(exactTravellers) < 11)
     ) {
-      alert("Please enter a valid number of at least 11 travellers.");
+      showToast("Please enter a valid number of at least 11 travellers.");
       return;
     }
 
@@ -896,7 +979,7 @@ function App() {
 
   const handleFinish = () => {
     if (!stayPreference || !transportPreference) {
-      alert("Please select your stay and transport preferences.");
+      showToast("Please select your stay and transport preferences.");
       return;
     }
 
@@ -1230,7 +1313,7 @@ function App() {
           </button>
 
           {currentUser ? (
-            <div className="nav-user-wrap">
+            <div className="nav-user-wrap" ref={accountMenuRef}>
               <button
                 type="button"
                 className="nav-user-btn"
@@ -2900,9 +2983,27 @@ function App() {
             <button type="button" onClick={() => navigate("terms")}>Terms &amp; Conditions</button>
             <button type="button" onClick={() => navigate("privacy")}>Privacy Policy</button>
           </div>
-          <p className="site-footer-copy">© {new Date().getFullYear()} LOKHVIHAR. All rights reserved.</p>
+          <p className="site-footer-copy">© {currentYear} LOKHVIHAR. All rights reserved.</p>
         </footer>
       )}
+
+      {toast && (
+        <div
+          className={`toast-banner ${toast.type} no-print`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <ChatWidget />
     </div>
   );

@@ -1,0 +1,17 @@
+{
+  "name": "LOKHVIHAR — The AI Trip Planner",
+  "short_name": "LOKHVIHAR",
+  "description": "Plan smarter trips with AI itineraries in 49 languages, live weather, packing checklists, expense splitting, and global booking portals.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111a16",
+  "theme_color": "#234d38",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
