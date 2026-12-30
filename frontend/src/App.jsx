@@ -1,5 +1,18 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import { getBookingPortals, getResolvedCodes } from "./data/bookingPortals";
+import { CITY_SUGGESTIONS, resolveAirportCode, resolveRailwayCode } from "./data/locationCodes";
+import { TRIP_TEMPLATES, resolveTemplateDates } from "./data/tripTemplates";
+import ChatWidget from "./components/ChatWidget";
+import WeatherWidget from "./components/WeatherWidget";
+import TripTools from "./components/TripTools";
+import AuthPage from "./components/AuthPage";
+import ProfilePage from "./components/ProfilePage";
+import {
+  getCurrentSession,
+  signOutUser,
+  updateProfileName,
+} from "./utils/auth";
 
 const API_URL = "https://prayaan-v6yg.onrender.com/api/generate-trip";
 
@@ -113,6 +126,139 @@ const CURRENCIES = [
   "INR", "USD", "EUR", "GBP", "AED", "AUD", "CAD",
   "SGD", "JPY", "CHF", "THB", "MYR",
 ];
+
+const BOOKING_FORM_CONFIG = {
+  flights: {
+    showFrom: true,
+    fromLabel: "From (Airport / City)",
+    fromPlaceholder: "e.g. Hyderabad, Vizag, HYD, DEL",
+    toLabel: "To (Airport / City)",
+    toPlaceholder: "e.g. Goa, Dubai, GOI, DXB",
+    dateLabel: "Departure Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Travellers",
+  },
+  hotels: {
+    showFrom: false,
+    toLabel: "City, Hotel or Destination",
+    toPlaceholder: "e.g. Goa, Jaipur, Dubai",
+    dateLabel: "Check-in Date",
+    returnLabel: "Check-out Date",
+    showReturn: true,
+    travellersLabel: "Guests",
+  },
+  trains: {
+    showFrom: true,
+    fromLabel: "From Station / City",
+    fromPlaceholder: "e.g. Hyderabad, Secunderabad, SC",
+    toLabel: "To Station / City",
+    toPlaceholder: "e.g. Goa, Tirupati, MAO, TPTY",
+    dateLabel: "Journey Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Passengers",
+  },
+  buses: {
+    showFrom: true,
+    fromLabel: "From City",
+    fromPlaceholder: "e.g. Hyderabad, Vijayawada",
+    toLabel: "To City",
+    toPlaceholder: "e.g. Goa, Bengaluru, Tirupati",
+    dateLabel: "Journey Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Passengers",
+  },
+  cruises: {
+    showFrom: true,
+    fromLabel: "Departure Port / City",
+    fromPlaceholder: "e.g. Mumbai, Singapore",
+    toLabel: "Cruise Destination",
+    toPlaceholder: "e.g. Goa, Lakshadweep, Europe",
+    dateLabel: "Departure Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Guests",
+  },
+  ferries: {
+    showFrom: true,
+    fromLabel: "Departure Port / Island",
+    fromPlaceholder: "e.g. Port Blair, Athens",
+    toLabel: "Arrival Port / Island",
+    toPlaceholder: "e.g. Havelock, Santorini",
+    dateLabel: "Journey Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Passengers",
+  },
+  cabs: {
+    showFrom: true,
+    fromLabel: "Pickup Location / City",
+    fromPlaceholder: "e.g. Hyderabad, Airport",
+    toLabel: "Drop-off Location / City",
+    toPlaceholder: "e.g. Goa, Warangal, Hotel",
+    dateLabel: "Pickup Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Passengers",
+  },
+  cars: {
+    showFrom: false,
+    toLabel: "Pickup City / Location",
+    toPlaceholder: "e.g. Goa, Hyderabad, Dubai",
+    dateLabel: "Pickup Date",
+    returnLabel: "Drop-off Date",
+    showReturn: true,
+    travellersLabel: "Passengers",
+  },
+  bikes: {
+    showFrom: false,
+    toLabel: "Rental City / Location",
+    toPlaceholder: "e.g. Goa, Manali, Leh, Rishikesh",
+    dateLabel: "Pickup Date",
+    returnLabel: "Return Date",
+    showReturn: true,
+    travellersLabel: "Riders / People",
+  },
+  activities: {
+    showFrom: false,
+    toLabel: "City, Attraction or Destination",
+    toPlaceholder: "e.g. Goa, Jaipur, Dubai",
+    dateLabel: "Activity Date",
+    returnLabel: "End Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Travellers",
+  },
+  restaurants: {
+    showFrom: false,
+    toLabel: "City or Restaurant Name",
+    toPlaceholder: "e.g. Hyderabad, Goa, Mumbai",
+    dateLabel: "Reservation Date",
+    showReturn: false,
+    travellersLabel: "Guests",
+  },
+  guides: {
+    showFrom: false,
+    toLabel: "Tour City / Destination",
+    toPlaceholder: "e.g. Jaipur, Varanasi, Rome",
+    dateLabel: "Tour Date",
+    returnLabel: "End Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Travellers",
+  },
+  packages: {
+    showFrom: true,
+    fromLabel: "Starting City",
+    fromPlaceholder: "e.g. Hyderabad, Delhi",
+    toLabel: "Holiday Destination",
+    toPlaceholder: "e.g. Goa, Kerala, Dubai, Bali",
+    dateLabel: "Departure Date",
+    returnLabel: "Return Date (Optional)",
+    showReturn: true,
+    travellersLabel: "Travellers",
+  },
+};
 
 const getLocalDateString = (date) => {
   const year = date.getFullYear();
@@ -315,6 +461,8 @@ function DateCalendar({
 
 function App() {
   const [activePage, setActivePage] = useState("home");
+  const [currentUser, setCurrentUser] = useState(() => getCurrentSession());
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 
   // THEME: "light" | "dark" (saved in browser)
   const [theme, setTheme] = useState(() => {
@@ -344,6 +492,25 @@ function App() {
   const [bookingTravellers, setBookingTravellers] = useState("1");
   const [bookingCurrency, setBookingCurrency] = useState("INR");
   const [bookingSearchSubmitted, setBookingSearchSubmitted] = useState(false);
+  const [portalRegionFilter, setPortalRegionFilter] = useState("all");
+  const [searchCopied, setSearchCopied] = useState(false);
+  const [itineraryCopied, setItineraryCopied] = useState(false);
+  const [savedTrips, setSavedTrips] = useState(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("lokhvihar-saved-trips") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("lokhvihar-saved-trips", JSON.stringify(savedTrips));
+    } catch {
+      /* storage unavailable, ignore */
+    }
+  }, [savedTrips]);
 
   const [fromLocation, setFromLocation] = useState("");
   const [destination, setDestination] = useState("");
@@ -397,7 +564,29 @@ function App() {
     setActivePage(page);
     setSelectedCategory(null);
     setBookingSearchSubmitted(false);
+    setAccountMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleAuthSuccess = (user) => {
+    setCurrentUser(user);
+    setAccountMenuOpen(false);
+    setActivePage("profile");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSignOut = () => {
+    signOutUser();
+    setCurrentUser(null);
+    setAccountMenuOpen(false);
+    setActivePage("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleUpdateUserName = (newName) => {
+    if (!currentUser) return;
+    const updated = updateProfileName(currentUser.id, newName);
+    if (updated) setCurrentUser(updated);
   };
 
   const openPlanner = () => {
@@ -410,12 +599,147 @@ function App() {
   const openBookingCategory = (category) => {
     setSelectedCategory(category);
     setBookingSearchSubmitted(false);
+    setPortalRegionFilter("all");
+    setSearchCopied(false);
     setBookingFrom(fromLocation);
     setBookingTo(destination);
     setBookingStartDate(startDate);
     setBookingEndDate(endDate);
     setBookingTravellers(String(totalTravellers || "1"));
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openBookingFromTrip = (categoryId) => {
+    const category = BOOKING_CATEGORIES.find((item) => item.id === categoryId);
+    if (!category) return;
+    setActivePage("bookings");
+    setSelectedCategory(category);
+    setPortalRegionFilter("all");
+    setSearchCopied(false);
+    setBookingFrom(fromLocation);
+    setBookingTo(destination);
+    setBookingStartDate(startDate);
+    setBookingEndDate(endDate);
+    setBookingTravellers(String(totalTravellers || "1"));
+    setBookingSearchSubmitted(Boolean(destination.trim() && (categoryId === "restaurants" || startDate)));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const applyTripTemplate = (template) => {
+    const { startDate: tplStart, endDate: tplEnd } = resolveTemplateDates(template);
+    setFromLocation(template.fromLocation);
+    setDestination(template.destination);
+    setStartDate(tplStart);
+    setEndDate(tplEnd);
+    setBudget(template.budget);
+    setTravellers(template.travellers);
+    setExactTravellers("");
+    setTripType(template.tripType);
+    setTravelStyle(template.travelStyle);
+    setStayPreference(template.stayPreference);
+    setTransportPreference(template.transportPreference);
+    setActiveCalendar("");
+    setStep(4);
+    scrollToPlanner();
+  };
+
+  const openSavedTrip = (trip) => {
+    setFromLocation(trip.fromLocation || "");
+    setDestination(trip.destination || "");
+    setStartDate(trip.startDate || "");
+    setEndDate(trip.endDate || "");
+    setBudget(String(trip.budget || ""));
+    const countNum = Number(trip.travellers) || 1;
+    if (countNum > 10) {
+      setTravellers("10+");
+      setExactTravellers(String(countNum));
+    } else {
+      setTravellers(String(countNum));
+      setExactTravellers("");
+    }
+    setTripType(trip.tripType || "");
+    setTravelStyle(trip.travelStyle || "");
+    setStayPreference(trip.stayPreference || "");
+    setTransportPreference(trip.transportPreference || "");
+    setLanguage(trip.language || "English");
+    setAiOverview(trip.aiOverview || "");
+    setAiDays(Array.isArray(trip.aiDays) ? trip.aiDays : []);
+    setAiItinerary(trip.aiItinerary || "");
+    setAiBudgetBreakdown(Array.isArray(trip.aiBudgetBreakdown) ? trip.aiBudgetBreakdown : []);
+    setAiEstimatedTotal(Number(trip.aiEstimatedTotal) || 0);
+    setAiTravelTips(Array.isArray(trip.aiTravelTips) ? trip.aiTravelTips : []);
+    setApiError("");
+    setShowResults(true);
+    setActivePage("planner");
+    setTimeout(scrollToPlanner, 0);
+  };
+
+  const deleteSavedTrip = (tripId) => {
+    setSavedTrips((prev) => prev.filter((item) => item.id !== tripId));
+  };
+
+  const buildShareText = () => {
+    const lines = [
+      `LOKHVIHAR AI Trip Plan: ${fromLocation} → ${destination}`,
+      `${formatDate(startDate)} – ${formatDate(endDate)} (${tripDuration} Days · ${totalTravellers} Travellers)`,
+      `Budget: ${formatCurrency(Number(budget))} | Style: ${travelStyle}`,
+      "",
+    ];
+    if (aiOverview) lines.push(aiOverview, "");
+    aiDays.forEach((day, idx) => {
+      lines.push(`Day ${day.day_number || idx + 1}: ${day.title}`);
+      (day.stops || []).forEach((stop) => {
+        lines.push(`- ${stop.time ? `${stop.time} · ` : ""}${stop.name}`);
+      });
+      lines.push("");
+    });
+    if (aiEstimatedTotal > 0) {
+      lines.push(`Estimated Total: ${formatCurrency(aiEstimatedTotal)}`);
+    }
+    return lines.join("\n").trim();
+  };
+
+  const handleCopyItinerary = async () => {
+    const text = buildShareText();
+    try {
+      await navigator.clipboard.writeText(text);
+      setItineraryCopied(true);
+      setTimeout(() => setItineraryCopied(false), 2000);
+    } catch {
+      alert("Unable to copy itinerary automatically.");
+    }
+  };
+
+  const handleShareWhatsApp = () => {
+    const text = buildShareText().slice(0, 3500);
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const handlePrintPdf = () => {
+    window.print();
+  };
+
+  const handleCopyBookingSummary = async () => {
+    if (!currentCategory) return;
+    const summary = [
+      `${currentCategory.name} Search`,
+      bookingFormConfig?.showFrom && bookingFrom ? `From: ${bookingFrom}` : null,
+      `${bookingFormConfig?.toLabel || "To"}: ${bookingTo}`,
+      bookingStartDate ? `${bookingFormConfig?.dateLabel || "Date"}: ${formatDate(bookingStartDate)}` : null,
+      bookingFormConfig?.showReturn && bookingEndDate ? `${bookingFormConfig.returnLabel.replace(" (Optional)", "")}: ${formatDate(bookingEndDate)}` : null,
+      `${bookingFormConfig?.travellersLabel || "Travellers"}: ${bookingTravellers}`,
+      `Currency: ${bookingCurrency}`,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    try {
+      await navigator.clipboard.writeText(summary);
+      setSearchCopied(true);
+      setTimeout(() => setSearchCopied(false), 2000);
+    } catch {
+      alert(summary);
+    }
   };
 
   const handleBookingSearch = (event) => {
@@ -632,15 +956,39 @@ function App() {
       }
 
       setAiItinerary(data.itinerary || "");
-      setAiDays(Array.isArray(data.days) ? data.days : []);
+      const parsedDays = Array.isArray(data.days) ? data.days : [];
+      const parsedBudget = Array.isArray(data.budget_breakdown) ? data.budget_breakdown : [];
+      const parsedTips = Array.isArray(data.travel_tips) ? data.travel_tips : [];
+      const parsedTotal = Number(data.estimated_total) || 0;
+
+      setAiDays(parsedDays);
       setAiOverview(data.overview || "");
-      setAiBudgetBreakdown(
-        Array.isArray(data.budget_breakdown) ? data.budget_breakdown : []
-      );
-      setAiEstimatedTotal(Number(data.estimated_total) || 0);
-      setAiTravelTips(
-        Array.isArray(data.travel_tips) ? data.travel_tips : []
-      );
+      setAiBudgetBreakdown(parsedBudget);
+      setAiEstimatedTotal(parsedTotal);
+      setAiTravelTips(parsedTips);
+
+      const newSavedTrip = {
+        id: `trip-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        fromLocation: fromLocation.trim(),
+        destination: destination.trim(),
+        startDate,
+        endDate,
+        budget: Number(budget),
+        travellers: Number(totalTravellers),
+        tripType,
+        travelStyle,
+        stayPreference,
+        transportPreference,
+        language,
+        aiOverview: data.overview || "",
+        aiDays: parsedDays,
+        aiItinerary: data.itinerary || "",
+        aiBudgetBreakdown: parsedBudget,
+        aiEstimatedTotal: parsedTotal,
+        aiTravelTips: parsedTips,
+      };
+      setSavedTrips((prev) => [newSavedTrip, ...prev].slice(0, 20));
 
       setShowResults(true);
       scrollToPlanner();
@@ -756,6 +1104,40 @@ function App() {
   };
 
   const currentCategory = selectedCategory;
+  const bookingFormConfig = currentCategory
+    ? BOOKING_FORM_CONFIG[currentCategory.id] || {
+        showFrom: true,
+        fromLabel: "From / Starting Location",
+        fromPlaceholder: "Enter city or location",
+        toLabel: "Destination",
+        toPlaceholder: "Enter destination anywhere in the world",
+        dateLabel: "Departure Date",
+        returnLabel: "Return Date",
+        showReturn: true,
+        travellersLabel: "Travellers / Guests",
+      }
+    : null;
+  const bookingSearchDetails = {
+    from: bookingFormConfig?.showFrom ? bookingFrom.trim() : "",
+    to: bookingTo.trim(),
+    startDate: bookingStartDate,
+    endDate: bookingFormConfig?.showReturn ? bookingEndDate : "",
+    travellers: bookingTravellers,
+    currency: bookingCurrency,
+  };
+  const availablePortals = currentCategory
+    ? getBookingPortals(currentCategory.id, bookingSearchDetails)
+    : [];
+  const resolvedCodeChips = currentCategory
+    ? getResolvedCodes(currentCategory.id, bookingSearchDetails)
+    : [];
+  const prefilledCount = availablePortals.filter((portal) => portal.isPrefilled).length;
+  const filteredPortals =
+    portalRegionFilter === "all"
+      ? availablePortals
+      : availablePortals.filter((portal) => portal.region === portalRegionFilter);
+  const hasIndiaPortals = availablePortals.some((portal) => portal.region === "India");
+  const hasGlobalPortals = availablePortals.some((portal) => portal.region === "Global");
 
   return (
     <div className="app" data-theme={theme}>
@@ -847,9 +1229,49 @@ function App() {
             )}
           </button>
 
-          <button className="login-btn" onClick={() => alert("Sign in will be available when account authentication is integrated.")}>
-            Sign In
-          </button>
+          {currentUser ? (
+            <div className="nav-user-wrap">
+              <button
+                type="button"
+                className="nav-user-btn"
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                aria-expanded={accountMenuOpen}
+              >
+                <span className="nav-user-avatar" aria-hidden="true">
+                  {(currentUser.name || "U").charAt(0).toUpperCase()}
+                </span>
+                <span className="nav-user-name">
+                  {(currentUser.name || "Account").split(" ")[0]}
+                </span>
+              </button>
+
+              {accountMenuOpen && (
+                <div className="nav-user-menu" role="menu">
+                  <div className="nav-user-meta">
+                    <strong>{currentUser.name}</strong>
+                    <span>{currentUser.email}</span>
+                  </div>
+                  <button type="button" onClick={() => navigate("profile")}>
+                    My Profile
+                  </button>
+                  <button type="button" onClick={() => navigate("mytrips")}>
+                    My Trips ({savedTrips.length})
+                  </button>
+                  <button
+                    type="button"
+                    className="signout"
+                    onClick={handleSignOut}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button className="login-btn" onClick={() => navigate("auth")}>
+              Sign In
+            </button>
+          )}
         </div>
       </nav>
 
@@ -1096,6 +1518,35 @@ function App() {
                 </button>
 
                 <p className="planner-note">Your journey begins with a single step.</p>
+              </div>
+
+              <div className="templates-section">
+                <div className="templates-heading">
+                  <p className="tagline">QUICK START IDEAS</p>
+                  <h3>Popular Trip Templates</h3>
+                  <p>Tap any destination to auto-fill your trip details in one click.</p>
+                </div>
+
+                <div className="templates-grid">
+                  {TRIP_TEMPLATES.map((template) => (
+                    <button
+                      type="button"
+                      className="template-card"
+                      key={template.id}
+                      onClick={() => applyTripTemplate(template)}
+                    >
+                      <img src={template.image} alt={template.title} loading="lazy" />
+                      <div className="template-card-body">
+                        <span className="template-tag">{template.tag}</span>
+                        <h4>{template.title}</h4>
+                        <p>
+                          {template.fromLocation} → {template.destination} · ₹
+                          {Number(template.budget).toLocaleString("en-IN")}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
             </>
           )}
@@ -1374,6 +1825,69 @@ function App() {
                 </div>
               </div>
 
+              <div className="results-action-bar no-print">
+                <button type="button" className="results-action-btn" onClick={handleCopyItinerary}>
+                  {itineraryCopied ? "Copied ✓" : "Copy Plan"}
+                </button>
+                <button type="button" className="results-action-btn whatsapp" onClick={handleShareWhatsApp}>
+                  Share on WhatsApp ↗
+                </button>
+                <button type="button" className="results-action-btn" onClick={handlePrintPdf}>
+                  Download PDF
+                </button>
+              </div>
+
+              <WeatherWidget destination={destination} />
+
+              <div className="quick-book-strip no-print">
+                <div>
+                  <p className="tagline">READY TO BOOK?</p>
+                  <h3>Book This Trip in One Click</h3>
+                  <p>Jump straight to auto-filled booking portals with your dates &amp; travellers.</p>
+                </div>
+                <div className="quick-book-grid">
+                  {[
+                    {
+                      id: "flights",
+                      icon: "✈️",
+                      label: "Flights",
+                      hint: (() => {
+                        const f = resolveAirportCode(fromLocation);
+                        const t = resolveAirportCode(destination);
+                        return f && t ? `${f.code} → ${t.code}` : "Compare fares";
+                      })(),
+                    },
+                    { id: "hotels", icon: "🏨", label: "Hotels", hint: destination || "Stays" },
+                    {
+                      id: "trains",
+                      icon: "🚆",
+                      label: "Trains",
+                      hint: (() => {
+                        const f = resolveRailwayCode(fromLocation);
+                        const t = resolveRailwayCode(destination);
+                        return f && t ? `${f} → ${t}` : "Check routes";
+                      })(),
+                    },
+                    { id: "buses", icon: "🚌", label: "Buses", hint: "Intercity" },
+                    { id: "activities", icon: "🎟️", label: "Activities", hint: "Tours & tickets" },
+                    { id: "restaurants", icon: "🍽️", label: "Dining", hint: "Top spots" },
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="quick-book-chip"
+                      onClick={() => openBookingFromTrip(item.id)}
+                    >
+                      <span className="quick-book-icon" aria-hidden="true">{item.icon}</span>
+                      <span className="quick-book-text">
+                        <strong>{item.label}</strong>
+                        <small>{item.hint}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div style={resultCardStyle}>
                 <h3 style={resultHeadingStyle}>Your Preferences</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "14px" }}>
@@ -1446,7 +1960,16 @@ function App() {
                                       )}
                                     </div>
 
-                                    <h4 style={{ color: "var(--brand)", fontSize: "19px", marginBottom: "9px" }}>{stop.name}</h4>
+                                      <h4 style={{ color: "var(--brand)", fontSize: "19px", marginBottom: "9px" }}>{stop.name}</h4>
+
+                                      <a
+                                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${stop.name} ${destination}`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="stop-maps-link no-print"
+                                      >
+                                        View on Google Maps ↗
+                                      </a>
 
                                     {stop.description && <p style={{ ...resultTextStyle, marginBottom: "13px" }}>{stop.description}</p>}
 
@@ -1525,6 +2048,14 @@ function App() {
                 </div>
               )}
 
+              <TripTools
+                key={`${fromLocation}-${destination}-${startDate}`.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                tripKey={`${fromLocation}-${destination}-${startDate}`.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                travelStyle={travelStyle}
+                duration={tripDuration}
+                travellersCount={totalTravellers}
+              />
+
               <div style={{ ...resultCardStyle, borderLeft: "4px solid #c49a62" }}>
                 <h3 style={resultHeadingStyle}>Important Travel Information</h3>
                 <p style={resultTextStyle}>
@@ -1559,6 +2090,23 @@ function App() {
             </div>
           )}
         </section>
+      )}
+
+      {/* AUTH PAGE (SIGN IN / CREATE ACCOUNT) */}
+      {activePage === "auth" && (
+        <AuthPage onAuthSuccess={handleAuthSuccess} onNavigate={navigate} />
+      )}
+
+      {/* PROFILE PAGE */}
+      {activePage === "profile" && currentUser && (
+        <ProfilePage
+          user={currentUser}
+          savedTripsCount={savedTrips.length}
+          onUpdateName={handleUpdateUserName}
+          onSignOut={handleSignOut}
+          onNavigate={navigate}
+          onOpenPlanner={openPlanner}
+        />
       )}
 
       {/* ABOUT LOKHVIHAR PAGE */}
@@ -1643,7 +2191,7 @@ function App() {
             <p>These terms explain the current use of the LOKHVIHAR platform.</p>
           </div>
           <div className="legal-content legal-document">
-            <p className="legal-updated">Last updated: 29 November 2026</p>
+            <p className="legal-updated">Last updated: 30 December 2026</p>
             <article className="legal-card">
               <h2>1. About these terms</h2>
               <p>
@@ -1654,43 +2202,60 @@ function App() {
 
               <h2>2. What LOKHVIHAR currently provides</h2>
               <p>
-                LOKHVIHAR is a travel-planning and travel-service discovery platform in
-                development. Features may include AI-assisted itinerary suggestions,
-                trip organisation and forms that prepare travel-search details. Feature
-                availability may change as development continues.
+                LOKHVIHAR is a travel-planning and travel-service discovery platform.
+                Features include AI-assisted day-by-day itinerary generation, a
+                multilingual AI Travel Assistant chatbot, live weather previews,
+                packing checklists, a group expense splitter, saved trip plans,
+                printable PDF export, preview user accounts, and links to external
+                booking portals across 13 travel categories. Feature availability may
+                change as development continues.
               </p>
               <p>
-                Unless a specific booking flow clearly states otherwise, submitting
-                details on LOKHVIHAR does not make a reservation, issue a ticket, confirm
-                a hotel or activity, or take a payment. The current booking-search
-                interface may only prepare and display the details you entered.
+                LOKHVIHAR does not issue tickets, process travel payments, confirm
+                reservations, or transfer money between group members. Bookings are
+                completed directly on the selected third-party provider's website.
               </p>
 
-              <h2>3. AI-generated information</h2>
+              <h2>3. AI-generated content, weather &amp; planning tools</h2>
               <p>
-                Itineraries, destination information, budgets, activity ideas and other
-                AI-generated content are provided for general planning and informational
-                purposes. They may be incomplete, inaccurate, outdated or unsuitable for
-                your circumstances. You must independently verify important details
-                before making travel decisions.
+                Itineraries, chatbot replies, destination information, budgets,
+                activity ideas and packing checklists are generated for general
+                planning purposes only. Weather forecasts are sourced from third-party
+                providers (Open-Meteo) and may change rapidly. Group expense split
+                calculations are convenience helpers only and do not constitute
+                financial records or payment settlement. Always independently verify
+                important details before travelling.
               </p>
 
-              <h2>4. Third-party travel providers</h2>
+              <h2>4. Third-party booking portals &amp; affiliate disclosure</h2>
               <p>
-                LOKHVIHAR may display or link to independent airlines, hotels, transport
-                operators, cruise companies, activity providers and other travel services.
-                Those providers operate their own services and set their own prices,
-                availability, booking requirements, cancellation rules and refund terms.
-                A booking made with a provider is governed by that provider's terms.
+                LOKHVIHAR links to independent airlines, hotels, rail and bus
+                operators, cruise lines, rental providers, activity platforms,
+                restaurants and tour agencies. Where supported, LOKHVIHAR may
+                pre-fill search details (such as city names, airport or station
+                codes, dates, guest counts and currency) to save you time. Each
+                provider sets its own prices, availability, cancellation rules and
+                refund terms, and bookings are governed solely by that provider's terms.
               </p>
               <p>
-                LOKHVIHAR is not responsible for a third-party provider's acts, omissions,
-                service quality, schedule changes, cancellations, refunds or disputes.
-                Please review the provider's terms and details before paying or confirming
-                any booking.
+                Some outbound links may include affiliate or partner tracking IDs.
+                When enabled, LOKHVIHAR may earn a commission on qualifying bookings
+                made through those links at no extra cost to you. LOKHVIHAR is not
+                responsible for any third-party provider's acts, omissions, service
+                quality, schedule changes, cancellations, refunds or disputes.
               </p>
 
-              <h2>5. Your responsibilities</h2>
+              <h2>5. User accounts (local preview)</h2>
+              <p>
+                The current account system stores preview accounts locally inside
+                your browser (with passwords protected by salted SHA-256 hashing)
+                for convenience features such as your profile and saved trips view.
+                Cloud synchronisation and OAuth sign-in (such as Google Sign-In) are
+                planned future additions. You are responsible for keeping your device
+                and browser secure.
+              </p>
+
+              <h2>6. Your responsibilities</h2>
               <ul className="legal-list">
                 <li>Provide accurate and current information when using the platform.</li>
                 <li>Use LOKHVIHAR lawfully and do not interfere with its operation or security.</li>
@@ -1698,21 +2263,20 @@ function App() {
                   with the relevant official authorities.</li>
                 <li>Confirm all prices, schedules, availability and booking conditions with
                   the relevant provider before purchase.</li>
-                <li>Do not submit payment-card details, passwords or sensitive identity
-                  documents into general trip-planning fields.</li>
+                <li>Do not submit payment-card details, OTPs, banking passwords or sensitive
+                  identity documents into trip-planning or AI chatbot fields.</li>
               </ul>
 
-              <h2>6. Prices, payments and commissions</h2>
+              <h2>7. Prices, payments and commissions</h2>
               <p>
-                Any estimates or budget suggestions are illustrative unless expressly
-                identified as live provider prices. LOKHVIHAR does not currently represent
-                that it processes travel payments or confirms bookings through the
-                planning interface. If partner or affiliate links are introduced, the
-                partner will explain its checkout, payment and applicable charges. Any
-                commission relationship will be disclosed where required.
+                Any budgets or estimates displayed in LOKHVIHAR are illustrative
+                estimates, not live quotes or confirmed fares. Checkout, payment and
+                applicable taxes are handled directly by the external booking portal
+                you choose. Where affiliate commissions apply, they do not increase
+                the price charged by the partner.
               </p>
 
-              <h2>7. Intellectual property and acceptable use</h2>
+              <h2>8. Intellectual property and acceptable use</h2>
               <p>
                 LOKHVIHAR's name, branding, design and original platform content are
                 protected by applicable intellectual-property laws. You may use the
@@ -1721,18 +2285,25 @@ function App() {
                 where applicable law permits.
               </p>
 
-              <h2>8. Availability and limitation of liability</h2>
+              <h2>9. Availability and limitation of liability</h2>
               <p>
-                LOKHVIHAR is provided on an evolving, development basis. We do not promise
-                uninterrupted access or that every feature will always be available or
-                error-free. To the extent permitted by applicable law, LOKHVIHAR is not
-                liable for indirect or consequential loss arising from reliance on
-                planning suggestions, third-party services or temporary platform
-                unavailability. Nothing in these terms excludes liability that cannot
-                legally be excluded.
+                LOKHVIHAR is provided on an evolving basis without guarantees of
+                uninterrupted or error-free availability. To the extent permitted by
+                applicable law, LOKHVIHAR is not liable for indirect or consequential
+                loss arising from reliance on planning suggestions, third-party
+                booking portals, weather forecasts or temporary unavailability.
+                Nothing in these terms excludes liability that cannot legally be excluded.
               </p>
 
-              <h2>9. Changes to these terms</h2>
+              <h2>10. Governing law</h2>
+              <p>
+                These terms are governed by the laws of India, without regard to
+                conflict-of-law principles. Any disputes shall be subject to the
+                jurisdiction of competent courts in{" "}
+                <strong>Vijayawada, Andhra Pradesh, India</strong>.
+              </p>
+
+              <h2>11. Changes to these terms</h2>
               <p>
                 We may update these terms as LOKHVIHAR's features, services or legal
                 requirements change. The revised version will be published on this page
@@ -1740,16 +2311,18 @@ function App() {
                 the revised terms, to the extent permitted by law.
               </p>
 
-              <h2>10. Contact</h2>
+              <h2>12. Contact</h2>
               <p>
-                For questions about these terms, contact LOKHVIHAR at:
-                <strong> [Add official LOKHVIHAR support email before public launch]</strong>.
+                For questions about these terms, contact LOKHVIHAR at:{" "}
+                <a href="mailto:support.lokhvihar@gmail.com" style={{ color: "var(--brand)", fontWeight: 700 }}>
+                  support.lokhvihar@gmail.com
+                </a>.
               </p>
               <p className="legal-note">
-                This is a draft platform policy for the current development version of
-                LOKHVIHAR. It should be reviewed by a qualified legal professional and
-                updated with the operating entity's legal name, address and final contact
-                details before public launch.
+                This is a draft platform policy for the current version of LOKHVIHAR.
+                It should be reviewed by a qualified legal professional and updated
+                with the operating entity's legal name, address, jurisdiction and
+                final contact details before public launch.
               </p>
             </article>
           </div>
@@ -1765,117 +2338,133 @@ function App() {
             <p>How LOKHVIHAR handles information when you use the platform.</p>
           </div>
           <div className="legal-content legal-document">
-            <p className="legal-updated">Last updated: 29 November 2026</p>
+            <p className="legal-updated">Last updated: 30 December 2026</p>
             <article className="legal-card">
               <h2>1. Introduction</h2>
               <p>
                 This Privacy Policy describes how LOKHVIHAR ("LOKHVIHAR", "we", "us" or
-                "our") may collect, use and share information when you access the
-                platform. LOKHVIHAR is under development, and this policy describes the
-                current trip-planning experience. It will be updated if new account,
-                booking, payment or analytics features are introduced.
+                "our") handles information when you use our trip planner, AI Travel
+                Assistant chatbot, booking portal directory, weather preview, packing
+                checklist, group expense splitter and preview account features. This
+                policy will be updated if cloud accounts, payments or analytics are
+                added.
               </p>
 
               <h2>2. Information you provide</h2>
               <p>Depending on the features you use, you may enter information such as:</p>
               <ul className="legal-list">
-                <li>Starting location and destination.</li>
-                <li>Departure and return dates, trip duration and traveller count.</li>
-                <li>Budget, preferred language, travel style and trip type.</li>
-                <li>Accommodation and transport preferences.</li>
-                <li>Travel-search details such as destination, dates, currency and guest count.</li>
+                <li>Starting location, destination, dates, duration and traveller count.</li>
+                <li>Budget, preferred language, currency, travel style and stay/transport preferences.</li>
+                <li>Messages sent to the LOKHVIHAR AI Travel Assistant chatbot.</li>
+                <li>Packing checklist items and group expense splitter entries (names, descriptions and amounts).</li>
+                <li>Preview account details (display name, email address and a salted SHA-256 hash of your password — never your raw password).</li>
               </ul>
               <p>
-                Please do not enter payment-card details, account passwords, passport
-                numbers, government identity numbers or other sensitive personal
-                information into general trip-planning fields.
+                Please do not enter payment-card details, OTPs, banking passwords,
+                passport numbers, government identity numbers or other sensitive
+                personal information into planning or chatbot fields.
               </p>
 
               <h2>3. How information is used</h2>
-              <p>Information you provide may be used to:</p>
+              <p>Information you provide is used to:</p>
               <ul className="legal-list">
-                <li>Operate the trip planner and respond to your requests.</li>
-                <li>Generate AI-assisted itineraries and travel suggestions.</li>
-                <li>Display your trip details and prepare booking-search information.</li>
+                <li>Operate the trip planner, chatbot and travel tools.</li>
+                <li>Generate AI-assisted itineraries and destination tips.</li>
+                <li>Display live weather forecasts for your destination.</li>
+                <li>Prepare pre-filled search links to external booking portals.</li>
+                <li>Remember your theme, saved trips and preview account locally on your device.</li>
                 <li>Maintain, troubleshoot, protect and improve the platform.</li>
-                <li>Respond to questions or support requests if you contact us.</li>
               </ul>
 
-              <h2>4. AI processing and service providers</h2>
+              <h2>4. AI processing &amp; third-party services</h2>
               <p>
-                When you request an AI-generated trip plan, the trip details you submit
-                are sent from the LOKHVIHAR frontend to its backend service for processing.
-                The backend may send relevant prompt information to Google's Gemini AI
-                service to generate a response. The platform is also hosted using
-                third-party infrastructure providers. Those providers may process
-                technical information needed to operate, secure and deliver the service.
+                When you generate a trip plan or send a message in the AI Travel
+                Assistant chatbot, your submitted details/messages are sent from the
+                frontend to the LOKHVIHAR backend service and processed using Google's
+                Gemini AI service. To display live weather previews, your destination
+                city name is sent to the Open-Meteo geocoding and forecast API.
+                Hosting infrastructure providers (such as Vercel and Render) may also
+                process standard technical logs needed to operate and secure the site.
               </p>
               <p>
                 These providers process information under their own terms and privacy
-                practices. Their handling, retention and processing locations may differ.
-                Please review the applicable provider policies for further details.
+                policies. Please review their policies for further details.
               </p>
 
-              <h2>5. Sharing of information</h2>
+              <h2>5. External booking portals &amp; affiliate tracking</h2>
               <p>
-                We do not offer your trip details for sale. Information may be shared with
-                service providers that help operate LOKHVIHAR, where needed to provide a
-                feature, comply with law, protect users or protect the platform. If future
-                booking or affiliate integrations require sharing information with a
-                travel provider, the relevant flow should explain what is shared and why
-                before you proceed.
+                We do not sell your personal information. When you click a link to an
+                external booking portal (such as an airline, hotel, rail, bus, rental,
+                activity or restaurant site), you leave LOKHVIHAR and any search
+                parameters in that URL are handled under that provider's own privacy
+                policy and cookies. When affiliate links are active, partner platforms
+                may use cookies or referral IDs to attribute qualifying bookings.
               </p>
 
-              <h2>6. Storage and retention</h2>
+              <h2>6. Local browser storage &amp; retention</h2>
               <p>
-                The current website experience does not provide a full user-account
-                dashboard or a user-facing data-deletion control. Information may be
-                temporarily held in your browser while you use the app and may also be
-                processed or logged by infrastructure and AI service providers as part of
-                delivering the service. Actual retention periods depend on the relevant
-                systems and provider settings. We will publish more specific retention
-                details as the production data systems are finalised.
+                LOKHVIHAR currently stores the following data locally in your browser
+                using <code>localStorage</code> / <code>sessionStorage</code> rather
+                than a cloud account database:
+              </p>
+              <ul className="legal-list">
+                <li>Theme preference (<code>prayaan-theme</code>).</li>
+                <li>Saved AI trip plans (<code>lokhvihar-saved-trips</code>).</li>
+                <li>Packing checklists and group expense splits (<code>lokhvihar-pack-*</code>, <code>lokhvihar-split-*</code>).</li>
+                <li>Preview account profile, salted password hash and session (<code>lokhvihar-users</code>, <code>lokhvihar-session</code>).</li>
+              </ul>
+              <p>
+                This data remains in your browser until you delete saved trips or clear
+                browser storage. Requests sent to hosting, AI and weather providers
+                are governed by those providers' retention policies.
               </p>
 
               <h2>7. Security</h2>
               <p>
-                We take reasonable steps appropriate to the development stage of the
-                platform to protect information. No internet transmission or storage
-                system can be guaranteed to be completely secure. Please avoid submitting
-                sensitive information through the current planning forms.
+                We use HTTPS transport in production and salted SHA-256 hashing for
+                preview account passwords stored in the browser. However, no internet
+                transmission or browser storage mechanism can be guaranteed completely
+                secure. Avoid entering sensitive personal or financial information into
+                the current planning forms.
               </p>
 
-              <h2>8. Your choices and requests</h2>
+              <h2>8. Your choices and data deletion</h2>
               <p>
-                You can choose what information to enter into the planner and stop using
-                the platform at any time. For questions or requests concerning personal
-                information, contact us using the support contact below. We may need to
-                verify your request and will respond in accordance with applicable law.
+                You can delete saved trips directly from the <strong>My Trips</strong>{" "}
+                page, sign out from your profile menu, and remove all locally stored
+                account, checklist and expense data at any time by clearing your
+                browser's site storage. For any privacy questions or data requests,
+                contact us using the email below.
               </p>
 
               <h2>9. Children</h2>
               <p>
-                LOKHVIHAR is not designed to knowingly collect personal information directly
-                from children without appropriate authorisation. If you believe a child
-                has provided personal information, contact us so the matter can be reviewed.
+                LOKHVIHAR is not designed to knowingly collect personal information
+                directly from children without appropriate authorisation. If you
+                believe a child has provided personal information, contact us so the
+                matter can be reviewed.
               </p>
 
               <h2>10. Changes to this policy</h2>
               <p>
-                We may revise this policy when the platform or applicable requirements
-                change. The latest version and its update date will be shown on this page.
+                We may revise this policy when the platform or applicable legal
+                requirements (including India's DPDP Act and international privacy
+                standards) change. The latest version and its update date will be shown
+                on this page.
               </p>
 
               <h2>11. Contact us</h2>
               <p>
-                For privacy questions or requests, contact LOKHVIHAR at:
-                <strong> [Add official LOKHVIHAR privacy/support email before public launch]</strong>.
+                For privacy questions or requests, contact LOKHVIHAR at:{" "}
+                <a href="mailto:support.lokhvihar@gmail.com" style={{ color: "var(--brand)", fontWeight: 700 }}>
+                  support.lokhvihar@gmail.com
+                </a>.
               </p>
               <p className="legal-note">
-                This is a draft privacy notice based on the current development flow. Before
-                public launch, confirm the legal entity, data flows, hosting and AI provider
-                terms, retention settings, user-rights process and applicable legal
-                requirements with a qualified privacy/legal professional.
+                This is a draft privacy notice reflecting the current app features.
+                Before public launch, confirm the operating entity's legal name,
+                address, contact email and applicable privacy requirements with a
+                qualified legal professional.
               </p>
             </article>
           </div>
@@ -1892,34 +2481,48 @@ function App() {
           </div>
 
           <div className="booking-content">
-            {showResults ? (
-              <div className="booking-detail-card">
-                <p className="booking-eyebrow">YOUR AI TRIP PLAN</p>
-                <h3>{fromLocation} → {destination}</h3>
-                <p>{formatDate(startDate)} – {formatDate(endDate)}</p>
+            {savedTrips.length > 0 ? (
+              <div className="saved-trips-grid">
+                {savedTrips.map((trip) => (
+                  <article className="booking-detail-card saved-trip-card" key={trip.id}>
+                    <div className="saved-trip-top">
+                      <p className="booking-eyebrow">SAVED AI TRIP PLAN</p>
+                      <button
+                        type="button"
+                        className="saved-trip-delete"
+                        onClick={() => deleteSavedTrip(trip.id)}
+                        aria-label={`Delete trip to ${trip.destination}`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                    <h3>{trip.fromLocation} → {trip.destination}</h3>
+                    <p>{formatDate(trip.startDate)} – {formatDate(trip.endDate)}</p>
 
-                <div className="booking-detail-grid">
-                  <div><span>Duration</span><strong>{tripDuration} Days</strong></div>
-                  <div><span>Travellers</span><strong>{totalTravellers}</strong></div>
-                  <div><span>Budget</span><strong>{formatCurrency(budget)}</strong></div>
-                  <div><span>Travel Style</span><strong>{travelStyle}</strong></div>
-                  <div><span>Accommodation</span><strong>{stayPreference}</strong></div>
-                  <div><span>Transport</span><strong>{transportPreference}</strong></div>
-                </div>
+                    <div className="booking-detail-grid">
+                      <div><span>Duration</span><strong>{getTripDuration(trip.startDate, trip.endDate)} Days</strong></div>
+                      <div><span>Travellers</span><strong>{trip.travellers}</strong></div>
+                      <div><span>Budget</span><strong>{formatCurrency(trip.budget)}</strong></div>
+                      <div><span>Travel Style</span><strong>{trip.travelStyle}</strong></div>
+                      <div><span>Accommodation</span><strong>{trip.stayPreference}</strong></div>
+                      <div><span>Transport</span><strong>{trip.transportPreference}</strong></div>
+                    </div>
 
-                <button className="booking-search-button" onClick={() => navigate("planner")}>
-                  View My Full Itinerary
-                </button>
-
-                <button className="booking-back" style={{ marginTop: "15px" }} onClick={handleStartNewTrip}>
-                  Plan Another Trip
-                </button>
+                    <button
+                      type="button"
+                      className="booking-search-button"
+                      onClick={() => openSavedTrip(trip)}
+                    >
+                      View Full Itinerary →
+                    </button>
+                  </article>
+                ))}
               </div>
             ) : (
               <div className="booking-confirmation">
                 <span>🧳</span>
                 <h3>No Trips Yet</h3>
-                <p>Your generated travel plans will appear here. Start planning your first adventure with LOKHVIHAR.</p>
+                <p>Your generated travel plans will automatically be saved here. Start planning your first adventure with LOKHVIHAR.</p>
                 <button className="booking-search-button" onClick={openPlanner}>
                   Create Your First Trip
                 </button>
@@ -1999,31 +2602,45 @@ function App() {
                   <h3>Search {currentCategory.name}</h3>
 
                   <div className="booking-form-grid">
-                    <div className="booking-field">
-                      <label htmlFor="booking-from">From / Starting Location</label>
-                      <input
-                        id="booking-from"
-                        type="text"
-                        placeholder="Enter city or location"
-                        value={bookingFrom}
-                        onChange={(e) => setBookingFrom(e.target.value)}
-                      />
-                    </div>
+                    {bookingFormConfig.showFrom && (
+                      <div className="booking-field">
+                        <label htmlFor="booking-from">
+                          {bookingFormConfig.fromLabel}
+                          {["flights", "trains", "buses"].includes(currentCategory.id) ? " *" : ""}
+                        </label>
+                        <input
+                          id="booking-from"
+                          type="text"
+                          list="lokhvihar-cities"
+                          placeholder={bookingFormConfig.fromPlaceholder}
+                          value={bookingFrom}
+                          onChange={(e) => setBookingFrom(e.target.value)}
+                          required={["flights", "trains", "buses"].includes(currentCategory.id)}
+                        />
+                      </div>
+                    )}
 
                     <div className="booking-field">
-                      <label htmlFor="booking-to">Destination</label>
+                      <label htmlFor="booking-to">{bookingFormConfig.toLabel} *</label>
                       <input
                         id="booking-to"
                         type="text"
-                        placeholder="Enter destination anywhere in the world"
+                        list="lokhvihar-cities"
+                        placeholder={bookingFormConfig.toPlaceholder}
                         value={bookingTo}
                         onChange={(e) => setBookingTo(e.target.value)}
                         required
                       />
                     </div>
 
+                    <datalist id="lokhvihar-cities">
+                      {CITY_SUGGESTIONS.map((city) => (
+                        <option key={city} value={city} />
+                      ))}
+                    </datalist>
+
                     <div className="booking-field">
-                      <label htmlFor="booking-departure">Departure Date</label>
+                      <label htmlFor="booking-departure">{bookingFormConfig.dateLabel}</label>
                       <input
                         id="booking-departure"
                         type="date"
@@ -2034,19 +2651,21 @@ function App() {
                       />
                     </div>
 
-                    <div className="booking-field">
-                      <label htmlFor="booking-return">Return Date</label>
-                      <input
-                        id="booking-return"
-                        type="date"
-                        min={bookingStartDate || today}
-                        value={bookingEndDate}
-                        onChange={(e) => setBookingEndDate(e.target.value)}
-                      />
-                    </div>
+                    {bookingFormConfig.showReturn && (
+                      <div className="booking-field">
+                        <label htmlFor="booking-return">{bookingFormConfig.returnLabel}</label>
+                        <input
+                          id="booking-return"
+                          type="date"
+                          min={bookingStartDate || today}
+                          value={bookingEndDate}
+                          onChange={(e) => setBookingEndDate(e.target.value)}
+                        />
+                      </div>
+                    )}
 
                     <div className="booking-field">
-                      <label htmlFor="booking-travellers">Travellers / Guests</label>
+                      <label htmlFor="booking-travellers">{bookingFormConfig.travellersLabel}</label>
                       <select
                         id="booking-travellers"
                         value={bookingTravellers}
@@ -2075,41 +2694,78 @@ function App() {
                   </div>
 
                   <button className="booking-search-button" type="submit">
-                    Search {currentCategory.name} →
+                    Find Booking Portals →
                   </button>
+
+                  {availablePortals.length > 0 && (
+                    <div className="booking-partner-preview">
+                      <span className="booking-partner-preview-label">
+                        Booking portals included:
+                      </span>
+                      <div className="booking-partner-chips">
+                        {availablePortals.map((portal) => (
+                          <span className="booking-partner-chip" key={portal.id}>
+                            {portal.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </form>
 
                 {bookingSearchSubmitted && (
                   <div className="booking-results">
                     <div className="booking-results-heading">
                       <div>
-                        <h3>Your Search</h3>
-                        <p>{currentCategory.name} · {bookingTo}</p>
+                        <p className="booking-eyebrow">TRUSTED BOOKING PORTALS</p>
+                        <h3>Book {currentCategory.name}</h3>
+                        <p>
+                          {bookingFormConfig.showFrom && bookingFrom ? `${bookingFrom} → ` : ""}
+                          {bookingTo}
+                          {bookingStartDate ? ` · ${formatDate(bookingStartDate)}` : ""}
+                          {` · ${bookingTravellers} ${Number(bookingTravellers) === 1 ? "Person" : "People"}`}
+                        </p>
                       </div>
-                      <span className="demo-label">SEARCH REQUEST READY</span>
+                      <span className="demo-label">
+                        {filteredPortals.length} {filteredPortals.length === 1 ? "PORTAL" : "PORTALS"} READY
+                      </span>
                     </div>
 
                     <div className="booking-detail-card">
-                      <h3>Search details</h3>
+                      <div className="booking-summary-header">
+                        <h3>Your search details</h3>
+                        <button
+                          type="button"
+                          className="booking-copy-btn"
+                          onClick={handleCopyBookingSummary}
+                        >
+                          {searchCopied ? "Copied ✓" : "Copy Details"}
+                        </button>
+                      </div>
+
                       <div className="booking-detail-grid">
+                        {bookingFormConfig.showFrom && (
+                          <div>
+                            <span>{bookingFormConfig.fromLabel}</span>
+                            <strong>{bookingFrom || "Not specified"}</strong>
+                          </div>
+                        )}
                         <div>
-                          <span>Starting Location</span>
-                          <strong>{bookingFrom || "Not specified"}</strong>
-                        </div>
-                        <div>
-                          <span>Destination</span>
+                          <span>{bookingFormConfig.toLabel}</span>
                           <strong>{bookingTo}</strong>
                         </div>
                         <div>
-                          <span>Departure</span>
+                          <span>{bookingFormConfig.dateLabel}</span>
                           <strong>{formatDate(bookingStartDate) || "Not specified"}</strong>
                         </div>
+                        {bookingFormConfig.showReturn && (
+                          <div>
+                            <span>{bookingFormConfig.returnLabel.replace(" (Optional)", "")}</span>
+                            <strong>{formatDate(bookingEndDate) || "Not specified"}</strong>
+                          </div>
+                        )}
                         <div>
-                          <span>Return</span>
-                          <strong>{formatDate(bookingEndDate) || "One-way / Not specified"}</strong>
-                        </div>
-                        <div>
-                          <span>Travellers / Guests</span>
+                          <span>{bookingFormConfig.travellersLabel}</span>
                           <strong>{bookingTravellers}</strong>
                         </div>
                         <div>
@@ -2119,14 +2775,102 @@ function App() {
                       </div>
 
                       <div className="booking-demo-notice">
-                        Your search details are ready. Live listings, availability,
-                        prices and reservations will appear here after LOKHVIHAR is
-                        connected to the relevant booking partners. No booking has
-                        been made and no payment has been taken.
+                        Click any portal below to continue booking directly on the official
+                        partner website (opens in a new tab).{" "}
+                        {prefilledCount > 0 && (
+                          <>
+                            <strong>{prefilledCount} of {availablePortals.length}</strong>{" "}
+                            portals are auto-filled using your details and internal route codes.{" "}
+                          </>
+                        )}
+                        {currentCategory.id === "flights" && prefilledCount < availablePortals.length && (
+                          <>
+                            <strong>Tip:</strong>{" "}
+                            {!bookingFrom.trim()
+                              ? "Enter your starting city (From) above to auto-fill all 6 flight portals. "
+                              : "Use a major city name or 3-letter airport code (e.g. HYD, VTZ, VGA, GOI, DEL) to auto-fill all 6 flight portals. "}
+                          </>
+                        )}
+                        Final prices, availability and payments are handled by the selected provider —
+                        LOKHVIHAR does not collect payment.
+                      </div>
+
+                      {resolvedCodeChips.length > 0 && (
+                        <div className="booking-codes-bar">
+                          {resolvedCodeChips.map((chip) => (
+                            <span className="booking-code-pill" key={chip}>
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {hasIndiaPortals && hasGlobalPortals && (
+                        <div className="booking-portal-filters" role="group" aria-label="Filter portals by region">
+                          {[
+                            { id: "all", label: `All (${availablePortals.length})` },
+                            { id: "India", label: "India" },
+                            { id: "Global", label: "Global" },
+                          ].map((filter) => (
+                            <button
+                              key={filter.id}
+                              type="button"
+                              className={`booking-filter-chip ${portalRegionFilter === filter.id ? "active" : ""}`}
+                              onClick={() => setPortalRegionFilter(filter.id)}
+                            >
+                              {filter.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="booking-portal-grid">
+                        {filteredPortals.map((portal) => (
+                          <article className="booking-portal-card" key={portal.id}>
+                            <div className="booking-portal-card-top">
+                              <span
+                                className="booking-portal-avatar"
+                                style={{
+                                  backgroundColor: portal.accent,
+                                  color: portal.textColor || "#ffffff",
+                                }}
+                                aria-hidden="true"
+                              >
+                                {portal.name.charAt(0)}
+                              </span>
+                              <div className="booking-portal-meta">
+                                <h4>{portal.name}</h4>
+                                <div className="booking-portal-badges">
+                                  <span className="booking-portal-badge">{portal.region}</span>
+                                  <span className="booking-portal-badge subtle">{portal.badge}</span>
+                                  {portal.isPrefilled && (
+                                    <span className="booking-portal-badge prefilled">Auto-filled</span>
+                                  )}
+                                  {portal.codeHint && (
+                                    <span className="booking-portal-badge code">{portal.codeHint}</span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <p className="booking-portal-desc">{portal.description}</p>
+
+                            <a
+                              href={portal.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="booking-portal-cta"
+                            >
+                              Book on {portal.name} ↗
+                            </a>
+                          </article>
+                        ))}
                       </div>
 
                       <button
+                        type="button"
                         className="booking-back"
+                        style={{ marginTop: "24px", marginBottom: 0 }}
                         onClick={() => setBookingSearchSubmitted(false)}
                       >
                         ← Edit Search
@@ -2159,6 +2903,7 @@ function App() {
           <p className="site-footer-copy">© {new Date().getFullYear()} LOKHVIHAR. All rights reserved.</p>
         </footer>
       )}
+      <ChatWidget />
     </div>
   );
 }
