@@ -486,6 +486,8 @@ const VALID_PAGES = new Set([
   "about",
   "terms",
   "privacy",
+  "refund",
+  "delivery",
   "auth",
   "profile",
 ]);
@@ -2528,6 +2530,154 @@ function App() {
         </section>
       )}
 
+      {/* REFUND & CANCELLATION POLICY PAGE */}
+      {activePage === "refund" && (
+        <section className="legal-page">
+          <div className="legal-hero">
+            <p className="booking-eyebrow">PAYMENTS &amp; CANCELLATIONS</p>
+            <h1>Refund &amp; Cancellation Policy</h1>
+            <p>Clear guidelines for LOKHVIHAR Trip Passes and third-party bookings.</p>
+          </div>
+          <div className="legal-content legal-document">
+            <p className="legal-updated">Last updated: 31 December 2026</p>
+            <article className="legal-card">
+              <h2>1. Overview</h2>
+              <p>
+                LOKHVIHAR offers optional digital AI trip-planning passes (such as
+                Single Trip Pass, International Pass, 5-Trip Pack and Annual Unlimited
+                Pass). All passes are one-time digital purchases with no automatic
+                monthly renewal or auto-debit.
+              </p>
+
+              <h2>2. Cancellations</h2>
+              <p>
+                Because LOKHVIHAR Trip Passes are one-time purchases rather than
+                auto-renewing subscriptions, there is no recurring charge to cancel.
+                If you accidentally purchased a pass or paid twice, please contact us
+                within <strong>48 hours</strong> of payment with your transaction ID.
+              </p>
+
+              <h2>3. Refund Eligibility</h2>
+              <ul className="legal-list">
+                <li>
+                  <strong>Duplicate / failed deduction:</strong> If money was deducted
+                  twice or your pass was not activated after a successful payment, we
+                  will issue a <strong>100% refund</strong> after verification.
+                </li>
+                <li>
+                  <strong>Unused pass:</strong> Unused single or multi-trip passes may
+                  be refunded upon request within <strong>7 days</strong> of purchase.
+                </li>
+                <li>
+                  <strong>Used AI trip credits:</strong> Once an AI trip plan has been
+                  successfully generated and delivered using a pass credit, that credit
+                  is generally non-refundable.
+                </li>
+              </ul>
+
+              <h2>4. Refund Processing Time</h2>
+              <p>
+                Approved refunds are initiated back to the original payment method
+                (UPI, Card or Netbanking) via our payment partner (Razorpay) within{" "}
+                <strong>5 to 7 business days</strong>. Actual credit timing may vary
+                depending on your bank.
+              </p>
+
+              <h2>5. Third-Party Bookings</h2>
+              <p>
+                LOKHVIHAR does not collect payment for flights, hotels, trains, buses,
+                rentals, tours, cruises, eSIMs or restaurant reservations. Any
+                cancellation, modification or refund for those bookings must be made
+                directly with the respective third-party booking portal and follows
+                that provider&apos;s own refund policy.
+              </p>
+
+              <h2>6. Contact for Refunds</h2>
+              <p>
+                To request a refund or report a payment issue, email{" "}
+                <a
+                  href="mailto:support.lokhvihar@gmail.com"
+                  style={{ color: "var(--brand)", fontWeight: 700 }}
+                >
+                  support.lokhvihar@gmail.com
+                </a>{" "}
+                with your registered email, plan name and payment reference ID.
+              </p>
+              <p className="legal-note">
+                Location: Vijayawada, Andhra Pradesh, India. We aim to respond to all
+                billing requests within 2 business days.
+              </p>
+            </article>
+          </div>
+        </section>
+      )}
+
+      {/* DIGITAL DELIVERY POLICY PAGE */}
+      {activePage === "delivery" && (
+        <section className="legal-page">
+          <div className="legal-hero">
+            <p className="booking-eyebrow">INSTANT DIGITAL ACCESS</p>
+            <h1>Shipping &amp; Digital Delivery Policy</h1>
+            <p>How LOKHVIHAR delivers AI trip plans and digital passes.</p>
+          </div>
+          <div className="legal-content legal-document">
+            <p className="legal-updated">Last updated: 31 December 2026</p>
+            <article className="legal-card">
+              <h2>1. No Physical Shipping</h2>
+              <p>
+                LOKHVIHAR is a 100% digital software platform. We do{" "}
+                <strong>not</strong> ship physical products, printed tickets or courier
+                packages. There are <strong>zero shipping charges</strong>.
+              </p>
+
+              <h2>2. Instant Digital Delivery</h2>
+              <ul className="legal-list">
+                <li>
+                  <strong>AI Trip Plans:</strong> Generated itineraries, place photos,
+                  route maps, weather previews, packing checklists and expense splitters
+                  are delivered <strong>instantly on screen</strong> (typically within
+                  10–30 seconds) inside the web app.
+                </li>
+                <li>
+                  <strong>Printable PDF &amp; Sharing:</strong> Users can immediately
+                  copy, share via WhatsApp, or export itineraries as a PDF using their
+                  browser&apos;s Print / Save as PDF option.
+                </li>
+                <li>
+                  <strong>Paid Trip Passes (when enabled):</strong> Digital pass credits
+                  are activated immediately after successful payment verification.
+                </li>
+              </ul>
+
+              <h2>3. Delayed or Failed Delivery</h2>
+              <p>
+                If temporary network issues, server maintenance or AI service delays
+                prevent an itinerary or pass from appearing immediately, please refresh
+                the page and retry. If the issue persists after a successful payment,
+                contact us and we will restore your credit or process a refund.
+              </p>
+
+              <h2>4. Support Contact</h2>
+              <p>
+                For any delivery or access issue, reach us at{" "}
+                <a
+                  href="mailto:support.lokhvihar@gmail.com"
+                  style={{ color: "var(--brand)", fontWeight: 700 }}
+                >
+                  support.lokhvihar@gmail.com
+                </a>
+                .
+              </p>
+              <p className="legal-note">
+                Third-party booking confirmations (e.g. flight e-tickets or hotel
+                vouchers) are delivered directly by the external booking portal where
+                you completed your reservation.
+              </p>
+            </article>
+          </div>
+        </section>
+      )}
+
       {/* PRIVACY POLICY PAGE */}
       {activePage === "privacy" && (
         <section className="legal-page">
@@ -3115,7 +3265,7 @@ function App() {
         </section>
       )}
 
-      {["home", "planner", "pricing", "about", "terms", "privacy"].includes(activePage) && (
+      {["home", "planner", "pricing", "about", "terms", "privacy", "refund", "delivery"].includes(activePage) && (
         <footer className="site-footer">
           <div className="site-footer-brand">
             <strong>LOKHVIHAR</strong>
@@ -3126,6 +3276,8 @@ function App() {
             <button type="button" onClick={() => navigate("about")}>About LOKHVIHAR</button>
             <button type="button" onClick={() => navigate("terms")}>Terms &amp; Conditions</button>
             <button type="button" onClick={() => navigate("privacy")}>Privacy Policy</button>
+            <button type="button" onClick={() => navigate("refund")}>Refund Policy</button>
+            <button type="button" onClick={() => navigate("delivery")}>Digital Delivery</button>
           </div>
           <p className="site-footer-copy">© {currentYear} LOKHVIHAR. All rights reserved.</p>
         </footer>
