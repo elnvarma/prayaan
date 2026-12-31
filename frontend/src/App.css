@@ -1515,21 +1515,25 @@
 }
 
 .booking-footer {
-  padding: 30px 20px;
-  background: #234d38;
-  color: #fff;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at top center, rgba(232, 201, 138, 0.08), transparent 60%),
+    linear-gradient(180deg, rgba(16, 16, 20, 0.96), #0e0e0f);
+  border-top: 1px solid rgba(232, 201, 138, 0.25);
+  color: #f5f5f4;
   text-align: center;
 }
 
 .booking-footer p {
+  color: #e8c98a;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 3px;
   margin-bottom: 8px;
 }
 
 .booking-footer span {
-  color: rgba(255,255,255,.7);
-  font-size: 11px;
+  color: rgba(245, 245, 244, 0.72);
+  font-size: 12px;
 }
 
 /* MOBILE */
