@@ -266,7 +266,7 @@
 .trip-planner {
   width: 100%;
   min-height: 100vh;
-  padding: 105px 20px 100px;
+  padding: 120px 20px 90px;
   background:
     linear-gradient(
       rgba(248, 246, 240, 0.44),
@@ -316,15 +316,13 @@
 .planner-card {
   width: 100%;
   max-width: 700px;
-  padding: 44px 46px;
-  background: rgba(255, 255, 255, 0.56);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 28px;
-  box-shadow:
-    0 24px 70px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  padding: 38px 40px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.12);
 }
 
 /* CARD HEADING */
@@ -2103,13 +2101,20 @@
 
 .app[data-theme="dark"] .planner-card,
 .app[data-theme="system"] .planner-card {
-  background: rgba(255, 255, 255, 0.09);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(15, 16, 20, 0.82);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    0 28px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.app[data-theme="dark"] .planner-icon,
+.app[data-theme="system"] .planner-icon {
+  background: linear-gradient(135deg, #e8c98a, #b88b44);
+  color: #111113;
+  box-shadow: 0 8px 20px rgba(201, 160, 92, 0.25);
 }
 
 .app[data-theme="dark"] .planner-card-heading,
@@ -5803,6 +5808,12 @@
 .app[data-theme="dark"] .weather-card,
 .app[data-theme="dark"] .maps-sidebar,
 .app[data-theme="dark"] .saved-trip-card,
+.app[data-theme="dark"] .legal-card,
+.app[data-theme="dark"] .booking-search-card,
+.app[data-theme="dark"] .booking-detail-card,
+.app[data-theme="dark"] .booking-category-card,
+.app[data-theme="dark"] .booking-result-card,
+.app[data-theme="dark"] .booking-confirmation,
 .app[data-theme="system"] .auth-card,
 .app[data-theme="system"] .profile-card,
 .app[data-theme="system"] .pricing-card,
@@ -5812,12 +5823,49 @@
 .app[data-theme="system"] .trip-tools-card,
 .app[data-theme="system"] .weather-card,
 .app[data-theme="system"] .maps-sidebar,
-.app[data-theme="system"] .saved-trip-card {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+.app[data-theme="system"] .saved-trip-card,
+.app[data-theme="system"] .legal-card,
+.app[data-theme="system"] .booking-search-card,
+.app[data-theme="system"] .booking-detail-card,
+.app[data-theme="system"] .booking-category-card,
+.app[data-theme="system"] .booking-result-card,
+.app[data-theme="system"] .booking-confirmation {
+  background: rgba(15, 16, 20, 0.82);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Crisp warm ivory inputs inside dark smoked-glass cards */
+.app[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app[data-theme="dark"] select,
+.app[data-theme="dark"] textarea,
+.app[data-theme="system"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app[data-theme="system"] select,
+.app[data-theme="system"] textarea {
+  background: #f6f6f3;
+  color: #111113;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 10px;
+}
+
+.app[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.app[data-theme="dark"] select:focus,
+.app[data-theme="dark"] textarea:focus,
+.app[data-theme="system"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.app[data-theme="system"] select:focus,
+.app[data-theme="system"] textarea:focus {
+  background: #ffffff;
+  color: #000000;
+  border-color: #c9a05c;
+  box-shadow: 0 0 0 3px rgba(201, 160, 92, 0.28);
+}
+
+.app .planner-submit,
+.app .booking-search-button {
+  border-radius: 12px;
+  gap: 8px;
 }
 
 /* Unified brushed Champagne Gold primary CTAs (replacing old green buttons) */
@@ -5871,19 +5919,19 @@
 
 .app .booking-search-card,
 .app .booking-detail-card {
-  border-radius: 26px;
-  padding: 38px 40px;
+  border-radius: 22px;
+  padding: 36px 38px;
 }
 
 .app[data-theme="dark"] .booking-search-card,
 .app[data-theme="dark"] .booking-detail-card,
 .app[data-theme="system"] .booking-search-card,
 .app[data-theme="system"] .booking-detail-card {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: rgba(15, 16, 20, 0.82);
+  backdrop-filter: blur(22px) saturate(130%);
+  -webkit-backdrop-filter: blur(22px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .app .booking-field label {

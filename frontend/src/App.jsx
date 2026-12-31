@@ -1564,7 +1564,7 @@ function App() {
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label htmlFor="from-location">FROM</label>
+                    <label htmlFor="from-location">From</label>
                     <input
                       id="from-location"
                       placeholder="Enter your starting location"
@@ -1574,7 +1574,7 @@ function App() {
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="destination">TO</label>
+                    <label htmlFor="destination">To</label>
                     <input
                       id="destination"
                       placeholder="Where do you want to travel?"
