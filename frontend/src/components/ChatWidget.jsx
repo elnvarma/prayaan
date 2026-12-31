@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "../utils/analytics";
 
 const CHAT_API_URL = "https://prayaan-v6yg.onrender.com/api/chat";
 
@@ -49,6 +50,7 @@ function ChatWidget() {
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsSending(true);
+    trackEvent("chat_message_sent", { length: trimmed.length });
 
     try {
       const response = await fetch(CHAT_API_URL, {

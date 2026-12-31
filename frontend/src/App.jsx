@@ -9,6 +9,13 @@ import TripTools from "./components/TripTools";
 import TripMap from "./components/TripMap";
 import MapsPage from "./components/MapsPage";
 import PlaceImage from "./components/PlaceImage";
+import PricingPage from "./components/PricingPage";
+import {
+  FREE_TRIAL_LIMIT,
+  getFreeUsageCount,
+  getRemainingFreeUses,
+  incrementFreeUsage,
+} from "./data/plans";
 import AuthPage from "./components/AuthPage";
 import ProfilePage from "./components/ProfilePage";
 import {
@@ -16,6 +23,7 @@ import {
   signOutUser,
   updateProfileName,
 } from "./utils/auth";
+import { trackEvent, trackPageView } from "./utils/analytics";
 
 const API_URL = "https://prayaan-v6yg.onrender.com/api/generate-trip";
 
@@ -459,6 +467,7 @@ const VALID_PAGES = new Set([
   "maps",
   "mytrips",
   "bookings",
+  "pricing",
   "about",
   "terms",
   "privacy",
@@ -480,6 +489,8 @@ function App() {
     readPageFromHash(Boolean(getCurrentSession()))
   );
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [freeUsesCount, setFreeUsesCount] = useState(() => getFreeUsageCount());
+  const remainingFreeTrips = getRemainingFreeUses(freeUsesCount);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const accountMenuRef = useRef(null);
@@ -559,6 +570,7 @@ function App() {
     if (window.location.hash !== desiredHash) {
       window.location.hash = desiredHash;
     }
+    trackPageView(activePage);
   }, [activePage]);
 
   useEffect(() => {
@@ -711,6 +723,10 @@ function App() {
   };
 
   const applyTripTemplate = (template) => {
+    trackEvent("template_selected", {
+      template_id: template.id,
+      destination: template.destination,
+    });
     const { startDate: tplStart, endDate: tplEnd } = resolveTemplateDates(template);
     setFromLocation(template.fromLocation);
     setDestination(template.destination);
@@ -997,6 +1013,15 @@ function App() {
   };
 
   const handleGenerateTrip = async () => {
+    if (freeUsesCount >= FREE_TRIAL_LIMIT) {
+      showToast(
+        `You have used all ${FREE_TRIAL_LIMIT} free AI trips. Choose a Pro plan to continue!`,
+        "warning"
+      );
+      navigate("pricing");
+      return;
+    }
+
     setIsGenerating(true);
     setApiError("");
     setAiItinerary("");
@@ -1076,6 +1101,14 @@ function App() {
         aiTravelTips: parsedTips,
       };
       setSavedTrips((prev) => [newSavedTrip, ...prev].slice(0, 20));
+      setFreeUsesCount(incrementFreeUsage());
+      trackEvent("trip_generated", {
+        from: fromLocation.trim(),
+        to: destination.trim(),
+        duration_days: tripDuration,
+        language,
+        travellers: Number(totalTravellers),
+      });
 
       setShowResults(true);
       scrollToPlanner();
@@ -1291,6 +1324,13 @@ function App() {
             onClick={() => navigate("maps")}
           >
             Maps
+          </button>
+
+          <button
+            className={activePage === "pricing" ? "active" : ""}
+            onClick={() => navigate("pricing")}
+          >
+            Pricing
           </button>
 
           <button
@@ -1874,13 +1914,25 @@ function App() {
                   </div>
                 )}
 
+                <div className="trial-pill-row">
+                  <span className={`trial-pill ${remainingFreeTrips === 0 ? "exhausted" : ""}`}>
+                    {remainingFreeTrips > 0
+                      ? `${remainingFreeTrips} of ${FREE_TRIAL_LIMIT} free AI trips left · Bookings always free`
+                      : `Free limit reached (${FREE_TRIAL_LIMIT}/${FREE_TRIAL_LIMIT}) · View Pro Plans`}
+                  </span>
+                </div>
+
                 <button
                   className="planner-submit"
                   onClick={handleGenerateTrip}
                   disabled={isGenerating}
                   style={{ opacity: isGenerating ? 0.7 : 1, cursor: isGenerating ? "not-allowed" : "pointer" }}
                 >
-                  {isGenerating ? "Generating Your Trip..." : "Generate My Trip"}
+                  {isGenerating
+                    ? "Generating Your Trip..."
+                    : remainingFreeTrips === 0
+                      ? "Upgrade to Pro to Generate"
+                      : "Generate My Trip"}
                   {!isGenerating && <span>→</span>}
                 </button>
 
@@ -2230,6 +2282,17 @@ function App() {
         />
       )}
 
+      {/* PRICING & SUBSCRIPTIONS PAGE */}
+      {activePage === "pricing" && (
+        <PricingPage
+          freeUsesCount={freeUsesCount}
+          userEmail={currentUser?.email || ""}
+          onNavigate={navigate}
+          onOpenPlanner={openPlanner}
+          onToast={showToast}
+        />
+      )}
+
       {/* ABOUT LOKHVIHAR PAGE */}
       {activePage === "about" && (
         <section className="legal-page">
@@ -2508,6 +2571,10 @@ function App() {
                 names are geocoded via OpenStreetMap / Nominatim and map tiles are
                 loaded from OpenStreetMap.
                 Stop photos are fetched from Wikipedia and Wikimedia Commons when available.
+                When analytics are enabled by the site owner, privacy-conscious usage
+                analytics and anonymous click/session heatmaps (such as Google Analytics 4
+                and Microsoft Clarity) may be used to understand which features and booking
+                categories help travellers most.
                 Hosting infrastructure providers (such as Vercel and Render) may also
                 process standard technical logs needed to operate and secure the site.
               </p>
@@ -2996,6 +3063,14 @@ function App() {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="booking-portal-cta"
+                              onClick={() =>
+                                trackEvent("booking_portal_click", {
+                                  category: currentCategory.id,
+                                  portal_id: portal.id,
+                                  portal_name: portal.name,
+                                  prefilled: portal.isPrefilled,
+                                })
+                              }
                             >
                               Book on {portal.name} ↗
                             </a>
@@ -3025,13 +3100,14 @@ function App() {
         </section>
       )}
 
-      {["home", "planner", "about", "terms", "privacy"].includes(activePage) && (
+      {["home", "planner", "pricing", "about", "terms", "privacy"].includes(activePage) && (
         <footer className="site-footer">
           <div className="site-footer-brand">
             <strong>LOKHVIHAR</strong>
             <span>Explore the world. Plan your journey. Travel better.</span>
           </div>
           <div className="site-footer-links" aria-label="Legal and information links">
+            <button type="button" onClick={() => navigate("pricing")}>Plans &amp; Pricing</button>
             <button type="button" onClick={() => navigate("about")}>About LOKHVIHAR</button>
             <button type="button" onClick={() => navigate("terms")}>Terms &amp; Conditions</button>
             <button type="button" onClick={() => navigate("privacy")}>Privacy Policy</button>
