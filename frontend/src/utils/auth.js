@@ -179,6 +179,60 @@ export function updateProfileName(userId, newName) {
   return session;
 }
 
+export function signInWithGoogleCredential(credential, remember = true) {
+  if (!credential || typeof credential !== "string") {
+    throw new Error("Invalid Google sign-in token.");
+  }
+
+  const parts = credential.split(".");
+  if (parts.length < 2) {
+    throw new Error("Unable to read Google profile data.");
+  }
+
+  // Decode base64url JWT payload safely
+  const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  const jsonPayload = decodeURIComponent(
+    atob(padded)
+      .split("")
+      .map((c) => `%${`00${c.charCodeAt(0).toString(16)}`.slice(-2)}`)
+      .join("")
+  );
+  const payload = JSON.parse(jsonPayload);
+
+  if (!payload?.email) {
+    throw new Error("Google account did not return an email address.");
+  }
+
+  const cleanEmail = String(payload.email).trim().toLowerCase();
+  const cleanName = String(payload.name || cleanEmail.split("@")[0]).trim();
+  const users = readUsers();
+  let existing = users.find((u) => u.email === cleanEmail);
+
+  if (!existing) {
+    existing = {
+      id: `google-${payload.sub || Date.now()}`,
+      name: cleanName,
+      email: cleanEmail,
+      picture: payload.picture || "",
+      provider: "google",
+      createdAt: new Date().toISOString(),
+    };
+    writeUsers([...users, existing]);
+  }
+
+  const publicUser = {
+    id: existing.id,
+    name: existing.name || cleanName,
+    email: existing.email,
+    picture: payload.picture || existing.picture || "",
+    provider: "google",
+    createdAt: existing.createdAt,
+  };
+  persistSession(publicUser, remember);
+  return publicUser;
+}
+
 export function signOutUser() {
   localStorage.removeItem(SESSION_KEY);
   sessionStorage.removeItem(SESSION_KEY);

@@ -377,92 +377,70 @@ function DateCalendar({
       />
 
       {activeCalendar === calendarType && (
-        <div
-          style={{
-            position: "absolute",
-            top: "calc(100% + 8px)",
-            left: 0,
-            width: "min(320px, 90vw)",
-            padding: "18px",
-            background: "var(--card-bg)",
-            border: "1px solid var(--border-color)",
-            borderRadius: "16px",
-            boxShadow: "0 12px 35px rgba(0,0,0,0.16)",
-            zIndex: 20,
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: "16px",
-            }}
-          >
-            <button type="button" onClick={() => changeMonth(-1)}>‹</button>
-            <strong style={{ color: "var(--text-primary)" }}>
+        <div className="date-calendar-popup" role="dialog" aria-label="Choose date">
+          <div className="date-calendar-head">
+            <button
+              type="button"
+              className="date-calendar-nav"
+              onClick={() => changeMonth(-1)}
+              aria-label="Previous month"
+            >
+              ‹
+            </button>
+            <strong className="date-calendar-title">
               {visibleMonth.toLocaleDateString("en-IN", {
                 month: "long",
                 year: "numeric",
               })}
             </strong>
-            <button type="button" onClick={() => changeMonth(1)}>›</button>
+            <button
+              type="button"
+              className="date-calendar-nav"
+              onClick={() => changeMonth(1)}
+              aria-label="Next month"
+            >
+              ›
+            </button>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(7, 1fr)",
-              textAlign: "center",
-              gap: "3px",
-              marginBottom: "8px",
-            }}
-          >
+          <div className="date-calendar-weekdays">
             {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((day) => (
-              <span key={day} style={{ fontSize: "11px", color: "var(--text-muted)" }}>
-                {day}
-              </span>
+              <span key={day}>{day}</span>
             ))}
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(7, 1fr)",
-              gap: "3px",
-              justifyItems: "center",
-            }}
-          >
+          <div className="date-calendar-grid">
             {calendarDays.map((date, index) => {
               if (!date) return <span key={`empty-${index}`} />;
 
               const dateString = getLocalDateString(date);
               const isSelected = dateString === selectedValue;
+              const isToday = dateString === today;
+              const isInRange =
+                Boolean(startDate && endDate) &&
+                dateString > startDate &&
+                dateString < endDate;
               const isDisabled =
                 calendarType === "departure"
                   ? dateString < today
                   : !startDate || dateString < startDate;
 
+              const dayClasses = [
+                "date-calendar-day",
+                isSelected ? "selected" : "",
+                isToday ? "today" : "",
+                isInRange ? "in-range" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+
               return (
                 <button
                   type="button"
                   key={dateString}
+                  className={dayClasses}
                   disabled={isDisabled}
                   onClick={() => selectDate(date)}
-                  style={{
-                    width: "36px",
-                    height: "36px",
-                    border: "none",
-                    borderRadius: "50%",
-                    background: isSelected ? "var(--brand-solid)" : "transparent",
-                    color: isSelected
-                      ? "var(--on-brand)"
-                      : isDisabled
-                        ? "var(--disabled-text)"
-                        : "var(--text-primary)",
-                    cursor: isDisabled ? "not-allowed" : "pointer",
-                    fontSize: "13px",
-                  }}
                 >
                   {date.getDate()}
                 </button>

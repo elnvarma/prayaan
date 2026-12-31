@@ -5959,6 +5959,174 @@
   color-scheme: light;
 }
 
+/* ============================================================
+   HIGH-CONTRAST CUSTOM DATE CALENDAR POPUP
+   Solid readable surface with sharp bold numbers in Light & Dark
+   ============================================================ */
+
+.date-calendar-popup {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(326px, 90vw);
+  padding: 18px;
+  background: #ffffff;
+  color: #111113;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.22);
+  z-index: 60;
+}
+
+.app[data-theme="dark"] .date-calendar-popup,
+.app[data-theme="system"] .date-calendar-popup {
+  background: #17181d;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.date-calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.date-calendar-title {
+  color: #111113;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.app[data-theme="dark"] .date-calendar-title,
+.app[data-theme="system"] .date-calendar-title {
+  color: #f8fafc;
+}
+
+.date-calendar-nav {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #f4f4f5;
+  color: #111113;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.date-calendar-nav:hover {
+  border-color: #c9a05c;
+  background: #f3e8d2;
+}
+
+.app[data-theme="dark"] .date-calendar-nav,
+.app[data-theme="system"] .date-calendar-nav {
+  background: #24262e;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+}
+
+.app[data-theme="dark"] .date-calendar-nav:hover,
+.app[data-theme="system"] .date-calendar-nav:hover {
+  background: #30333d;
+  border-color: #e8c98a;
+}
+
+.date-calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.date-calendar-weekdays span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #52525b;
+  letter-spacing: 0.3px;
+}
+
+.app[data-theme="dark"] .date-calendar-weekdays span,
+.app[data-theme="system"] .date-calendar-weekdays span {
+  color: #cbd5e1;
+}
+
+.date-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  justify-items: center;
+}
+
+.date-calendar-day {
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #111113;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.app[data-theme="dark"] .date-calendar-day,
+.app[data-theme="system"] .date-calendar-day {
+  color: #f8fafc;
+}
+
+.date-calendar-day:not(:disabled):hover {
+  background: rgba(201, 160, 92, 0.22);
+  border-color: rgba(201, 160, 92, 0.55);
+}
+
+.date-calendar-day.today {
+  border-color: #c9a05c;
+}
+
+.date-calendar-day.in-range {
+  background: rgba(201, 160, 92, 0.18);
+  border-radius: 8px;
+}
+
+.date-calendar-day.selected {
+  background: linear-gradient(135deg, #e2c17f, #be9249) !important;
+  color: #111113 !important;
+  border-color: #be9249 !important;
+  font-weight: 800;
+}
+
+.date-calendar-day:disabled {
+  color: #cbd5e1;
+  cursor: not-allowed;
+  font-weight: 400;
+}
+
+.app[data-theme="dark"] .date-calendar-day:disabled,
+.app[data-theme="system"] .date-calendar-day:disabled {
+  color: #525866;
+}
+
+/* Google Sign-In official button container */
+.auth-google-gis-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+
 /* Keep small theme toggle pill compact & clean */
 .app .theme-selector select {
   border-radius: 25px;

@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   getPasswordStrength,
   registerUser,
   signInUser,
+  signInWithGoogleCredential,
 } from "../utils/auth";
+
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();
 
 function AuthPage({ onAuthSuccess, onNavigate }) {
   const [mode, setMode] = useState("signin"); // "signin" | "signup" | "forgot"
@@ -17,6 +20,59 @@ function AuthPage({ onAuthSuccess, onNavigate }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [infoMsg, setInfoMsg] = useState("");
+  const googleBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || mode === "forgot") return undefined;
+
+    const renderGoogleButton = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      try {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (response) => {
+            try {
+              const user = signInWithGoogleCredential(response.credential, remember);
+              onAuthSuccess(user);
+            } catch (err) {
+              setErrorMsg(err.message || "Google Sign-In failed. Please try again.");
+            }
+          },
+        });
+        googleBtnRef.current.innerHTML = "";
+        window.google.accounts.id.renderButton(googleBtnRef.current, {
+          theme: "outline",
+          size: "large",
+          text: "continue_with",
+          shape: "pill",
+          width: 320,
+        });
+      } catch {
+        // Fallback stays visible if GIS fails to initialize
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      renderGoogleButton();
+      return undefined;
+    }
+
+    const existingScript = document.querySelector(
+      'script[src="https://accounts.google.com/gsi/client"]'
+    );
+    if (existingScript) {
+      existingScript.addEventListener("load", renderGoogleButton);
+      return () => existingScript.removeEventListener("load", renderGoogleButton);
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.addEventListener("load", renderGoogleButton);
+    document.head.appendChild(script);
+    return () => script.removeEventListener("load", renderGoogleButton);
+  }, [mode, remember, onAuthSuccess]);
 
   const strength = getPasswordStrength(password);
 
@@ -72,7 +128,7 @@ function AuthPage({ onAuthSuccess, onNavigate }) {
   const handleGoogleInfo = () => {
     setErrorMsg("");
     setInfoMsg(
-      "Google Sign-In will go live once Firebase / Supabase OAuth keys are connected. You can create a local account right now using email & password."
+      "Live Google Sign-In needs a free Google OAuth Client ID (VITE_GOOGLE_CLIENT_ID) added in Vercel Environment Variables. Until then, you can create an account or sign in below using email & password."
     );
   };
 
@@ -340,19 +396,23 @@ function AuthPage({ onAuthSuccess, onNavigate }) {
                 <span>or</span>
               </div>
 
-              <button
-                type="button"
-                className="auth-google-btn"
-                onClick={handleGoogleInfo}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#EA4335"
-                    d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"
-                  />
-                </svg>
-                Continue with Google
-              </button>
+              {GOOGLE_CLIENT_ID ? (
+                <div ref={googleBtnRef} className="auth-google-gis-wrap" />
+              ) : (
+                <button
+                  type="button"
+                  className="auth-google-btn"
+                  onClick={handleGoogleInfo}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#EA4335"
+                      d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"
+                    />
+                  </svg>
+                  Continue with Google
+                </button>
+              )}
             </>
           )}
 
