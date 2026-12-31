@@ -137,7 +137,11 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgba(248, 246, 240, 0.68);
+  background: linear-gradient(
+    180deg,
+    rgba(248, 246, 240, 0.34),
+    rgba(248, 246, 240, 0.56)
+  );
 }
 
 .hero > :not(.hero-slideshow) {
@@ -261,8 +265,8 @@
   padding: 105px 20px 100px;
   background:
     linear-gradient(
-      rgba(248, 246, 240, 0.78),
-      rgba(248, 246, 240, 0.82)
+      rgba(248, 246, 240, 0.44),
+      rgba(248, 246, 240, 0.58)
     ),
     url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85");
   background-size: cover;
@@ -1916,18 +1920,18 @@
   color-scheme: dark;
 
   --page-bg: #0e0e0f;
-  --card-bg: #171719;
-  --card-bg-secondary: #202024;
-  --input-bg: #1c1c20;
-  --text-primary: #f5f5f4;
-  --text-secondary: #b8b5af;
-  --text-muted: #87837c;
-  --brand: #e2bf7d;
-  --brand-hover: #ddb774;
-  --accent: #e2bf7d;
-  --border-color: rgba(255, 255, 255, 0.12);
-  --soft-bg: #1b1b1e;
-  --shadow-color: rgba(0, 0, 0, 0.55);
+  --card-bg: rgba(20, 20, 24, 0.42);
+  --card-bg-secondary: rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(255, 255, 255, 0.08);
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #cbd5e1;
+  --brand: #e8c98a;
+  --brand-hover: #f0d7a0;
+  --accent: #e8c98a;
+  --border-color: rgba(255, 255, 255, 0.22);
+  --soft-bg: rgba(255, 255, 255, 0.08);
+  --shadow-color: rgba(0, 0, 0, 0.35);
 }
 
 /* SYSTEM THEME */
@@ -1937,28 +1941,28 @@
     color-scheme: dark;
 
     --page-bg: #0e0e0f;
-    --card-bg: #171719;
-    --card-bg-secondary: #202024;
-    --input-bg: #1c1c20;
-    --text-primary: #f5f5f4;
-    --text-secondary: #b8b5af;
-    --text-muted: #87837c;
-    --brand: #e2bf7d;
-    --brand-hover: #ddb774;
-    --accent: #e2bf7d;
-    --border-color: rgba(255, 255, 255, 0.12);
-    --soft-bg: #1b1b1e;
-    --shadow-color: rgba(0, 0, 0, 0.55);
+    --card-bg: rgba(20, 20, 24, 0.42);
+    --card-bg-secondary: rgba(255, 255, 255, 0.1);
+    --input-bg: rgba(255, 255, 255, 0.08);
+    --text-primary: #f8fafc;
+    --text-secondary: #e2e8f0;
+    --text-muted: #cbd5e1;
+    --brand: #e8c98a;
+    --brand-hover: #f0d7a0;
+    --accent: #e8c98a;
+    --border-color: rgba(255, 255, 255, 0.22);
+    --soft-bg: rgba(255, 255, 255, 0.08);
+    --shadow-color: rgba(0, 0, 0, 0.35);
     --brand-solid: #c9a05c;
     --on-brand: #111113;
     --on-gold: #111113;
-    --track-bg: #2a2a2e;
-    --disabled-text: #666460;
-    --glass-bg: rgba(255, 255, 255, 0.05);
-    --glass-strong: rgba(23, 23, 25, 0.86);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --tint-bg: rgba(226, 191, 125, 0.12);
-    --ring-color: #2a2722;
+    --track-bg: rgba(255, 255, 255, 0.18);
+    --disabled-text: rgba(255, 255, 255, 0.42);
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-strong: rgba(18, 18, 22, 0.48);
+    --glass-border: rgba(255, 255, 255, 0.24);
+    --tint-bg: rgba(232, 201, 138, 0.15);
+    --ring-color: rgba(232, 201, 138, 0.28);
   }
 }
 
@@ -1967,11 +1971,10 @@
 .app[data-theme="dark"] .trip-planner,
 .app[data-theme="system"] .trip-planner {
   background-image:
-    radial-gradient(ellipse at top right, rgba(226, 191, 125, 0.09), transparent 55%),
     linear-gradient(
       180deg,
-      rgba(14, 14, 15, 0.84),
-      rgba(14, 14, 15, 0.94)
+      rgba(10, 10, 14, 0.42),
+      rgba(10, 10, 14, 0.64)
     ),
     url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85");
 }
@@ -1980,7 +1983,16 @@
 .app[data-theme="dark"] .legal-page,
 .app[data-theme="system"] .booking-page,
 .app[data-theme="system"] .legal-page {
-  background: var(--page-bg);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(10, 10, 14, 0.56),
+      rgba(10, 10, 14, 0.72)
+    ),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   color: var(--text-primary);
 }
 
@@ -1999,10 +2011,10 @@
 .app[data-theme="dark"] .nav-links button,
 .app[data-theme="system"] .nav-links a,
 .app[data-theme="system"] .nav-links button {
-  background: rgba(23, 23, 25, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-color: var(--border-color);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 
 .app[data-theme="dark"] .nav-links a:hover,
@@ -2019,9 +2031,11 @@
 
 .app[data-theme="dark"] .hero::after,
 .app[data-theme="system"] .hero::after {
-  background:
-    radial-gradient(circle at 70% 25%, rgba(226, 191, 125, 0.08), transparent 50%),
-    linear-gradient(180deg, rgba(14, 14, 15, 0.62), rgba(14, 14, 15, 0.86));
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 14, 0.3),
+    rgba(10, 10, 14, 0.56)
+  );
 }
 
 .app[data-theme="dark"] .hero h1,
@@ -2029,6 +2043,7 @@
 .app[data-theme="system"] .hero h1,
 .app[data-theme="system"] .hero .section-preview {
   color: var(--text-primary);
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.45);
 }
 
 .app[data-theme="dark"] .description,
@@ -2060,11 +2075,13 @@
 
 .app[data-theme="dark"] .planner-card,
 .app[data-theme="system"] .planner-card {
-  background: rgba(23, 23, 25, 0.82);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-color: var(--border-color);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.58);
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
 .app[data-theme="dark"] .planner-card-heading,
@@ -2079,6 +2096,14 @@
   background: var(--input-bg);
   color: var(--text-primary);
   border-color: var(--border-color);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.app[data-theme="dark"] .form-group select option,
+.app[data-theme="system"] .form-group select option {
+  background: #171719;
+  color: #f8fafc;
 }
 
 .app[data-theme="dark"] .form-group input::placeholder,
@@ -2133,8 +2158,10 @@
 .app[data-theme="system"] .booking-result-card,
 .app[data-theme="system"] .booking-confirmation {
   background: var(--card-bg);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
   border-color: var(--border-color);
-  box-shadow: 0 10px 30px var(--shadow-color);
+  box-shadow: 0 12px 36px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .app[data-theme="dark"] .booking-hero,
@@ -2142,11 +2169,10 @@
 .app[data-theme="system"] .booking-hero,
 .app[data-theme="system"] .legal-hero {
   background-image:
-    radial-gradient(ellipse at top right, rgba(226, 191, 125, 0.1), transparent 55%),
     linear-gradient(
       180deg,
-      rgba(14, 14, 15, 0.78),
-      rgba(14, 14, 15, 0.94)
+      rgba(10, 10, 14, 0.36),
+      rgba(10, 10, 14, 0.62)
     ),
     url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85");
 }
@@ -2251,8 +2277,10 @@
 .app[data-theme="dark"] .legal-card,
 .app[data-theme="system"] .legal-card {
   background: var(--card-bg);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
   border-color: var(--border-color);
-  box-shadow: 0 12px 35px var(--shadow-color);
+  box-shadow: 0 12px 36px var(--shadow-color), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .app[data-theme="dark"] .legal-intro-card,
@@ -2382,16 +2410,16 @@
   --brand-solid: #c9a05c;
   --on-brand: #111113;
   --on-gold: #111113;
-  --track-bg: #2a2a2e;
-  --disabled-text: #666460;
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-strong: rgba(23, 23, 25, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --tint-bg: rgba(226, 191, 125, 0.12);
-  --ring-color: #2a2722;
-  --error-bg: #2a1717;
-  --error-border: #7a3535;
-  --error-text: #fca5a5;
+  --track-bg: rgba(255, 255, 255, 0.18);
+  --disabled-text: rgba(255, 255, 255, 0.42);
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-strong: rgba(18, 18, 22, 0.48);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --tint-bg: rgba(232, 201, 138, 0.15);
+  --ring-color: rgba(232, 201, 138, 0.28);
+  --error-bg: rgba(127, 29, 29, 0.45);
+  --error-border: rgba(248, 113, 113, 0.45);
+  --error-text: #fecaca;
 }
 
 /* ==========================================
