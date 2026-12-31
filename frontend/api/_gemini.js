@@ -1,5 +1,9 @@
-export const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
-export const FALLBACK_GROQ_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+export const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
+export const FALLBACK_GROQ_MODELS = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
+];
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 export const FALLBACK_GEMINI_MODELS = [
@@ -123,6 +127,10 @@ async function callGroqSingle(prompt, { apiKey, model, jsonMode = false }) {
 
     if (!response.ok) {
       const status = response.status;
+      if (status === 400 && jsonMode) {
+        // Retry once without strict json_object if a specific model rejects it
+        return await callGroqSingle(prompt, { apiKey, model, jsonMode: false });
+      }
       if (status === 429) {
         throw new GeminiApiError(
           429,
@@ -133,7 +141,7 @@ async function callGroqSingle(prompt, { apiKey, model, jsonMode = false }) {
         throw new GeminiApiError(401, "Groq API key is invalid or unauthorized.");
       }
       throw new GeminiApiError(
-        [502, 503, 504].includes(status) ? status : 502,
+        status === 404 ? 404 : [502, 503, 504].includes(status) ? status : 502,
         `Groq API error (HTTP ${status}).`
       );
     }
@@ -215,10 +223,37 @@ async function callGeminiSingle(prompt, { apiKey, model }) {
   }
 }
 
+async function discoverGroqChatModel(apiKey) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (!response.ok) return null;
+    const data = await response.json();
+    const list = Array.isArray(data?.data) ? data.data : [];
+    const usable = list
+      .map((item) => String(item?.id || ""))
+      .filter(
+        (id) =>
+          id &&
+          !/whisper|orpheus|guard|safeguard|embed|tts|audio|vision-guard/i.test(id)
+      );
+    return usable[0] || null;
+  } catch {
+    clearTimeout(timeoutId);
+    return null;
+  }
+}
+
 /**
  * Dual-engine AI call:
- * 1. Uses Groq (Llama 3.3 70B — ultra-fast, reliable) first when GROQ_API_KEY is set.
- * 2. Automatically falls back across Gemini models when GEMINI_API_KEY is set.
+ * 1. Uses Groq (openai/gpt-oss-120b — ultra-fast, free tier active) first when GROQ_API_KEY is set.
+ * 2. Auto-discovers a live Groq model if hardcoded models return 404.
+ * 3. Automatically falls back across Gemini models when GEMINI_API_KEY is set.
  */
 export async function callAi(prompt, config, { jsonMode = false } = {}) {
   const { groqKey, groqModel, geminiKey, geminiModel } = config;
@@ -226,6 +261,8 @@ export async function callAi(prompt, config, { jsonMode = false } = {}) {
 
   if (groqKey) {
     const groqModels = uniqueModels([groqModel, ...FALLBACK_GROQ_MODELS]);
+    let allNotFound = true;
+
     for (let i = 0; i < groqModels.length; i += 1) {
       try {
         return await callGroqSingle(prompt, {
@@ -235,10 +272,25 @@ export async function callAi(prompt, config, { jsonMode = false } = {}) {
         });
       } catch (err) {
         lastError = err;
-        // Don't retry same provider on invalid API key; fall through to Gemini if present
+        if (err?.status !== 404) allNotFound = false;
         if (err?.status === 401) break;
         if (i < groqModels.length - 1) {
           await waitMs(400);
+        }
+      }
+    }
+
+    if (allNotFound && lastError?.status === 404) {
+      const discovered = await discoverGroqChatModel(groqKey);
+      if (discovered && !groqModels.includes(discovered)) {
+        try {
+          return await callGroqSingle(prompt, {
+            apiKey: groqKey,
+            model: discovered,
+            jsonMode,
+          });
+        } catch (err) {
+          lastError = err;
         }
       }
     }
