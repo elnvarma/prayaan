@@ -1316,20 +1316,51 @@ const PORTAL_CATALOG = {
 };
 
 /**
+ * Verified-active Travelpayouts Drive programs ordered highest-commission first.
+ * Non-listed portals stay intact in their original order directly below.
+ */
+const ACTIVE_AFFILIATE_ORDER = {
+  flights: ["aviasales", "kiwi-flights"],
+  cabs: ["gettransfer", "kiwitaxi", "intui-travel", "welcome-pickups"],
+  cars: ["getrentacar", "localrent", "qeeq", "economybookings"],
+  bikes: ["bikesbooking"],
+  activities: ["wegotrip", "tiqets", "gocity", "klook", "kkday"],
+  essentials: [
+    "gigsky",
+    "yesim",
+    "saily",
+    "airalo",
+    "drimsim",
+    "radical-storage",
+    "airhelp",
+    "compensair",
+  ],
+};
+
+/**
  * Returns the list of booking portals for a given category ID with computed URLs,
- * dynamic auto-fill detection, and resolved location code hints.
+ * dynamic auto-fill detection, resolved location code hints, and active
+ * high-commission partner portals surfaced first.
  */
 export function getBookingPortals(categoryId, searchDetails = {}) {
   const portals = PORTAL_CATALOG[categoryId] || [];
-  return portals.map((portal) => {
-    const { url, isPrefilled, codeHint = null } = portal.resolveLink(searchDetails);
-    return {
-      ...portal,
-      url,
-      isPrefilled: Boolean(isPrefilled),
-      codeHint,
-    };
-  });
+  const priorityIds = ACTIVE_AFFILIATE_ORDER[categoryId] || [];
+  const rankOf = (id) => {
+    const idx = priorityIds.indexOf(id);
+    return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+  };
+
+  return [...portals]
+    .sort((a, b) => rankOf(a.id) - rankOf(b.id))
+    .map((portal) => {
+      const { url, isPrefilled, codeHint = null } = portal.resolveLink(searchDetails);
+      return {
+        ...portal,
+        url,
+        isPrefilled: Boolean(isPrefilled),
+        codeHint,
+      };
+    });
 }
 
 /**

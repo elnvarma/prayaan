@@ -819,6 +819,7 @@ function App() {
     if (aiEstimatedTotal > 0) {
       lines.push(`Estimated Total: ${formatCurrency(aiEstimatedTotal)}`);
     }
+    lines.push("", "Plan your own AI trip free on LOKHVIHAR: https://prayaan-chi.vercel.app");
     return lines.join("\n").trim();
   };
 
@@ -835,6 +836,10 @@ function App() {
   };
 
   const handleShareWhatsApp = () => {
+    trackEvent("trip_shared_whatsapp", {
+      destination: destination.trim(),
+      duration_days: tripDuration,
+    });
     const text = buildShareText().slice(0, 3500);
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
@@ -2226,6 +2231,20 @@ function App() {
                   Before travelling, independently verify attraction opening hours, ticket prices, routes, transport schedules, weather, accessibility and activity safety. Availability and local conditions may change.
                 </p>
               </div>
+
+              <button
+                type="button"
+                className="planner-submit"
+                style={{
+                  marginBottom: "15px",
+                  background: "linear-gradient(135deg, #25d366, #1da851)",
+                  color: "#052e16",
+                  boxShadow: "0 10px 26px rgba(37, 211, 102, 0.28)",
+                }}
+                onClick={handleShareWhatsApp}
+              >
+                Share Trip on WhatsApp <span>↗</span>
+              </button>
 
               <button type="button" className="planner-submit" onClick={handleStartNewTrip}>
                 Plan Another Trip <span>→</span>
