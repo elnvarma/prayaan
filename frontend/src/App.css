@@ -311,16 +311,16 @@
 
 .planner-card {
   width: 100%;
-  max-width: 680px;
-  padding: 42px 45px;
-  background: rgba(255, 255, 255, 0.20);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  max-width: 700px;
+  padding: 44px 46px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.85);
-  border-radius: 22px;
+  border-radius: 28px;
   box-shadow:
-    0 20px 60px rgba(37, 53, 44, 0.10),
-    inset 0 0 20px rgba(255, 255, 255, 0.12);
+    0 24px 70px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* CARD HEADING */
@@ -328,33 +328,35 @@
 .planner-card-heading {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 35px;
-  padding-bottom: 25px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .planner-icon {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(245, 238, 226, 0.75);
-  color: #a27b45;
-  border-radius: 14px;
-  font-size: 23px;
+  background: linear-gradient(135deg, #f3e3c3, #dfc18a);
+  color: #1f1a10;
+  border-radius: 16px;
+  font-size: 24px;
+  box-shadow: 0 8px 20px rgba(201, 160, 92, 0.25);
 }
 
 .planner-card-heading h3 {
-  font-size: 20px;
-  color: #25352c;
-  margin-bottom: 5px;
+  font-size: 21px;
+  color: #18181b;
+  margin-bottom: 4px;
+  letter-spacing: -0.2px;
 }
 
 .planner-card-heading p {
   font-size: 13px;
-  color: #526257;
+  color: #52525b;
 }
 
 /* FORM FIELDS */
@@ -362,39 +364,53 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  margin-bottom: 25px;
+  gap: 9px;
+  margin-bottom: 22px;
 }
 
 .form-group label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #25352c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #27272a;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
-  padding: 16px 17px;
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  border-radius: 11px;
-  background: rgba(224, 242, 254, 0.88);
+  padding: 15px 18px;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
   color: #000000;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   outline: none;
-  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  transition: all 0.22s ease;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+  border-color: rgba(201, 160, 92, 0.55);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
 }
 
 .form-group input::placeholder {
-  color: #334155;
+  color: #6b7280;
+  font-weight: 400;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: #0284c7;
-  background: rgba(224, 242, 254, 0.96);
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.24);
+  border-color: #c9a05c;
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow:
+    0 8px 22px rgba(201, 160, 92, 0.18),
+    0 0 0 4px rgba(201, 160, 92, 0.2);
 }
 
 .form-row {
@@ -425,29 +441,31 @@
 .planner-submit {
   width: 100%;
   padding: 17px;
-  margin-top: 5px;
-  background: #234d38;
-  color: white;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  color: #111113;
   border: none;
-  border-radius: 12px;
+  border-radius: 16px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.2px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 12px;
+  box-shadow: 0 10px 26px rgba(190, 146, 73, 0.3);
 }
 
 .planner-submit span {
   font-size: 20px;
-  transition: transform 0.3s ease;
+  transition: transform 0.25s ease;
 }
 
 .planner-submit:hover {
-  background: #376b4d;
-  box-shadow: 0 8px 20px rgba(35, 77, 56, 0.18);
+  background: linear-gradient(135deg, #e3c488, #cba057);
+  box-shadow: 0 14px 30px rgba(190, 146, 73, 0.42);
   transform: translateY(-2px);
 }
 
@@ -1927,7 +1945,7 @@
   --page-bg: #0e0e0f;
   --card-bg: rgba(20, 20, 24, 0.42);
   --card-bg-secondary: rgba(255, 255, 255, 0.1);
-  --input-bg: rgba(219, 238, 255, 0.88);
+  --input-bg: rgba(255, 255, 255, 0.94);
   --text-primary: #f8fafc;
   --text-secondary: #e2e8f0;
   --text-muted: #cbd5e1;
@@ -1948,7 +1966,7 @@
     --page-bg: #0e0e0f;
     --card-bg: rgba(20, 20, 24, 0.42);
     --card-bg-secondary: rgba(255, 255, 255, 0.1);
-    --input-bg: rgba(219, 238, 255, 0.88);
+    --input-bg: rgba(255, 255, 255, 0.94);
     --text-primary: #f8fafc;
     --text-secondary: #e2e8f0;
     --text-muted: #cbd5e1;
@@ -2100,31 +2118,41 @@
 .app[data-theme="system"] .form-group select {
   background: var(--input-bg);
   color: #000000;
-  border-color: rgba(125, 211, 252, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 16px;
   font-weight: 500;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.app[data-theme="dark"] .form-group input:hover,
+.app[data-theme="dark"] .form-group select:hover,
+.app[data-theme="system"] .form-group input:hover,
+.app[data-theme="system"] .form-group select:hover {
+  border-color: #e8c98a;
+  transform: translateY(-1px);
 }
 
 .app[data-theme="dark"] .form-group select option,
 .app[data-theme="system"] .form-group select option {
-  background: #e0f2fe;
+  background: #ffffff;
   color: #000000;
 }
 
 .app[data-theme="dark"] .form-group input::placeholder,
 .app[data-theme="system"] .form-group input::placeholder {
-  color: #334155;
+  color: #6b7280;
 }
 
 .app[data-theme="dark"] .form-group input:focus,
 .app[data-theme="dark"] .form-group select:focus,
 .app[data-theme="system"] .form-group input:focus,
 .app[data-theme="system"] .form-group select:focus {
-  background: rgba(224, 242, 254, 0.96);
+  background: #ffffff;
   color: #000000;
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32);
+  border-color: #c9a05c;
+  box-shadow:
+    0 8px 24px rgba(201, 160, 92, 0.25),
+    0 0 0 4px rgba(232, 201, 138, 0.28);
 }
 
 /* AI RESULTS */
@@ -2228,30 +2256,31 @@
 .app[data-theme="system"] .booking-field input,
 .app[data-theme="system"] .booking-field select {
   background: var(--input-bg);
-  border-color: rgba(125, 211, 252, 0.65);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 14px;
   color: #000000;
   font-weight: 500;
 }
 
 .app[data-theme="dark"] .booking-field select option,
 .app[data-theme="system"] .booking-field select option {
-  background: #e0f2fe;
+  background: #ffffff;
   color: #000000;
 }
 
 .app[data-theme="dark"] .booking-field input::placeholder,
 .app[data-theme="system"] .booking-field input::placeholder {
-  color: #334155;
+  color: #6b7280;
 }
 
 .app[data-theme="dark"] .booking-field input:focus,
 .app[data-theme="dark"] .booking-field select:focus,
 .app[data-theme="system"] .booking-field input:focus,
 .app[data-theme="system"] .booking-field select:focus {
-  background: rgba(224, 242, 254, 0.96);
+  background: #ffffff;
   color: #000000;
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.32);
+  border-color: #c9a05c;
+  box-shadow: 0 0 0 3px rgba(232, 201, 138, 0.28);
   outline: none;
 }
 
@@ -5111,27 +5140,30 @@
 .style-checkbox-card {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 13px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.84);
-  color: #25352c;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.94);
+  color: #111827;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  transition: all 0.2s ease;
 }
 
 .style-checkbox-card:hover {
-  border-color: var(--accent, #a27b45);
+  border-color: #c9a05c;
   transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(201, 160, 92, 0.18);
 }
 
 .style-checkbox-card.selected {
-  background: var(--brand-solid, #234d38);
-  border-color: var(--accent, #c49a62);
-  color: #ffffff;
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  border-color: #be9249;
+  color: #111113;
+  box-shadow: 0 6px 18px rgba(190, 146, 73, 0.28);
 }
 
 .style-checkbox-card input[type="checkbox"] {
@@ -5154,14 +5186,14 @@
 
 .app[data-theme="dark"] .style-checkbox-card {
   background: var(--input-bg);
-  border-color: var(--border-color);
-  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #000000;
 }
 
 .app[data-theme="dark"] .style-checkbox-card.selected {
-  background: var(--brand-solid);
-  border-color: var(--accent);
-  color: var(--on-brand);
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  border-color: #e8c98a;
+  color: #111113;
 }
 
 /* ==========================================
