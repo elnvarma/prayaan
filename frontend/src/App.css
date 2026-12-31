@@ -376,24 +376,25 @@
 .form-group select {
   width: 100%;
   padding: 16px 17px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 11px;
-  background: rgba(255, 255, 255, 0.88);
-  color: #394b40;
+  background: rgba(224, 242, 254, 0.78);
+  color: #0f172a;
   font-size: 14px;
+  font-weight: 500;
   outline: none;
   transition: all 0.25s ease;
 }
 
 .form-group input::placeholder {
-  color: #929b93;
+  color: #475569;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: #a27b45;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(162, 123, 69, 0.10);
+  border-color: #0284c7;
+  background: rgba(224, 242, 254, 0.94);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
 }
 
 .form-row {
@@ -1922,7 +1923,7 @@
   --page-bg: #0e0e0f;
   --card-bg: rgba(20, 20, 24, 0.42);
   --card-bg-secondary: rgba(255, 255, 255, 0.1);
-  --input-bg: rgba(255, 255, 255, 0.08);
+  --input-bg: rgba(186, 224, 255, 0.2);
   --text-primary: #f8fafc;
   --text-secondary: #e2e8f0;
   --text-muted: #cbd5e1;
@@ -1943,7 +1944,7 @@
     --page-bg: #0e0e0f;
     --card-bg: rgba(20, 20, 24, 0.42);
     --card-bg-secondary: rgba(255, 255, 255, 0.1);
-    --input-bg: rgba(255, 255, 255, 0.08);
+    --input-bg: rgba(186, 224, 255, 0.2);
     --text-primary: #f8fafc;
     --text-secondary: #e2e8f0;
     --text-muted: #cbd5e1;
@@ -2094,29 +2095,31 @@
 .app[data-theme="system"] .form-group input,
 .app[data-theme="system"] .form-group select {
   background: var(--input-bg);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  color: #ffffff;
+  border-color: rgba(125, 211, 252, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-weight: 500;
 }
 
 .app[data-theme="dark"] .form-group select option,
 .app[data-theme="system"] .form-group select option {
-  background: #171719;
+  background: #141923;
   color: #f8fafc;
 }
 
 .app[data-theme="dark"] .form-group input::placeholder,
 .app[data-theme="system"] .form-group input::placeholder {
-  color: var(--text-muted);
+  color: rgba(224, 242, 254, 0.8);
 }
 
 .app[data-theme="dark"] .form-group input:focus,
 .app[data-theme="dark"] .form-group select:focus,
 .app[data-theme="system"] .form-group input:focus,
 .app[data-theme="system"] .form-group select:focus {
-  background: var(--card-bg-secondary);
-  border-color: var(--accent);
+  background: rgba(186, 224, 255, 0.3);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
 }
 
 /* AI RESULTS */
@@ -2225,8 +2228,24 @@
 .app[data-theme="system"] .booking-field input,
 .app[data-theme="system"] .booking-field select {
   background: var(--input-bg);
-  border-color: var(--border-color);
-  color: var(--text-primary);
+  border-color: rgba(125, 211, 252, 0.48);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.app[data-theme="dark"] .booking-field input::placeholder,
+.app[data-theme="system"] .booking-field input::placeholder {
+  color: rgba(224, 242, 254, 0.8);
+}
+
+.app[data-theme="dark"] .booking-field input:focus,
+.app[data-theme="dark"] .booking-field select:focus,
+.app[data-theme="system"] .booking-field input:focus,
+.app[data-theme="system"] .booking-field select:focus {
+  background: rgba(186, 224, 255, 0.3);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+  outline: none;
 }
 
 .app[data-theme="dark"] .booking-back,
