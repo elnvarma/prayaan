@@ -180,19 +180,23 @@
 
 .plan-btn {
   display: inline-block;
-  background: #234d38;
-  color: white;
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  color: #111113;
   padding: 16px 32px;
   border: none;
   border-radius: 30px;
   font-size: 16px;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.3s;
+  box-shadow: 0 10px 26px rgba(190, 146, 73, 0.3);
+  transition: all 0.25s ease;
 }
 
 .plan-btn:hover {
-  background: #376b4d;
+  background: linear-gradient(135deg, #e3c488, #cba057);
+  box-shadow: 0 14px 30px rgba(190, 146, 73, 0.42);
+  transform: translateY(-2px);
 }
 
 /* PREVIEW CARD */
@@ -1916,15 +1920,15 @@
   --card-bg: #fffdf8;
   --card-bg-secondary: #f1eadc;
   --input-bg: #ffffff;
-  --text-primary: #25352c;
-  --text-secondary: #59675d;
-  --text-muted: #858f87;
-  --brand: #234d38;
-  --brand-hover: #376b4d;
-  --accent: #a27b45;
-  --border-color: #e7e1d6;
-  --soft-bg: #f5f2e9;
-  --shadow-color: rgba(0, 0, 0, 0.08);
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --brand: #8a6932;
+  --brand-hover: #cba057;
+  --accent: #c9a05c;
+  --border-color: rgba(15, 23, 42, 0.12);
+  --soft-bg: rgba(255, 255, 255, 0.72);
+  --shadow-color: rgba(15, 23, 42, 0.08);
 
   background: var(--page-bg);
   color: var(--text-primary);
@@ -2446,19 +2450,19 @@
    ========================================== */
 
 .app {
-  --brand-solid: #234d38;
-  --on-brand: #ffffff;
-  --on-gold: #25352c;
-  --track-bg: #d9d7d0;
-  --disabled-text: #c8c8c8;
-  --glass-bg: rgba(255, 255, 255, 0.35);
+  --brand-solid: #c9a05c;
+  --on-brand: #111113;
+  --on-gold: #111113;
+  --track-bg: rgba(15, 23, 42, 0.12);
+  --disabled-text: #a1a1aa;
+  --glass-bg: rgba(255, 255, 255, 0.42);
   --glass-strong: rgba(255, 255, 255, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --tint-bg: rgba(35, 77, 56, 0.07);
-  --ring-color: #e9efe9;
-  --error-bg: #fff0ed;
-  --error-border: #e5aaa0;
-  --error-text: #9b3024;
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --tint-bg: rgba(201, 160, 92, 0.14);
+  --ring-color: rgba(201, 160, 92, 0.24);
+  --error-bg: #fff1f2;
+  --error-border: #fda4af;
+  --error-text: #9f1239;
 }
 
 .app[data-theme="dark"] {
@@ -5659,4 +5663,154 @@
   .pricing-faq-card {
     padding: 20px 18px;
   }
+}
+
+/* ============================================================
+   GLOBAL UNIFIED PEARL WHITE & CHAMPAGNE GOLD DESIGN SYSTEM
+   Applies consistently across Explore, Bookings, My Trips,
+   Maps, Pricing, Auth, Profile, Chat Widget & Trip Tools.
+   ============================================================ */
+
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app select,
+.app textarea {
+  background: rgba(255, 255, 255, 0.94);
+  color: #000000;
+  border: 1.5px solid rgba(15, 23, 42, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+.app textarea::placeholder {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+.app select:hover,
+.app textarea:hover {
+  border-color: rgba(201, 160, 92, 0.65);
+}
+
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.app select:focus,
+.app textarea:focus {
+  background: #ffffff;
+  color: #000000;
+  border-color: #c9a05c;
+  outline: none;
+  box-shadow:
+    0 6px 18px rgba(201, 160, 92, 0.18),
+    0 0 0 3px rgba(201, 160, 92, 0.24);
+}
+
+.app select option {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* Unified frosted rounded cards across all secondary pages */
+.app .auth-card,
+.app .profile-card,
+.app .pricing-card,
+.app .pricing-free-banner,
+.app .pricing-checkout-card,
+.app .pricing-faq-card,
+.app .booking-search-card,
+.app .booking-detail-card,
+.app .booking-result-card,
+.app .booking-confirmation,
+.app .trip-tools-card,
+.app .weather-card,
+.app .maps-sidebar,
+.app .saved-trip-card,
+.app .legal-card {
+  border-radius: 22px;
+}
+
+.app[data-theme="dark"] .auth-card,
+.app[data-theme="dark"] .profile-card,
+.app[data-theme="dark"] .pricing-card,
+.app[data-theme="dark"] .pricing-free-banner,
+.app[data-theme="dark"] .pricing-checkout-card,
+.app[data-theme="dark"] .pricing-faq-card,
+.app[data-theme="dark"] .trip-tools-card,
+.app[data-theme="dark"] .weather-card,
+.app[data-theme="dark"] .maps-sidebar,
+.app[data-theme="dark"] .saved-trip-card,
+.app[data-theme="system"] .auth-card,
+.app[data-theme="system"] .profile-card,
+.app[data-theme="system"] .pricing-card,
+.app[data-theme="system"] .pricing-free-banner,
+.app[data-theme="system"] .pricing-checkout-card,
+.app[data-theme="system"] .pricing-faq-card,
+.app[data-theme="system"] .trip-tools-card,
+.app[data-theme="system"] .weather-card,
+.app[data-theme="system"] .maps-sidebar,
+.app[data-theme="system"] .saved-trip-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Unified brushed Champagne Gold primary CTAs (replacing old green buttons) */
+.app .booking-portal-cta,
+.app .auth-submit-btn,
+.app .pricing-cta-btn.primary,
+.app .chat-widget-fab,
+.app .chat-widget-send,
+.app .booking-search-btn,
+.app .booking-confirm-btn,
+.app .maps-search-btn,
+.app .maps-action-btn.primary,
+.app .result-primary-btn,
+.app .profile-save-btn {
+  background: linear-gradient(135deg, #d8b574, #be9249) !important;
+  color: #111113 !important;
+  border: none !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 22px rgba(190, 146, 73, 0.28);
+  transition: all 0.22s ease;
+}
+
+.app .booking-portal-cta:hover,
+.app .auth-submit-btn:hover:not(:disabled),
+.app .pricing-cta-btn.primary:hover,
+.app .chat-widget-fab:hover,
+.app .chat-widget-send:hover:not(:disabled),
+.app .booking-search-btn:hover,
+.app .booking-confirm-btn:hover,
+.app .maps-search-btn:hover,
+.app .maps-action-btn.primary:hover,
+.app .result-primary-btn:hover,
+.app .profile-save-btn:hover {
+  background: linear-gradient(135deg, #e3c488, #cba057) !important;
+  color: #111113 !important;
+  box-shadow: 0 12px 26px rgba(190, 146, 73, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Keep small theme toggle pill compact & clean */
+.app .theme-selector select {
+  border-radius: 25px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+
+/* Chat widget input stays compact inside panel */
+.app .chat-widget-input-row input {
+  border-radius: 24px;
+  padding: 11px 16px;
+}
+
+/* Booking theme hover contrast safety */
+.app[data-theme="dark"] .booking-portal-cta:hover,
+.app[data-theme="dark"] .auth-submit-btn:hover:not(:disabled),
+.app[data-theme="dark"] .pricing-cta-btn.primary:hover {
+  color: #111113 !important;
 }
