@@ -6199,6 +6199,26 @@
     0 0 18px rgba(255, 255, 255, 0.85);
 }
 
+/* Switch navbar LOKHVIHAR wordmark & subtitle to crisp black */
+.app .logo,
+.app[data-theme="dark"] .logo,
+.app[data-theme="system"] .logo {
+  color: #000000 !important;
+  text-shadow:
+    0 1px 10px rgba(255, 255, 255, 0.92),
+    0 0 22px rgba(255, 255, 255, 0.78);
+}
+
+.app .logo-subtitle,
+.app[data-theme="dark"] .logo-subtitle,
+.app[data-theme="system"] .logo-subtitle {
+  color: #1c1917 !important;
+  font-weight: 700;
+  text-shadow:
+    0 1px 8px rgba(255, 255, 255, 0.92),
+    0 0 18px rgba(255, 255, 255, 0.78);
+}
+
 /* Keep the step-bar labels readable over mountain photo */
 .app .trip-planner .planner-steps,
 .app .trip-planner .step-bar,
