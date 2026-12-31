@@ -3,6 +3,8 @@ import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -13,15 +15,20 @@ from google import genai
 
 load_dotenv()
 
-API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_FALLBACK_MODELS = [GROQ_MODEL, "llama-3.1-8b-instant"]
 
-if not API_KEY:
+API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+GEMINI_FALLBACK_MODELS = [MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+
+if not GROQ_API_KEY and not API_KEY:
     raise RuntimeError(
-        "GEMINI_API_KEY is missing. Configure it in the environment."
+        "No AI API key found. Configure GROQ_API_KEY or GEMINI_API_KEY."
     )
 
-client = genai.Client(api_key=API_KEY)
+client = genai.Client(api_key=API_KEY) if API_KEY else None
 
 app = FastAPI(title="LOKHVIHAR AI Backend")
 
@@ -228,12 +235,128 @@ def home():
     }
 
 
+def _unique_models(models):
+    seen = set()
+    ordered = []
+    for item in models:
+        if item and item not in seen:
+            seen.add(item)
+            ordered.append(item)
+    return ordered
+
+
+def _call_groq(prompt: str, model: str, json_mode: bool = False) -> str:
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.5 if json_mode else 0.7,
+    }
+    if json_mode:
+        payload["response_format"] = {"type": "json_object"}
+
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {GROQ_API_KEY}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=35) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        code = err.code
+        raise RuntimeError(f"Groq HTTP {code}") from err
+
+    choices = data.get("choices") or []
+    content = ""
+    if choices and isinstance(choices[0], dict):
+        content = str((choices[0].get("message") or {}).get("content") or "").strip()
+
+    if not content:
+        raise RuntimeError("Groq returned empty response")
+    return content
+
+
+def generate_ai_text(prompt: str, json_mode: bool = False):
+    """
+    Dual-engine AI call:
+    1. Groq (Llama 3.3 70B) first when GROQ_API_KEY is configured.
+    2. Automatic fallback across Gemini models when GEMINI_API_KEY is configured.
+    """
+    last_error = None
+    last_code = None
+
+    if GROQ_API_KEY:
+        for groq_model in _unique_models(GROQ_FALLBACK_MODELS):
+            try:
+                print(f"Groq request: model={groq_model}")
+                return _call_groq(prompt, groq_model, json_mode=json_mode), "groq", groq_model
+            except Exception as err:
+                last_error = err
+                last_code = get_error_code(err)
+                print(f"Groq error ({groq_model}): {err}")
+                if last_code == 401:
+                    break
+                time.sleep(0.4)
+
+    if client:
+        for gemini_model in _unique_models(GEMINI_FALLBACK_MODELS):
+            try:
+                print(f"Gemini request: model={gemini_model}")
+                response = client.models.generate_content(
+                    model=gemini_model,
+                    contents=prompt,
+                )
+                text = (response.text or "").strip()
+                if not text:
+                    raise RuntimeError("Gemini returned empty response")
+                return text, "gemini", gemini_model
+            except Exception as err:
+                last_error = err
+                last_code = get_error_code(err)
+                print(f"Gemini error ({gemini_model}): HTTP {last_code} - {err}")
+                time.sleep(0.5)
+
+    if last_code == 503:
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is temporarily experiencing high demand. Please try again shortly.",
+        )
+    if last_code == 429:
+        raise HTTPException(
+            status_code=429,
+            detail="AI API request limit reached. Please try again later.",
+        )
+    if last_code == 401:
+        raise HTTPException(
+            status_code=502,
+            detail="Configured AI API key is invalid or unauthorized.",
+        )
+    raise HTTPException(
+        status_code=502,
+        detail="Unable to generate a response right now. Please try again shortly.",
+    )
+
+
 @app.get("/api/health")
 def health():
     return {
         "status": "healthy",
-        "ai": "Gemini configured",
-        "model": MODEL,
+        "provider": "groq" if GROQ_API_KEY else "gemini",
+        "groqConfigured": bool(GROQ_API_KEY),
+        "geminiConfigured": bool(API_KEY),
+        "ai": (
+            "Groq (primary) + Gemini (backup) configured"
+            if GROQ_API_KEY and API_KEY
+            else "Groq configured"
+            if GROQ_API_KEY
+            else "Gemini configured"
+        ),
+        "model": GROQ_MODEL if GROQ_API_KEY else MODEL,
     }
 
 
@@ -332,106 +455,38 @@ All amounts must be numeric INR estimates for the entire group.
 Return a complete itinerary for the requested trip duration.
 """
 
-    max_attempts = 3
+    raw_text, provider, used_model = generate_ai_text(prompt, json_mode=True)
+    structured = normalize_itinerary(parse_json_response(raw_text))
 
-    for attempt in range(1, max_attempts + 1):
-        try:
-            print(
-                f"Gemini request: attempt {attempt}/{max_attempts}, "
-                f"model: {MODEL}, language: {trip.language}"
-            )
+    if structured and structured["days"]:
+        print(f"Structured itinerary generated via {provider} ({used_model}).")
+        return {
+            "success": True,
+            "provider": provider,
+            "model": used_model,
+            "destination": trip.destination,
+            "language": trip.language,
+            "itinerary": raw_text,
+            **structured,
+        }
 
-            response = client.models.generate_content(
-                model=MODEL,
-                contents=prompt,
-            )
-
-            raw_text = response.text
-
-            if not raw_text:
-                raise HTTPException(
-                    status_code=502,
-                    detail="Gemini returned an empty response.",
-                )
-
-            structured = normalize_itinerary(
-                parse_json_response(raw_text)
-            )
-
-            if structured and structured["days"]:
-                print("Structured Gemini itinerary generated successfully.")
-
-                return {
-                    "success": True,
-                    "destination": trip.destination,
-                    "language": trip.language,
-                    "itinerary": raw_text,
-                    **structured,
-                }
-
-            print(
-                "Gemini response was not valid structured JSON. "
-                "Returning text fallback."
-            )
-
-            return {
-                "success": True,
-                "destination": trip.destination,
-                "language": trip.language,
-                "itinerary": raw_text,
-                "overview": "",
-                "days": [],
-                "budget_breakdown": [],
-                "estimated_total": 0,
-                "travel_tips": [],
-            }
-
-        except HTTPException:
-            raise
-
-        except Exception as error:
-            error_code = get_error_code(error)
-
-            print(
-                f"Gemini API error on attempt {attempt}: "
-                f"HTTP {error_code} - {str(error)}"
-            )
-
-            if error_code == 503 and attempt < max_attempts:
-                wait_time = 2 * attempt
-
-                print(
-                    f"Gemini is temporarily unavailable. "
-                    f"Retrying in {wait_time} seconds..."
-                )
-
-                time.sleep(wait_time)
-                continue
-
-            if error_code == 503:
-                raise HTTPException(
-                    status_code=503,
-                    detail=(
-                        "Gemini service is temporarily experiencing "
-                        "high demand. Please try again later."
-                    ),
-                )
-
-            if error_code == 429:
-                raise HTTPException(
-                    status_code=429,
-                    detail=(
-                        "Gemini API request limit reached. "
-                        "Please check your API quota and try again later."
-                    ),
-                )
-
-            raise HTTPException(
-                status_code=502,
-                detail=(
-                    "Unable to generate the trip due to a Gemini API error."
-                ),
-            )
+    print(
+        f"{provider} response was not valid structured JSON. "
+        "Returning text fallback."
+    )
+    return {
+        "success": True,
+        "provider": provider,
+        "model": used_model,
+        "destination": trip.destination,
+        "language": trip.language,
+        "itinerary": raw_text,
+        "overview": "",
+        "days": [],
+        "budget_breakdown": [],
+        "estimated_total": 0,
+        "travel_tips": [],
+    }
 
 
 # -----------------------------------------
@@ -498,76 +553,10 @@ CURRENT USER MESSAGE:
 Reply directly to the user's current message.
 """
 
-    max_attempts = 3
-
-    for attempt in range(1, max_attempts + 1):
-        try:
-            print(
-                f"Gemini chatbot request: "
-                f"attempt {attempt}/{max_attempts}, model: {MODEL}"
-            )
-
-            response = client.models.generate_content(
-                model=MODEL,
-                contents=prompt,
-            )
-
-            answer = response.text
-
-            if not answer:
-                raise HTTPException(
-                    status_code=502,
-                    detail="Gemini returned an empty chatbot response.",
-                )
-
-            return {
-                "success": True,
-                "reply": answer.strip(),
-            }
-
-        except HTTPException:
-            raise
-
-        except Exception as error:
-            error_code = get_error_code(error)
-
-            print(
-                f"Gemini chatbot error on attempt {attempt}: "
-                f"HTTP {error_code} - {str(error)}"
-            )
-
-            if error_code == 503 and attempt < max_attempts:
-                wait_time = 2 * attempt
-
-                print(
-                    f"Gemini is temporarily unavailable. "
-                    f"Retrying in {wait_time} seconds..."
-                )
-
-                time.sleep(wait_time)
-                continue
-
-            if error_code == 503:
-                raise HTTPException(
-                    status_code=503,
-                    detail=(
-                        "LOKHVIHAR AI is temporarily busy. "
-                        "Please try again shortly."
-                    ),
-                )
-
-            if error_code == 429:
-                raise HTTPException(
-                    status_code=429,
-                    detail=(
-                        "Gemini API request limit reached. "
-                        "Please try again later."
-                    ),
-                )
-
-            raise HTTPException(
-                status_code=502,
-                detail=(
-                    "Unable to get a response from LOKHVIHAR AI."
-                ),
-            )
+    answer, provider, used_model = generate_ai_text(prompt, json_mode=False)
+    return {
+        "success": True,
+        "provider": provider,
+        "model": used_model,
+        "reply": answer.strip(),
+    }

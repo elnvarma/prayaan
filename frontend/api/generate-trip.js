@@ -1,7 +1,7 @@
 import {
   GeminiApiError,
-  callGemini,
-  getGeminiConfig,
+  callAi,
+  getAiConfig,
   handleOptions,
   normalizeItinerary,
   parseJsonResponse,
@@ -20,8 +20,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ detail: "Method not allowed. Use POST." });
   }
 
-  const { apiKey, model } = getGeminiConfig();
-  if (!apiKey) {
+  const aiConfig = getAiConfig();
+  if (!aiConfig.groqKey && !aiConfig.geminiKey) {
     return sendMissingKey(res);
   }
 
@@ -149,12 +149,16 @@ Return a complete itinerary for the requested trip duration.
 `;
 
   try {
-    const rawText = await callGemini(prompt, { apiKey, model, maxAttempts: 3 });
+    const { text: rawText, provider, model } = await callAi(prompt, aiConfig, {
+      jsonMode: true,
+    });
     const structured = normalizeItinerary(parseJsonResponse(rawText));
 
     if (structured && structured.days.length > 0) {
       return res.status(200).json({
         success: true,
+        provider,
+        model,
         destination,
         language,
         itinerary: rawText,
@@ -164,6 +168,8 @@ Return a complete itinerary for the requested trip duration.
 
     return res.status(200).json({
       success: true,
+      provider,
+      model,
       destination,
       language,
       itinerary: rawText,
@@ -178,7 +184,7 @@ Return a complete itinerary for the requested trip duration.
       return res.status(error.status).json({ detail: error.message });
     }
     return res.status(502).json({
-      detail: "Unable to generate the trip due to a Gemini API error.",
+      detail: "Unable to generate the trip right now. Please try again shortly.",
     });
   }
 }

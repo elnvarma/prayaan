@@ -1,7 +1,7 @@
 import {
   GeminiApiError,
-  callGemini,
-  getGeminiConfig,
+  callAi,
+  getAiConfig,
   handleOptions,
   parseRequestBody,
   sendMissingKey,
@@ -18,8 +18,8 @@ export default async function handler(req, res) {
     return res.status(405).json({ detail: "Method not allowed. Use POST." });
   }
 
-  const { apiKey, model } = getGeminiConfig();
-  if (!apiKey) {
+  const aiConfig = getAiConfig();
+  if (!aiConfig.groqKey && !aiConfig.geminiKey) {
     return sendMissingKey(res);
   }
 
@@ -94,9 +94,13 @@ Reply directly to the user's current message.
 `;
 
   try {
-    const answer = await callGemini(prompt, { apiKey, model, maxAttempts: 3 });
+    const { text: answer, provider, model } = await callAi(prompt, aiConfig, {
+      jsonMode: false,
+    });
     return res.status(200).json({
       success: true,
+      provider,
+      model,
       reply: answer.trim(),
     });
   } catch (error) {
