@@ -131,6 +131,13 @@ const BOOKING_CATEGORIES = [
     description: "Explore organised tours and holiday packages.",
     image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85",
   },
+  {
+    id: "essentials",
+    name: "eSIM & Essentials",
+    icon: "📶",
+    description: "Travel eSIMs, luggage storage and flight-delay claims.",
+    image: "https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=900&q=85",
+  },
 ];
 
 const TRAVEL_STYLE_OPTIONS = [
@@ -286,6 +293,14 @@ const BOOKING_FORM_CONFIG = {
     dateLabel: "Departure Date",
     returnLabel: "Return Date (Optional)",
     showReturn: true,
+    travellersLabel: "Travellers",
+  },
+  essentials: {
+    showFrom: false,
+    toLabel: "Destination Country / City",
+    toPlaceholder: "e.g. Dubai, Thailand, Europe, Singapore",
+    dateLabel: "Travel Date",
+    showReturn: false,
     travellersLabel: "Travellers",
   },
 };
@@ -2351,7 +2366,7 @@ function App() {
                 <li>Chat with the multilingual LOKHVIHAR AI Travel Assistant for routes, budget tips and destination ideas.</li>
                 <li>Check live 5-day weather forecasts, open every itinerary stop in Google Maps, download clean PDF plans and share via WhatsApp.</li>
                 <li>Organise saved plans in My Trips, tick off smart packing checklists and split costs with the group expense splitter.</li>
-                <li>Discover 78+ trusted booking portals across 13 travel categories — with smart auto-filled links for supported routes and destinations.</li>
+                <li>Discover 99 trusted booking portals across 14 travel categories — with smart auto-filled links for supported routes and destinations.</li>
               </ul>
               <p className="legal-note">
                 LOKHVIHAR is a travel-planning and booking-discovery platform. Final
@@ -2391,7 +2406,7 @@ function App() {
                 multilingual AI Travel Assistant chatbot, live weather previews,
                 packing checklists, a group expense splitter, saved trip plans,
                 printable PDF export, preview user accounts, and links to external
-                booking portals across 13 travel categories. Feature availability may
+                booking portals across 14 travel categories. Feature availability may
                 change as development continues.
               </p>
               <p>

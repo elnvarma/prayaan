@@ -95,7 +95,7 @@ function AuthPage({ onAuthSuccess, onNavigate }) {
             </p>
             <ul className="auth-perks">
               <li>✓ Day-by-day AI trip plans in 49 languages</li>
-              <li>✓ 78+ global &amp; Indian booking portals</li>
+              <li>✓ 99 global &amp; Indian booking portals</li>
               <li>✓ Live weather, maps &amp; PDF export</li>
             </ul>
           </div>

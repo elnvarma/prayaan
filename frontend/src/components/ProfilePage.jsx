@@ -72,7 +72,7 @@ function ProfilePage({
             </div>
             <div>
               <span>Booking Portals</span>
-              <strong>78+ Ready</strong>
+              <strong>99 Ready</strong>
             </div>
           </div>
 

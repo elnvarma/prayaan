@@ -46,7 +46,7 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
         <p className="booking-eyebrow">SIMPLE, TRANSPARENT PRICING</p>
         <h1>Plans &amp; Pricing</h1>
         <p>
-          Your first {FREE_TRIAL_LIMIT} AI trip plans are completely free. After that, pay only when you travel — one-time passes with zero auto-debit. All 78+ booking portals stay FREE forever.
+          Your first {FREE_TRIAL_LIMIT} AI trip plans are completely free. After that, pay only when you travel — one-time passes with zero auto-debit. All 99 booking portals stay FREE forever.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
                 : `You have used all ${FREE_TRIAL_LIMIT} free AI trips`}
             </h2>
             <p>
-              All <strong>78+ booking portals</strong> (flights, hotels, trains, buses,
+              All <strong>99 booking portals</strong> (flights, hotels, trains, buses,
               bikes, cars, tours &amp; dining) and <strong>Maps</strong> are always free to use.
             </p>
           </div>
@@ -197,7 +197,7 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
             <div>
               <h4>Are booking portals free?</h4>
               <p>
-                Yes! All 78+ booking portals across flights, hotels, trains, buses,
+                Yes! All 99 booking portals across flights, hotels, trains, buses,
                 rentals, tours and dining stay 100% free. LOKHVIHAR may earn a small
                 affiliate commission from partners at no extra cost to you.
               </p>
