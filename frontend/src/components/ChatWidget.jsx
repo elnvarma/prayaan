@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../utils/analytics";
 
 const CHAT_API_URL = "https://prayaan-v6yg.onrender.com/api/chat";
+const HEALTH_URL = "https://prayaan-v6yg.onrender.com/api/health";
+const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const QUICK_PROMPTS = [
   "Goa 3-day budget tips",
@@ -53,27 +55,48 @@ function ChatWidget() {
     trackEvent("chat_message_sent", { length: trimmed.length });
 
     try {
-      const response = await fetch(CHAT_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          message: trimmed,
-          history: historyToSend,
-        }),
-      });
+      let replyText = "";
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+          const response = await fetch(CHAT_API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              message: trimmed,
+              history: historyToSend,
+            }),
+          });
 
-      const data = await response.json();
+          if ([502, 503, 504].includes(response.status) && attempt < 2) {
+            fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
+            await waitMs(3500);
+            continue;
+          }
 
-      if (!response.ok || !data.reply) {
-        throw new Error(data.detail || "Unable to get a reply right now.");
+          const data = await response.json();
+
+          if (!response.ok || !data.reply) {
+            throw new Error(data.detail || "Unable to get a reply right now.");
+          }
+
+          replyText = data.reply;
+          break;
+        } catch (err) {
+          if (err instanceof TypeError && attempt < 2) {
+            fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
+            await waitMs(3500);
+            continue;
+          }
+          throw err;
+        }
       }
 
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: data.reply },
+        { role: "assistant", content: replyText },
       ]);
     } catch (error) {
       console.error("LOKHVIHAR Chat Error:", error);

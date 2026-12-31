@@ -26,6 +26,9 @@ import {
 import { trackEvent, trackPageView } from "./utils/analytics";
 
 const API_URL = "https://prayaan-v6yg.onrender.com/api/generate-trip";
+const HEALTH_URL = "https://prayaan-v6yg.onrender.com/api/health";
+
+const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const LANGUAGES = [
   "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
@@ -524,6 +527,11 @@ function App() {
     };
   }, []);
 
+  // Silently wake up the free-tier Render backend while the user browses
+  useEffect(() => {
+    fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
+  }, []);
+
   // THEME: "light" | "dark" (saved in browser)
   const [theme, setTheme] = useState(() => {
     try {
@@ -627,6 +635,7 @@ function App() {
   const [step, setStep] = useState(1);
   const [showResults, setShowResults] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatingStatus, setGeneratingStatus] = useState("");
   const [aiItinerary, setAiItinerary] = useState("");
   const [aiDays, setAiDays] = useState([]);
   const [aiOverview, setAiOverview] = useState("");
@@ -1040,6 +1049,7 @@ function App() {
     }
 
     setIsGenerating(true);
+    setGeneratingStatus("LOKHVIHAR AI is preparing your itinerary. Please wait...");
     setApiError("");
     setAiItinerary("");
     setAiDays([]);
@@ -1062,26 +1072,71 @@ function App() {
       language,
     };
 
+    const maxAttempts = 3;
+
     try {
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(tripData),
-      });
+      let data = null;
 
-      const data = await response.json();
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 65000);
 
-      if (!response.ok) {
-        throw new Error(
-          data.detail || "Unable to generate your trip. Please try again."
-        );
+        try {
+          if (attempt > 1) {
+            setGeneratingStatus(
+              `AI server wake-up avthundi... automatically retrying (${attempt}/${maxAttempts})`
+            );
+          }
+
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify(tripData),
+            signal: controller.signal,
+          });
+
+          clearTimeout(timeoutId);
+
+          if ([502, 503, 504].includes(response.status) && attempt < maxAttempts) {
+            fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
+            await waitMs(3500 * attempt);
+            continue;
+          }
+
+          const parsed = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              parsed.detail || "Unable to generate your trip. Please try again."
+            );
+          }
+
+          if (!parsed.success || (!parsed.itinerary && !parsed.days?.length)) {
+            throw new Error("AI returned an empty itinerary. Please try again.");
+          }
+
+          data = parsed;
+          break;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          const isRetryable =
+            err instanceof TypeError || err.name === "AbortError";
+
+          if (isRetryable && attempt < maxAttempts) {
+            fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
+            await waitMs(3500 * attempt);
+            continue;
+          }
+
+          throw err;
+        }
       }
 
-      if (!data.success || (!data.itinerary && !data.days?.length)) {
-        throw new Error("AI returned an empty itinerary. Please try again.");
+      if (!data) {
+        throw new Error("Unable to generate your trip right now. Please try again.");
       }
 
       setAiItinerary(data.itinerary || "");
@@ -1132,9 +1187,9 @@ function App() {
     } catch (error) {
       console.error("LOKHVIHAR API Error:", error);
 
-      if (error instanceof TypeError) {
+      if (error instanceof TypeError || error.name === "AbortError") {
         setApiError(
-          "Backend server tho connect avvalekapothunnam. Backend running lo undho check chesi try again cheyyandi."
+          "AI server wake-up ki koncham time padthundi (free hosting sleep). Okka 15 seconds tarvata malli Generate My Trip click cheyyandi — internet connection kuda check cheskondi."
         );
       } else {
         setApiError(
@@ -1143,6 +1198,7 @@ function App() {
       }
     } finally {
       setIsGenerating(false);
+      setGeneratingStatus("");
     }
   };
 
@@ -1953,7 +2009,11 @@ function App() {
                   {!isGenerating && <span>→</span>}
                 </button>
 
-                {isGenerating && <p className="planner-note">LOKHVIHAR AI is preparing your itinerary. Please wait...</p>}
+                {isGenerating && (
+                  <p className="planner-note">
+                    {generatingStatus || "LOKHVIHAR AI is preparing your itinerary. Please wait..."}
+                  </p>
+                )}
 
                 <button
                   type="button"
