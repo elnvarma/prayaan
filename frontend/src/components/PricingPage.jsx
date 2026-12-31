@@ -150,15 +150,27 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
               <>
                 <div className="booking-demo-notice">
                   <strong>Pay securely via Razorpay (UPI, PhonePe, GPay, Cards):</strong>{" "}
-                  Click the button below, enter <strong>₹{selectedPlan.price}</strong>,
-                  and mention <strong>&ldquo;{selectedPlan.name}&rdquo;</strong> plus your
-                  email in the payment note. Automatic instant credit unlock is coming
-                  soon — after paying, send your confirmation email below so we activate
-                  your pass quickly.
+                  {selectedPlan.paymentUrl ? (
+                    <>
+                      Click the button below —{" "}
+                      <strong>₹{selectedPlan.price} is pre-filled &amp; locked</strong>{" "}
+                      automatically on Razorpay. After completing payment, send your
+                      confirmation email below so we activate your{" "}
+                      <strong>{selectedPlan.name}</strong> pass quickly.
+                    </>
+                  ) : (
+                    <>
+                      Click the button below, enter{" "}
+                      <strong>₹{selectedPlan.price}</strong>, and mention{" "}
+                      <strong>&ldquo;{selectedPlan.name}&rdquo;</strong> plus your
+                      email in the payment note. After paying, send your confirmation
+                      email below so we activate your pass quickly.
+                    </>
+                  )}
                 </div>
 
                 <a
-                  href={RAZORPAY_ME_URL}
+                  href={selectedPlan.paymentUrl || RAZORPAY_ME_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="booking-search-button"
