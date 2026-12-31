@@ -1269,25 +1269,13 @@ function App() {
       {/* NAVIGATION */}
       <nav className="navbar">
         <div className="logo-wrap" onClick={() => navigate("home")}>
-          <svg
+          <img
+            src="/lokhvihar-emblem.svg"
+            alt="LOKHVIHAR"
             className="logo-icon"
-            viewBox="0 0 48 48"
-            aria-hidden="true"
-          >
-            <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="2" />
-            <g
-              transform="translate(24 24) scale(1.12) translate(-12 -12)"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M21.5 2.5 10.5 13.5" />
-              <path d="M21.5 2.5 14.5 21.5l-4-8-8-4z" />
-            </g>
-            <path d="M13 8 14.5 11.5 18 13 14.5 14.5 13 18 11.5 14.5 8 13 11.5 11.5Z" fill="currentColor" />
-          </svg>
+            width="44"
+            height="44"
+          />
 
           <div className="logo-text">
             <h2 className="logo">LOKHVIHAR</h2>

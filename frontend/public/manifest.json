@@ -4,8 +4,8 @@
   "description": "Plan smarter trips with AI itineraries in 49 languages, live weather, packing checklists, expense splitting, and global booking portals.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#111a16",
-  "theme_color": "#234d38",
+  "background_color": "#0e0e0f",
+  "theme_color": "#c9a05c",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -83,6 +83,13 @@ function AuthPage({ onAuthSuccess, onNavigate }) {
         <aside className="auth-brand-panel">
           <div className="auth-brand-overlay" />
           <div className="auth-brand-content">
+            <img
+              src="/lokhvihar-emblem.svg"
+              alt="LOKHVIHAR Emblem"
+              width="64"
+              height="64"
+              style={{ marginBottom: "14px", display: "block" }}
+            />
             <p className="booking-eyebrow">WELCOME TO LOKHVIHAR</p>
             <h1>
               Your world,
