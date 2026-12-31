@@ -24,11 +24,7 @@ import {
   updateProfileName,
 } from "./utils/auth";
 import { trackEvent, trackPageView } from "./utils/analytics";
-
-const API_URL = "https://prayaan-v6yg.onrender.com/api/generate-trip";
-const HEALTH_URL = "https://prayaan-v6yg.onrender.com/api/health";
-
-const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { postAiApi, warmUpBackend } from "./utils/api";
 
 const LANGUAGES = [
   "English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam",
@@ -527,9 +523,9 @@ function App() {
     };
   }, []);
 
-  // Silently wake up the free-tier Render backend while the user browses
+  // Warm up same-origin Vercel API (and only wake Render if needed)
   useEffect(() => {
-    fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
+    warmUpBackend();
   }, []);
 
   // THEME: "light" | "dark" (saved in browser)
@@ -1072,71 +1068,14 @@ function App() {
       language,
     };
 
-    const maxAttempts = 3;
-
     try {
-      let data = null;
+      const data = await postAiApi("generate-trip", tripData, {
+        timeoutMs: 60000,
+        onStatus: (msg) => setGeneratingStatus(msg),
+      });
 
-      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 65000);
-
-        try {
-          if (attempt > 1) {
-            setGeneratingStatus(
-              `AI server wake-up avthundi... automatically retrying (${attempt}/${maxAttempts})`
-            );
-          }
-
-          const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify(tripData),
-            signal: controller.signal,
-          });
-
-          clearTimeout(timeoutId);
-
-          if ([502, 503, 504].includes(response.status) && attempt < maxAttempts) {
-            fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
-            await waitMs(3500 * attempt);
-            continue;
-          }
-
-          const parsed = await response.json();
-
-          if (!response.ok) {
-            throw new Error(
-              parsed.detail || "Unable to generate your trip. Please try again."
-            );
-          }
-
-          if (!parsed.success || (!parsed.itinerary && !parsed.days?.length)) {
-            throw new Error("AI returned an empty itinerary. Please try again.");
-          }
-
-          data = parsed;
-          break;
-        } catch (err) {
-          clearTimeout(timeoutId);
-          const isRetryable =
-            err instanceof TypeError || err.name === "AbortError";
-
-          if (isRetryable && attempt < maxAttempts) {
-            fetch(HEALTH_URL, { method: "GET", mode: "cors" }).catch(() => {});
-            await waitMs(3500 * attempt);
-            continue;
-          }
-
-          throw err;
-        }
-      }
-
-      if (!data) {
-        throw new Error("Unable to generate your trip right now. Please try again.");
+      if (!data || !data.success || (!data.itinerary && !data.days?.length)) {
+        throw new Error("AI returned an empty itinerary. Please try again.");
       }
 
       setAiItinerary(data.itinerary || "");
@@ -1186,16 +1125,9 @@ function App() {
       scrollToPlanner();
     } catch (error) {
       console.error("LOKHVIHAR API Error:", error);
-
-      if (error instanceof TypeError || error.name === "AbortError") {
-        setApiError(
-          "AI server wake-up ki koncham time padthundi (free hosting sleep). Okka 15 seconds tarvata malli Generate My Trip click cheyyandi — internet connection kuda check cheskondi."
-        );
-      } else {
-        setApiError(
-          error.message || "Something went wrong. Please try again."
-        );
-      }
+      setApiError(
+        error?.message || "Something went wrong. Please try again."
+      );
     } finally {
       setIsGenerating(false);
       setGeneratingStatus("");
