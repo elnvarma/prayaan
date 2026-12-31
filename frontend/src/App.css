@@ -6127,6 +6127,93 @@
   min-height: 44px;
 }
 
+/* ============================================================
+   BLACK SECTION & HERO HEADINGS OVER PHOTOS (ALL PAGES)
+   Applies to Home, Explore ("Where do you want to go?"),
+   Bookings, Maps, Pricing, My Trips, About & Legal pages.
+   Cards keep white labels inside dark smoked-glass surfaces.
+   ============================================================ */
+
+.app .hero h1,
+.app .section-heading h2,
+.app .booking-hero h1,
+.app .booking-section-heading h2,
+.app .legal-hero h1,
+.app[data-theme="dark"] .hero h1,
+.app[data-theme="dark"] .section-heading h2,
+.app[data-theme="dark"] .booking-hero h1,
+.app[data-theme="dark"] .booking-section-heading h2,
+.app[data-theme="dark"] .legal-hero h1,
+.app[data-theme="system"] .hero h1,
+.app[data-theme="system"] .section-heading h2,
+.app[data-theme="system"] .booking-hero h1,
+.app[data-theme="system"] .booking-section-heading h2,
+.app[data-theme="system"] .legal-hero h1 {
+  color: #000000 !important;
+  text-shadow:
+    0 1px 10px rgba(255, 255, 255, 0.92),
+    0 0 26px rgba(255, 255, 255, 0.82);
+}
+
+.app .description,
+.app .section-heading > p:last-child,
+.app .booking-hero > p:last-child,
+.app .booking-section-heading p,
+.app .legal-hero > p:last-child,
+.app[data-theme="dark"] .description,
+.app[data-theme="dark"] .section-heading > p:last-child,
+.app[data-theme="dark"] .booking-hero > p:last-child,
+.app[data-theme="dark"] .booking-section-heading p,
+.app[data-theme="dark"] .legal-hero > p:last-child,
+.app[data-theme="system"] .description,
+.app[data-theme="system"] .section-heading > p:last-child,
+.app[data-theme="system"] .booking-hero > p:last-child,
+.app[data-theme="system"] .booking-section-heading p,
+.app[data-theme="system"] .legal-hero > p:last-child {
+  color: #111113 !important;
+  font-weight: 500;
+  text-shadow:
+    0 1px 8px rgba(255, 255, 255, 0.9),
+    0 0 20px rgba(255, 255, 255, 0.78);
+}
+
+.app .hero .tagline,
+.app .section-heading .tagline,
+.app .booking-hero .booking-eyebrow,
+.app .booking-section-heading .booking-eyebrow,
+.app .legal-hero .booking-eyebrow,
+.app[data-theme="dark"] .hero .tagline,
+.app[data-theme="dark"] .section-heading .tagline,
+.app[data-theme="dark"] .booking-hero .booking-eyebrow,
+.app[data-theme="dark"] .booking-section-heading .booking-eyebrow,
+.app[data-theme="dark"] .legal-hero .booking-eyebrow,
+.app[data-theme="system"] .hero .tagline,
+.app[data-theme="system"] .section-heading .tagline,
+.app[data-theme="system"] .booking-hero .booking-eyebrow,
+.app[data-theme="system"] .booking-section-heading .booking-eyebrow,
+.app[data-theme="system"] .legal-hero .booking-eyebrow {
+  color: #1c1917 !important;
+  font-weight: 800;
+  text-shadow:
+    0 1px 8px rgba(255, 255, 255, 0.92),
+    0 0 18px rgba(255, 255, 255, 0.85);
+}
+
+/* Keep the step-bar labels readable over mountain photo */
+.app .trip-planner .planner-steps,
+.app .trip-planner .step-bar,
+.app[data-theme="dark"] .trip-planner .planner-steps,
+.app[data-theme="dark"] .trip-planner .step-bar {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.app .trip-planner .planner-steps span,
+.app[data-theme="dark"] .trip-planner .planner-steps span {
+  color: #111113;
+  font-weight: 600;
+}
+
 /* Keep small theme toggle pill compact & clean */
 .app .theme-selector select {
   border-radius: 25px;
