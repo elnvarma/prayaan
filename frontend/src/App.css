@@ -1193,20 +1193,20 @@
 
 .booking-search-button {
   width: 100%;
-  padding: 16px 22px;
+  padding: 17px 24px;
   margin-top: 25px;
   border: none;
-  border-radius: 12px;
-  background: #234d38;
-  color: #fff;
-  font-size: 15px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  color: #111113;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition: background .25s ease;
+  transition: all .25s ease;
 }
 
 .booking-search-button:hover {
-  background: #376b4d;
+  background: linear-gradient(135deg, #e3c488, #cba057);
 }
 
 /* RESULTS */
@@ -1368,17 +1368,17 @@
 .booking-result-action button {
   padding: 11px 16px;
   margin-top: 18px;
-  background: #234d38;
-  color: #fff;
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  color: #111113;
   border: none;
   border-radius: 25px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .booking-result-action button:hover {
-  background: #376b4d;
+  background: linear-gradient(135deg, #e3c488, #cba057);
 }
 
 /* DETAILS AND SEATS */
@@ -1461,9 +1461,9 @@
 }
 
 .booking-seat.selected {
-  background: #234d38;
-  color: white;
-  border-color: #234d38;
+  background: linear-gradient(135deg, #d8b574, #be9249);
+  color: #111113;
+  border-color: #be9249;
 }
 
 .booking-seat.occupied {
@@ -5765,6 +5765,8 @@
 .app .chat-widget-fab,
 .app .chat-widget-send,
 .app .booking-search-btn,
+.app .booking-search-button,
+.app .booking-result-action button,
 .app .booking-confirm-btn,
 .app .maps-search-btn,
 .app .maps-action-btn.primary,
@@ -5784,6 +5786,8 @@
 .app .chat-widget-fab:hover,
 .app .chat-widget-send:hover:not(:disabled),
 .app .booking-search-btn:hover,
+.app .booking-search-button:hover,
+.app .booking-result-action button:hover,
 .app .booking-confirm-btn:hover,
 .app .maps-search-btn:hover,
 .app .maps-action-btn.primary:hover,
@@ -5793,6 +5797,56 @@
   color: #111113 !important;
   box-shadow: 0 12px 26px rgba(190, 146, 73, 0.4);
   transform: translateY(-1px);
+}
+
+/* Booking search button & field polish matching Explore Planner */
+.app .booking-search-button {
+  border-radius: 16px;
+  padding: 17px 24px;
+  font-size: 16px;
+  letter-spacing: 0.2px;
+}
+
+.app .booking-search-card,
+.app .booking-detail-card {
+  border-radius: 26px;
+  padding: 38px 40px;
+}
+
+.app[data-theme="dark"] .booking-search-card,
+.app[data-theme="dark"] .booking-detail-card,
+.app[data-theme="system"] .booking-search-card,
+.app[data-theme="system"] .booking-detail-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.app .booking-field label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.app .booking-field input,
+.app .booking-field select {
+  padding: 15px 18px;
+  border-radius: 16px;
+  font-size: 15px;
+}
+
+.app .booking-seat.selected {
+  background: linear-gradient(135deg, #d8b574, #be9249) !important;
+  color: #111113 !important;
+  border-color: #be9249 !important;
+}
+
+/* Keep calendar date-picker icon crisp black on Pearl White inputs */
+.app input[type="date"] {
+  color-scheme: light;
 }
 
 /* Keep small theme toggle pill compact & clean */
