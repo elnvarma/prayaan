@@ -368,53 +368,49 @@
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  margin-bottom: 22px;
+  gap: 11px;
+  margin-bottom: 25px;
 }
 
 .form-group label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  color: #27272a;
+  font-size: 14px;
+  font-weight: 600;
+  color: #25352c;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
-  padding: 15px 18px;
-  border: 1.5px solid rgba(15, 23, 42, 0.12);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.94);
+  padding: 16px 17px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.88);
   color: #000000;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   outline: none;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-  transition: all 0.22s ease;
+  box-shadow: none;
+  transition: all 0.25s ease;
 }
 
 .form-group input:hover,
 .form-group select:hover {
-  border-color: rgba(201, 160, 92, 0.55);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+  border-color: rgba(255, 255, 255, 0.95);
+  transform: none;
+  box-shadow: none;
 }
 
 .form-group input::placeholder {
-  color: #6b7280;
+  color: #929b93;
   font-weight: 400;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: #c9a05c;
+  border-color: #a27b45;
   background: #ffffff;
-  transform: translateY(-1px);
-  box-shadow:
-    0 8px 22px rgba(201, 160, 92, 0.18),
-    0 0 0 4px rgba(201, 160, 92, 0.2);
+  transform: none;
+  box-shadow: 0 0 0 4px rgba(162, 123, 69, 0.10);
 }
 
 .form-row {
@@ -2125,20 +2121,20 @@
 .app[data-theme="dark"] .form-group select,
 .app[data-theme="system"] .form-group input,
 .app[data-theme="system"] .form-group select {
-  background: var(--input-bg);
+  background: rgba(255, 255, 255, 0.88);
   color: #000000;
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  border-radius: 16px;
-  font-weight: 500;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 11px;
+  font-weight: 400;
+  box-shadow: none;
 }
 
 .app[data-theme="dark"] .form-group input:hover,
 .app[data-theme="dark"] .form-group select:hover,
 .app[data-theme="system"] .form-group input:hover,
 .app[data-theme="system"] .form-group select:hover {
-  border-color: #e8c98a;
-  transform: translateY(-1px);
+  border-color: #a27b45;
+  transform: none;
 }
 
 .app[data-theme="dark"] .form-group select option,
@@ -2149,7 +2145,7 @@
 
 .app[data-theme="dark"] .form-group input::placeholder,
 .app[data-theme="system"] .form-group input::placeholder {
-  color: #6b7280;
+  color: #929b93;
 }
 
 .app[data-theme="dark"] .form-group input:focus,
@@ -2158,10 +2154,8 @@
 .app[data-theme="system"] .form-group select:focus {
   background: #ffffff;
   color: #000000;
-  border-color: #c9a05c;
-  box-shadow:
-    0 8px 24px rgba(201, 160, 92, 0.25),
-    0 0 0 4px rgba(232, 201, 138, 0.28);
+  border-color: #a27b45;
+  box-shadow: 0 0 0 4px rgba(162, 123, 69, 0.14);
 }
 
 /* AI RESULTS */
@@ -2264,11 +2258,12 @@
 .app[data-theme="dark"] .booking-field select,
 .app[data-theme="system"] .booking-field input,
 .app[data-theme="system"] .booking-field select {
-  background: var(--input-bg);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #e2ded4;
+  border-radius: 10px;
   color: #000000;
-  font-weight: 500;
+  font-weight: 400;
+  box-shadow: none;
 }
 
 .app[data-theme="dark"] .booking-field select option,
@@ -5743,25 +5738,25 @@
 .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .app select,
 .app textarea {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.88);
   color: #000000;
-  border: 1.5px solid rgba(15, 23, 42, 0.14);
-  border-radius: 14px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-  font-weight: 500;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  border: 1px solid #e2ded4;
+  border-radius: 11px;
+  box-shadow: none;
+  font-weight: 400;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
 .app textarea::placeholder {
-  color: #6b7280;
+  color: #929b93;
   font-weight: 400;
 }
 
 .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
 .app select:hover,
 .app textarea:hover {
-  border-color: rgba(201, 160, 92, 0.65);
+  border-color: #c4b8a5;
 }
 
 .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
@@ -5769,11 +5764,9 @@
 .app textarea:focus {
   background: #ffffff;
   color: #000000;
-  border-color: #c9a05c;
+  border-color: #a27b45;
   outline: none;
-  box-shadow:
-    0 6px 18px rgba(201, 160, 92, 0.18),
-    0 0 0 3px rgba(201, 160, 92, 0.24);
+  box-shadow: 0 0 0 3px rgba(162, 123, 69, 0.12);
 }
 
 .app select option {
@@ -5894,17 +5887,17 @@
 }
 
 .app .booking-field label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .app .booking-field input,
 .app .booking-field select {
-  padding: 15px 18px;
-  border-radius: 16px;
-  font-size: 15px;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 14px;
 }
 
 .app .booking-seat.selected {
