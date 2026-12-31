@@ -8,6 +8,7 @@ import WeatherWidget from "./components/WeatherWidget";
 import TripTools from "./components/TripTools";
 import TripMap from "./components/TripMap";
 import MapsPage from "./components/MapsPage";
+import PlaceImage from "./components/PlaceImage";
 import AuthPage from "./components/AuthPage";
 import ProfilePage from "./components/ProfilePage";
 import {
@@ -306,34 +307,6 @@ const getTripDuration = (startDate, endDate) => {
   const end = new Date(`${endDate}T00:00:00`);
 
   return Math.max(1, Math.round((end - start) / 86400000) + 1);
-};
-
-const getStopImage = (category = "", index = 0) => {
-  const value = category.toLowerCase();
-
-  if (/beach|sea|coast|waterfall|lake|island/.test(value)) {
-    return "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1100&q=85";
-  }
-
-  if (/mountain|hill|trek|nature|wildlife|forest/.test(value)) {
-    return "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1100&q=85";
-  }
-
-  if (/temple|spiritual|church|mosque|heritage|fort|palace|museum|architecture/.test(value)) {
-    return "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1100&q=85";
-  }
-
-  if (/food|market|shopping|cafe|restaurant/.test(value)) {
-    return "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1100&q=85";
-  }
-
-  const images = [
-    "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1100&q=85",
-    "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1100&q=85",
-  ];
-
-  return images[index % images.length];
 };
 
 function DateCalendar({
@@ -2080,14 +2053,12 @@ function App() {
                                 </div>
 
                                 <article style={timelineStyles.stopCard}>
-                                  <div style={{ width: "100%", height: "190px", overflow: "hidden", background: "var(--soft-bg)" }}>
-                                    <img
-                                      src={getStopImage(stop.category, dayIndex + stopIndex)}
-                                      alt={`Illustrative travel image for ${stop.name}`}
-                                      loading="lazy"
-                                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                                    />
-                                  </div>
+                                  <PlaceImage
+                                    stop={stop}
+                                    destination={destination}
+                                    language={language}
+                                    index={dayIndex + stopIndex}
+                                  />
 
                                   <div style={{ padding: "18px" }}>
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
@@ -2151,7 +2122,7 @@ function App() {
                 )}
 
                 <p style={{ color: "var(--text-muted)", fontSize: "11px", marginTop: "18px", lineHeight: 1.6 }}>
-                  Photos are illustrative category references and may not show the exact attraction. Verify the place before travelling.
+                  Real place photos are loaded from Wikipedia &amp; Wikimedia Commons when available, with matching category previews as fallback. Tap &ldquo;Google Maps Photos ↗&rdquo; on any card to view live photos on Google Maps.
                 </p>
               </div>
 
@@ -2536,6 +2507,7 @@ function App() {
                 To power interactive maps and route previews, destination and place
                 names are geocoded via OpenStreetMap / Nominatim and map tiles are
                 loaded from OpenStreetMap.
+                Stop photos are fetched from Wikipedia and Wikimedia Commons when available.
                 Hosting infrastructure providers (such as Vercel and Render) may also
                 process standard technical logs needed to operate and secure the site.
               </p>

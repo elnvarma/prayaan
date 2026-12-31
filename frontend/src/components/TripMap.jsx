@@ -92,6 +92,7 @@ function TripMap({ destination, days }) {
           stopIndex: sIdx,
           orderNumber: list.length + 1,
           name: stop.name,
+          searchQuery: stop.search_query || "",
           time: stop.time || "",
           duration: stop.duration || "",
         });
@@ -150,14 +151,15 @@ function TripMap({ destination, days }) {
 
       for (const stop of targets) {
         if (cancelled) break;
-        const cacheKey = `stop:${destQuery.toLowerCase()}:${stop.name.toLowerCase()}`;
+        const lookupText = (stop.searchQuery || stop.name || "").trim();
+        const cacheKey = `stop:${destQuery.toLowerCase()}:${lookupText.toLowerCase()}`;
         if (cache[cacheKey] !== undefined) {
           if (cache[cacheKey]) updates[stop.id] = cache[cacheKey];
           continue;
         }
 
         try {
-          const query = `${stop.name}, ${destQuery}`;
+          const query = `${lookupText}, ${destQuery}`;
           const res = await fetch(
             `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`,
             {

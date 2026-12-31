@@ -165,6 +165,7 @@ def normalize_itinerary(data):
 
             normalized_stops.append({
                 "name": str(stop.get("name", f"Stop {stop_index + 1}")),
+                "search_query": str(stop.get("search_query", "")).strip(),
                 "time": str(stop.get("time", "")),
                 "category": str(stop.get("category", "sightseeing")),
                 "description": str(stop.get("description", "")),
@@ -265,6 +266,7 @@ All human-readable text must be written in {trip.language}.
 This includes titles, descriptions, activities, budget notes and travel tips.
 Keep place names recognizable.
 JSON property names must remain in English exactly as shown below.
+IMPORTANT: Always keep "search_query" in concise English (even when "name" is in another language) so photo and map lookups find the exact real place, e.g. "Vijayawada Junction railway station" or "Tirumala Venkateswara Temple".
 
 ITINERARY RULES:
 1. Create one day object for each trip day.
@@ -296,6 +298,7 @@ Use exactly this JSON structure:
       "stops": [
         {{
           "name": "Place or attraction name",
+          "search_query": "Exact English name of the place and city for photos/maps",
           "time": "9:00 AM",
           "category": "sightseeing",
           "description": "What the traveller can expect at this stop",
