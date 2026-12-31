@@ -957,19 +957,20 @@
 .booking-page {
   min-height: 100vh;
   padding-top: 90px;
-  background: #f8f6f0;
+  background:
+    linear-gradient(rgba(248, 246, 240, 0.56), rgba(248, 246, 240, 0.72)),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
   color: #25352c;
 }
 
 .booking-hero {
   min-height: 350px;
-  padding: 95px 20px 75px;
+  padding: 95px 20px 55px;
   text-align: center;
-  background:
-    linear-gradient(rgba(248,246,240,0.72), rgba(248,246,240,0.90)),
-    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85");
-  background-position: center;
-  background-size: cover;
+  background: transparent;
 }
 
 .booking-eyebrow {
@@ -1640,17 +1641,20 @@
 .legal-page {
   min-height: 100vh;
   padding-top: 90px;
-  background: #f8f6f0;
+  background:
+    linear-gradient(rgba(248, 246, 240, 0.56), rgba(248, 246, 240, 0.72)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
   color: #25352c;
 }
 
 .legal-hero {
   min-height: 310px;
-  padding: 82px 20px 65px;
+  padding: 82px 20px 50px;
   text-align: center;
-  background:
-    linear-gradient(rgba(248, 246, 240, 0.70), rgba(248, 246, 240, 0.91)),
-    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85") center / cover;
+  background: transparent;
 }
 
 .legal-hero h1 {
@@ -2172,13 +2176,8 @@
 .app[data-theme="dark"] .legal-hero,
 .app[data-theme="system"] .booking-hero,
 .app[data-theme="system"] .legal-hero {
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(10, 10, 14, 0.36),
-      rgba(10, 10, 14, 0.62)
-    ),
-    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85");
+  background: transparent;
+  background-image: none;
 }
 
 .app[data-theme="dark"] .booking-category-info h3,
@@ -2453,14 +2452,18 @@
    DARK THEME: remaining hardcoded colors
    ========================================== */
 
+.app[data-theme="dark"] .booking-hero > p:last-child,
+.app[data-theme="dark"] .booking-section-heading p,
+.app[data-theme="system"] .booking-hero > p:last-child,
+.app[data-theme="system"] .booking-section-heading p {
+  color: var(--text-secondary);
+}
+
 .app[data-theme="dark"] .booking-hero h1,
 .app[data-theme="dark"] .booking-section-heading h2,
 .app[data-theme="dark"] .legal-hero h1 {
   color: var(--text-primary);
-}
-
-.app[data-theme="dark"] .booking-hero > p:last-child {
-  color: var(--text-secondary);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
 }
 
 .app[data-theme="dark"] .planner-icon,
