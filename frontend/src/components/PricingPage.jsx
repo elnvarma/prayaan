@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   FREE_TRIAL_LIMIT,
   PAYMENT_GATEWAY_READY,
+  RAZORPAY_ME_URL,
   SUBSCRIPTION_PLANS,
   getRemainingFreeUses,
   saveWaitlistRequest,
@@ -148,19 +149,44 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
             {!PAYMENT_GATEWAY_READY && (
               <>
                 <div className="booking-demo-notice">
-                  <strong>UPI / Razorpay checkout is launching soon.</strong> No payment
-                  is taken on this page right now. Leave your email below to get early
-                  access as soon as Pro payments go live, or request activation directly
-                  via our official support email.
+                  <strong>Pay securely via Razorpay (UPI, PhonePe, GPay, Cards):</strong>{" "}
+                  Click the button below, enter <strong>₹{selectedPlan.price}</strong>,
+                  and mention <strong>&ldquo;{selectedPlan.name}&rdquo;</strong> plus your
+                  email in the payment note. Automatic instant credit unlock is coming
+                  soon — after paying, send your confirmation email below so we activate
+                  your pass quickly.
                 </div>
+
+                <a
+                  href={RAZORPAY_ME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="booking-search-button"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textDecoration: "none",
+                    marginTop: "0",
+                    marginBottom: "14px",
+                  }}
+                  onClick={() =>
+                    trackEvent("razorpay_link_click", {
+                      plan_id: selectedPlan.id,
+                      price: selectedPlan.price,
+                    })
+                  }
+                >
+                  Pay ₹{selectedPlan.price} via Razorpay (UPI / Card) ↗
+                </a>
 
                 {submittedPlanId === selectedPlan.id ? (
                   <div className="auth-alert info" role="status">
-                    Got it! We saved your interest for{" "}
+                    Got it! We saved your email for{" "}
                     <strong>
                       {selectedPlan.name} (₹{selectedPlan.price})
                     </strong>{" "}
-                    in this browser. You can also send us a quick email below for early access.
+                    in this browser. After paying on Razorpay, send your payment ID below.
                   </div>
                 ) : (
                   <form className="pricing-waitlist-form" onSubmit={handleWaitlistSubmit}>
@@ -171,19 +197,19 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
                       onChange={(e) => setWaitlistEmail(e.target.value)}
                       required
                     />
-                    <button type="submit">Notify Me at Launch</button>
+                    <button type="submit">Save My Email</button>
                   </form>
                 )}
 
                 <a
                   href={`mailto:support.lokhvihar@gmail.com?subject=${encodeURIComponent(
-                    `LOKHVIHAR Pro Early Access - ${selectedPlan.name} (Rs ${selectedPlan.price})`
+                    `LOKHVIHAR Payment Confirmation - ${selectedPlan.name} (Rs ${selectedPlan.price})`
                   )}&body=${encodeURIComponent(
-                    `Hi LOKHVIHAR team,\n\nI would like to subscribe to the ${selectedPlan.name} plan (₹${selectedPlan.price}). Please share payment activation details.\n\nEmail: ${waitlistEmail || "[your email]"}\n`
+                    `Hi LOKHVIHAR team,\n\nI completed payment for the ${selectedPlan.name} plan (₹${selectedPlan.price}) via Razorpay.\n\nEmail: ${waitlistEmail || "[your email]"}\nRazorpay Payment ID: [paste payment ID here]\n`
                   )}`}
                   className="pricing-mail-btn"
                 >
-                  Request Activation via Email ↗
+                  Send Payment Confirmation Email ↗
                 </a>
               </>
             )}

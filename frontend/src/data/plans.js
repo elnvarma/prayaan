@@ -10,7 +10,8 @@
  */
 
 export const FREE_TRIAL_LIMIT = 3;
-export const PAYMENT_GATEWAY_READY = false; // Flip to true once Razorpay + Cloud DB are connected
+export const PAYMENT_GATEWAY_READY = false; // Flip to true once Razorpay API + Cloud DB auto-unlock are connected
+export const RAZORPAY_ME_URL = "https://razorpay.me/@lokhvihar";
 const USAGE_KEY = "lokhvihar-free-trip-uses";
 const WAITLIST_KEY = "lokhvihar-pro-waitlist";
 
