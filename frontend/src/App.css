@@ -2026,11 +2026,7 @@
 /* NAVBAR */
 
 .app[data-theme="dark"] .logo,
-.app[data-theme="dark"] .nav-links a,
-.app[data-theme="dark"] .nav-links button,
-.app[data-theme="system"] .logo,
-.app[data-theme="system"] .nav-links a,
-.app[data-theme="system"] .nav-links button {
+.app[data-theme="system"] .logo {
   color: var(--text-primary);
 }
 
@@ -2038,10 +2034,12 @@
 .app[data-theme="dark"] .nav-links button,
 .app[data-theme="system"] .nav-links a,
 .app[data-theme="system"] .nav-links button {
-  background: rgba(255, 255, 255, 0.1);
+  color: #000000;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.74);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.85);
 }
 
 .app[data-theme="dark"] .nav-links a:hover,
@@ -2050,8 +2048,9 @@
 .app[data-theme="system"] .nav-links a:hover,
 .app[data-theme="system"] .nav-links button:hover,
 .app[data-theme="system"] .nav-links button.active {
-  background: var(--card-bg-secondary);
-  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.95);
+  color: #000000;
+  border-color: #c9a05c;
 }
 
 /* HERO */
