@@ -1357,18 +1357,21 @@ const PORTAL_CATALOG = {
  */
 const ACTIVE_AFFILIATE_ORDER = {
   flights: [
+    "skyscanner",
+    "cleartrip-flights",
     "aviasales",
     "kiwi-flights",
     "makemytrip-flights",
-    "ixigo-flights",
-    "cleartrip-flights",
     "goibibo-flights",
     "easemytrip-flights",
+    "ixigo-flights",
   ],
+  hotels: ["agoda", "goibibo", "makemytrip-hotels", "booking-com"],
+  trains: ["railyatri", "irctc", "ixigo-trains"],
   cabs: ["gettransfer", "kiwitaxi", "intui-travel", "welcome-pickups"],
-  cars: ["getrentacar", "localrent", "qeeq", "economybookings"],
+  cars: ["discovercars", "getrentacar", "localrent", "qeeq", "economybookings"],
   bikes: ["bikesbooking"],
-  activities: ["wegotrip", "tiqets", "gocity", "klook", "kkday"],
+  activities: ["wegotrip", "klook", "tiqets", "gocity", "kkday"],
   essentials: [
     "gigsky",
     "yesim",
