@@ -166,6 +166,42 @@ const PORTAL_CATALOG = {
       },
     },
     {
+      id: "goibibo-flights",
+      name: "Goibibo",
+      region: "India",
+      badge: "UPI & Deals",
+      description: "Compare domestic & international flights with instant discounts and easy UPI checkout.",
+      accent: "#2276e3",
+      resolveLink: (s) => {
+        const from = resolveAirportCode(s.from);
+        const to = resolveAirportCode(s.to);
+        const depart = formatDateParts(s.startDate);
+        if (from && to && depart) {
+          const domestic = isDomesticIndiaRoute(s.from, s.to);
+          const url = `https://www.goibibo.com/flights/air-${from.code}-${to.code}-${depart.compact}--${getAdults(s.travellers)}-0-0-E-${domestic ? "D" : "I"}/`;
+          return { url, isPrefilled: true, codeHint: `${from.code} → ${to.code}` };
+        }
+        return { url: "https://www.goibibo.com/flights/", isPrefilled: false };
+      },
+    },
+    {
+      id: "easemytrip-flights",
+      name: "EaseMyTrip",
+      region: "India",
+      badge: "Zero Conv. Fee",
+      description: "Book domestic & international flights with frequent zero-convenience-fee offers.",
+      accent: "#2196f3",
+      resolveLink: (s) => {
+        const from = resolveAirportCode(s.from);
+        const to = resolveAirportCode(s.to);
+        return {
+          url: "https://www.easemytrip.com/flights.html",
+          isPrefilled: false,
+          codeHint: from && to ? `${from.code} → ${to.code}` : null,
+        };
+      },
+    },
+    {
       id: "kayak-flights",
       name: "KAYAK",
       region: "Global",
@@ -1320,7 +1356,15 @@ const PORTAL_CATALOG = {
  * Non-listed portals stay intact in their original order directly below.
  */
 const ACTIVE_AFFILIATE_ORDER = {
-  flights: ["aviasales", "kiwi-flights"],
+  flights: [
+    "aviasales",
+    "kiwi-flights",
+    "makemytrip-flights",
+    "ixigo-flights",
+    "cleartrip-flights",
+    "goibibo-flights",
+    "easemytrip-flights",
+  ],
   cabs: ["gettransfer", "kiwitaxi", "intui-travel", "welcome-pickups"],
   cars: ["getrentacar", "localrent", "qeeq", "economybookings"],
   bikes: ["bikesbooking"],
