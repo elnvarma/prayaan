@@ -1529,25 +1529,9 @@ function App() {
       {activePage === "planner" && (
         <section className="trip-planner" id="trip-planner">
           {!showResults && (
-            <div
-              style={{
-                width: "min(850px, 92%)",
-                margin: "0 auto 40px",
-                padding: "22px 18px",
-                borderRadius: "16px",
-                background: "var(--glass-bg)",
-                border: "1px solid var(--glass-border)",
-                backdropFilter: "blur(10px)",
-              }}
-            >
+            <div className="planner-progress-shell">
               {/* FIXED PROGRESS BAR */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  width: "100%",
-                }}
-              >
+              <div className="planner-progress-track">
                 {progressSteps.map((item, index) => {
                   const isCompleted = step > item.number;
                   const isActive = step === item.number;
@@ -1556,65 +1540,23 @@ function App() {
                   return (
                     <div
                       key={item.number}
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        position: "relative",
-                      }}
+                      className={`planner-progress-step ${isActive ? "active" : ""} ${
+                        isCompleted ? "completed" : ""
+                      } ${isReached ? "reached" : ""}`}
                     >
                       {index !== progressSteps.length - 1 && (
                         <div
-                          style={{
-                            position: "absolute",
-                            top: "16px",
-                            left: "calc(50% + 17px)",
-                            width: "calc(100% - 34px)",
-                            height: "3px",
-                            background:
-                              step > item.number ? "var(--brand-solid)" : "var(--track-bg)",
-                            borderRadius: "5px",
-                            zIndex: 0,
-                          }}
+                          className={`planner-progress-line ${
+                            step > item.number ? "filled" : ""
+                          }`}
                         />
                       )}
 
-                      <div
-                        style={{
-                          width: "34px",
-                          height: "34px",
-                          minWidth: "34px",
-                          boxSizing: "border-box",
-                          borderRadius: "50%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          background: isReached ? "var(--brand-solid)" : "var(--track-bg)",
-                          color: isReached ? "var(--on-brand)" : "var(--text-muted)",
-                          border: isActive
-                            ? "3px solid #c49a62"
-                            : "2px solid transparent",
-                          fontSize: "13px",
-                          fontWeight: "700",
-                          position: "relative",
-                          zIndex: 1,
-                        }}
-                      >
+                      <div className="planner-progress-circle">
                         {isCompleted ? "✓" : item.number}
                       </div>
 
-                      <span
-                        style={{
-                          marginTop: "10px",
-                          fontSize: "clamp(9px, 1.5vw, 12px)",
-                          fontWeight: isActive ? "700" : "500",
-                          color: isReached ? "var(--brand)" : "var(--text-muted)",
-                          textAlign: "center",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
+                      <span className="planner-progress-label">
                         {item.label}
                       </span>
                     </div>
