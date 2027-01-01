@@ -605,7 +605,7 @@ function App() {
       /* storage unavailable, ignore */
     }
     // body background kuda match avvali (overscroll / page edges)
-    document.body.style.background = "#f8f6f0";
+    document.body.style.background = theme === "dark" ? "#0b0c10" : "#f8f6f0";
   }, [theme]);
 
   const [selectedCategory, setSelectedCategory] = useState(null);

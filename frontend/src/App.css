@@ -1,4 +1,4 @@
-.app {
+﻿.app {
   width: 100%;
   min-height: 100vh;
   background: #f8f6f0;
@@ -6264,287 +6264,13 @@
   color: #111113 !important;
 }
 
-/* ============================================================
-   GLOBAL BLACK TEXT SYSTEM (ALL PAGES, ALL MODES)
-   Every heading, label, body copy, button, badge, popup,
-   footer & card across Light, Dark and System modes uses crisp
-   black text on bright pearl-white or Champagne Gold surfaces
-   so nothing is ever white or invisible.
-   ============================================================ */
-
-.app,
-.app[data-theme="light"],
-.app[data-theme="dark"],
-.app[data-theme="system"],
-.app .ai-trip-results,
-.app[data-theme="dark"] .ai-trip-results,
-.app[data-theme="system"] .ai-trip-results {
-  --text-primary: #000000;
-  --text-secondary: #111113;
-  --text-muted: #27272a;
-  --brand: #000000;
-  --brand-hover: #27272a;
-  --accent: #111113;
-  --on-brand: #000000;
-  --on-gold: #000000;
-  --disabled-text: #52525b;
-  --card-bg: #ffffff;
-  --card-bg-secondary: #f4f1ea;
-  --input-bg: #ffffff;
-  --glass-bg: rgba(255, 255, 255, 0.92);
-  --glass-strong: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(15, 23, 42, 0.14);
-  --soft-bg: #f4f1ea;
-  --tint-bg: rgba(201, 160, 92, 0.16);
-  --border-color: rgba(15, 23, 42, 0.14);
-  --track-bg: rgba(15, 23, 42, 0.14);
-  --shadow-color: rgba(15, 23, 42, 0.1);
-  --error-bg: #ffe4e6;
-  --error-border: #fb7185;
-  --error-text: #000000;
-  color: #000000;
-}
-
-/* Keep all dark-mode smoked-glass cards bright pearl white for black text */
-.app[data-theme="dark"] .auth-card,
-.app[data-theme="dark"] .profile-card,
-.app[data-theme="dark"] .pricing-card,
-.app[data-theme="dark"] .pricing-free-banner,
-.app[data-theme="dark"] .pricing-checkout-card,
-.app[data-theme="dark"] .pricing-faq-card,
-.app[data-theme="dark"] .trip-tools-card,
-.app[data-theme="dark"] .weather-card,
-.app[data-theme="dark"] .weather-widget,
-.app[data-theme="dark"] .trip-map-card,
-.app[data-theme="dark"] .quick-book-strip,
-.app[data-theme="dark"] .maps-sidebar,
-.app[data-theme="dark"] .saved-trip-card,
-.app[data-theme="dark"] .legal-card,
-.app[data-theme="dark"] .planner-card,
-.app[data-theme="dark"] .booking-search-card,
-.app[data-theme="dark"] .booking-detail-card,
-.app[data-theme="dark"] .booking-category-card,
-.app[data-theme="dark"] .booking-result-card,
-.app[data-theme="dark"] .booking-confirmation,
-.app[data-theme="system"] .auth-card,
-.app[data-theme="system"] .profile-card,
-.app[data-theme="system"] .pricing-card,
-.app[data-theme="system"] .pricing-free-banner,
-.app[data-theme="system"] .pricing-checkout-card,
-.app[data-theme="system"] .pricing-faq-card,
-.app[data-theme="system"] .trip-tools-card,
-.app[data-theme="system"] .weather-card,
-.app[data-theme="system"] .weather-widget,
-.app[data-theme="system"] .trip-map-card,
-.app[data-theme="system"] .quick-book-strip,
-.app[data-theme="system"] .maps-sidebar,
-.app[data-theme="system"] .saved-trip-card,
-.app[data-theme="system"] .legal-card,
-.app[data-theme="system"] .planner-card,
-.app[data-theme="system"] .booking-search-card,
-.app[data-theme="system"] .booking-detail-card,
-.app[data-theme="system"] .booking-category-card,
-.app[data-theme="system"] .booking-result-card,
-.app[data-theme="system"] .booking-confirmation {
-  background: rgba(255, 255, 255, 0.94) !important;
-  color: #000000 !important;
-  border: 1px solid rgba(15, 23, 42, 0.14) !important;
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12) !important;
-}
-
-/* Keep light/pearl backgrounds on footers so footer text is crisp black */
-.app .site-footer,
-.app .booking-footer,
-.app[data-theme="dark"] .site-footer,
-.app[data-theme="dark"] .booking-footer,
-.app[data-theme="system"] .site-footer,
-.app[data-theme="system"] .booking-footer {
-  background: rgba(255, 255, 255, 0.94) !important;
-  border-top: 1px solid rgba(201, 160, 92, 0.45) !important;
-  color: #000000 !important;
-}
-
-.app .site-footer *,
-.app .booking-footer * {
-  color: #000000 !important;
-}
-
-/* Soft bright overlay on Auth brand photo panel for crisp black text */
-.app .auth-brand-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.58) 0%,
-    rgba(255, 255, 255, 0.92) 100%
-  ) !important;
-}
-
-.app .auth-brand-panel,
-.app .auth-brand-content,
-.app .auth-brand-content h1,
-.app .auth-brand-content p,
-.app .auth-brand-content .booking-eyebrow,
-.app .auth-perks,
-.app .auth-perks li {
-  color: #000000 !important;
-}
-
-/* Bright calendar popup in all themes */
-.app[data-theme="dark"] .date-calendar-popup,
-.app[data-theme="system"] .date-calendar-popup {
-  background: #ffffff !important;
-  color: #000000 !important;
-  border: 1px solid rgba(15, 23, 42, 0.16) !important;
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.22) !important;
-}
-
-.app[data-theme="dark"] .date-calendar-title,
-.app[data-theme="system"] .date-calendar-title,
-.app[data-theme="dark"] .date-calendar-weekdays span,
-.app[data-theme="system"] .date-calendar-weekdays span,
-.app[data-theme="dark"] .date-calendar-day,
-.app[data-theme="system"] .date-calendar-day,
-.app[data-theme="dark"] .date-calendar-nav,
-.app[data-theme="system"] .date-calendar-nav {
-  color: #000000 !important;
-}
-
-.app[data-theme="dark"] .date-calendar-nav,
-.app[data-theme="system"] .date-calendar-nav {
-  background: #f4f4f5 !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-}
-
-.app[data-theme="dark"] .date-calendar-day:disabled,
-.app[data-theme="system"] .date-calendar-day:disabled {
-  color: #71717a !important;
-}
-
-/* Seats & booking UI */
-.app[data-theme="dark"] .booking-seat,
-.app[data-theme="system"] .booking-seat {
-  background: #f4f4f5 !important;
-  color: #000000 !important;
-  border-color: rgba(15, 23, 42, 0.16) !important;
-}
-
-.app[data-theme="dark"] .booking-seat.occupied,
-.app[data-theme="system"] .booking-seat.occupied {
-  background: #e4e4e7 !important;
-  color: #000000 !important;
-  border-color: #cbd5e1 !important;
-  opacity: 0.65;
-}
-
-.app .booking-portal-avatar {
-  background: rgba(255, 255, 255, 0.94) !important;
-  border: 1.5px solid #c9a05c !important;
-  color: #000000 !important;
-}
-
-/* Chat widget bright gold/white header, bubbles & buttons with black text */
-.app .chat-widget-header,
-.app .chat-bubble.user,
-.app .chat-widget-input-row button,
-.app .chat-widget-fab {
-  background: linear-gradient(135deg, #d8b574, #be9249) !important;
-  color: #000000 !important;
-}
-
-.app .chat-widget-header *,
-.app .chat-widget-icon-btn {
-  color: #000000 !important;
-}
-
-.app .chat-widget-icon-btn {
-  background: rgba(255, 255, 255, 0.52) !important;
-}
-
-/* Avatars, pills, badges, map pins, tabs & action buttons -> black text */
-.app .nav-user-avatar,
-.app .profile-avatar,
-.app .trip-map-gmaps-btn,
-.app .trip-map-tabs button.active,
-.app .trip-tools-tabs button.active,
-.app .pack-add-form button,
-.app .split-add-person button,
-.app .split-expense-form button,
-.app .trip-map-pin,
-.app .trip-map-chip-num,
-.app .maps-mode-tabs button.active,
-.app .maps-search-form button,
-.app .maps-result-num,
-.app .maps-gmaps-nearby-link,
-.app .pricing-cta-btn:hover,
-.app .pricing-cta-btn.primary,
-.app .pricing-waitlist-form button {
-  background: linear-gradient(135deg, #d8b574, #be9249) !important;
-  color: #000000 !important;
-  border-color: #be9249 !important;
-}
-
-.app .place-image-badge,
-.app .place-image-badge.real,
-.app .place-image-maps-btn {
-  background: rgba(255, 255, 255, 0.94) !important;
-  color: #000000 !important;
-  border: 1px solid rgba(15, 23, 42, 0.16) !important;
-}
-
-/* Legacy planner results hero override (formerly white !important) */
-.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > .tagline,
-.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) h2,
-.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > p,
-.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > div > div p,
-.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > div > div strong {
-  color: #000000 !important;
-  text-shadow: none !important;
-}
-
-.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > div > div {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: 1px solid rgba(15, 23, 42, 0.14) !important;
-}
-
-/* Universal black text across every remaining text element inside the app */
-.app h1,
-.app h2,
-.app h3,
-.app h4,
-.app h5,
-.app h6,
-.app p,
-.app span,
-.app label,
-.app a,
-.app li,
-.app small,
-.app strong,
-.app button,
-.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-.app select,
-.app textarea,
-.app option,
-.app .tagline,
-.app .booking-eyebrow,
-.app .legal-eyebrow,
-.app .trial-pill,
-.app .toast-banner,
-.app .nav-links button,
-.app .nav-links a,
-.app .login-btn {
-  color: #000000 !important;
-}
-
-.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
-.app textarea::placeholder {
-  color: #52525b !important;
-}
 
 /* ============================================================
-   LUXURY EDITORIAL FROSTED-GLASS REDESIGN (ALL PAGES)
-   Morning-mist atmospheric scrims, Playfair Display headlines,
-   unified glass navbar dock, airy step bar, translucent
-   warm-alabaster cards & crisp black ink with ZERO muddy glow.
+   DUAL LUXURY EDITORIAL FROSTED-GLASS THEME SYSTEM
+   LIGHT: Sunlit Morning-Mist Alabaster Glass + Jet-Black Text
+   DARK:  Midnight Obsidian Smoked Glass + Luminous Ivory Text
+   Both share Playfair Display + Plus Jakarta Sans, unified
+   floating glass nav dock, airy step bar & Champagne Gold CTAs.
    ============================================================ */
 
 .app {
@@ -6564,109 +6290,6 @@
   font-family: "Playfair Display", Georgia, serif;
 }
 
-/* Luminous morning-mist atmospheric scrim over scenic photos */
-.app .hero::after,
-.app[data-theme="dark"] .hero::after,
-.app[data-theme="system"] .hero::after {
-  background: linear-gradient(
-    180deg,
-    rgba(250, 248, 243, 0.70) 0%,
-    rgba(248, 245, 238, 0.44) 44%,
-    rgba(248, 245, 238, 0.68) 100%
-  ) !important;
-}
-
-.app .trip-planner,
-.app[data-theme="dark"] .trip-planner,
-.app[data-theme="system"] .trip-planner {
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(250, 248, 243, 0.72) 0%,
-      rgba(248, 245, 238, 0.48) 38%,
-      rgba(246, 243, 236, 0.66) 100%
-    ),
-    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85") !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-attachment: fixed !important;
-}
-
-.app .booking-page,
-.app[data-theme="dark"] .booking-page,
-.app[data-theme="system"] .booking-page,
-.app .legal-page,
-.app[data-theme="dark"] .legal-page,
-.app[data-theme="system"] .legal-page {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(250, 248, 243, 0.74) 0%,
-      rgba(248, 245, 238, 0.56) 40%,
-      rgba(246, 243, 236, 0.78) 100%
-    ),
-    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85") !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-attachment: fixed !important;
-}
-
-.app .auth-page,
-.app[data-theme="dark"] .auth-page,
-.app[data-theme="system"] .auth-page {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(250, 248, 243, 0.76) 0%,
-      rgba(246, 242, 234, 0.68) 100%
-    ),
-    url("https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2000&q=85") !important;
-  background-position: center !important;
-  background-size: cover !important;
-  background-attachment: fixed !important;
-}
-
-/* Remove muddy white blur text-shadow on headings, subtitles & wordmark */
-.app .hero h1,
-.app .section-heading h2,
-.app .booking-hero h1,
-.app .booking-section-heading h2,
-.app .legal-hero h1,
-.app .description,
-.app .section-heading > p:last-child,
-.app .booking-hero > p:last-child,
-.app .booking-section-heading p,
-.app .legal-hero > p:last-child,
-.app .hero .tagline,
-.app .section-heading .tagline,
-.app .booking-hero .booking-eyebrow,
-.app .booking-section-heading .booking-eyebrow,
-.app .legal-hero .booking-eyebrow,
-.app .logo,
-.app .logo-subtitle,
-.app[data-theme="dark"] .hero h1,
-.app[data-theme="dark"] .section-heading h2,
-.app[data-theme="dark"] .booking-hero h1,
-.app[data-theme="dark"] .booking-section-heading h2,
-.app[data-theme="dark"] .legal-hero h1,
-.app[data-theme="dark"] .description,
-.app[data-theme="dark"] .section-heading > p:last-child,
-.app[data-theme="dark"] .booking-hero > p:last-child,
-.app[data-theme="dark"] .booking-section-heading p,
-.app[data-theme="dark"] .legal-hero > p:last-child,
-.app[data-theme="dark"] .logo,
-.app[data-theme="dark"] .logo-subtitle,
-.app[data-theme="system"] .hero h1,
-.app[data-theme="system"] .section-heading h2,
-.app[data-theme="system"] .booking-hero h1,
-.app[data-theme="system"] .booking-section-heading h2,
-.app[data-theme="system"] .legal-hero h1,
-.app[data-theme="system"] .logo,
-.app[data-theme="system"] .logo-subtitle {
-  text-shadow: none !important;
-  color: #0d0d0f !important;
-}
-
 .app .hero h1,
 .app .section-heading h2,
 .app .booking-hero h1,
@@ -6675,6 +6298,7 @@
   letter-spacing: -0.025em;
   font-weight: 600;
   line-height: 1.12;
+  text-shadow: none !important;
 }
 
 .app .section-heading h2 {
@@ -6697,10 +6321,26 @@
   max-width: 600px;
   margin-left: auto;
   margin-right: auto;
-  opacity: 0.88;
+  text-shadow: none !important;
 }
 
-/* Refined hairline eyebrow pill badges over hero photos */
+.app .logo-wrap .logo {
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  text-shadow: none !important;
+}
+
+.app .logo-wrap .logo-subtitle {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-weight: 600;
+  text-shadow: none !important;
+}
+
+/* Shared Eyebrow Pill Shape */
 .app .hero .tagline,
 .app .section-heading .tagline,
 .app .booking-hero .booking-eyebrow,
@@ -6712,16 +6352,14 @@
   padding: 7px 16px;
   margin-bottom: 16px;
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.66);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(190, 146, 73, 0.42);
-  box-shadow: 0 4px 16px rgba(24, 24, 27, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  text-shadow: none !important;
 }
 
 .app .hero .tagline::before,
@@ -6733,11 +6371,11 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #be9249;
+  background: #c99a4d;
   display: inline-block;
 }
 
-/* Unified Floating Frosted-Glass Navbar Dock */
+/* Shared Unified Floating Glass Navbar Dock */
 .app .navbar {
   padding: 0 clamp(16px, 4.5%, 64px);
   gap: 14px;
@@ -6747,21 +6385,12 @@
   gap: 4px !important;
   padding: 6px !important;
   border-radius: 999px !important;
-  background: rgba(255, 253, 248, 0.66) !important;
   backdrop-filter: blur(22px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow:
-    0 12px 34px rgba(24, 24, 27, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 
 .app .nav-links button,
-.app .nav-links a,
-.app[data-theme="dark"] .nav-links button,
-.app[data-theme="dark"] .nav-links a,
-.app[data-theme="system"] .nav-links button,
-.app[data-theme="system"] .nav-links a {
+.app .nav-links a {
   background: transparent !important;
   border: 1px solid transparent !important;
   backdrop-filter: none !important;
@@ -6772,78 +6401,103 @@
   font-size: 13.5px !important;
   font-weight: 600 !important;
   letter-spacing: 0.01em;
-  color: #18181b !important;
   transform: none !important;
   transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.app .nav-links button:hover,
-.app .nav-links a:hover,
-.app[data-theme="dark"] .nav-links button:hover,
-.app[data-theme="system"] .nav-links button:hover {
-  background: rgba(255, 255, 255, 0.62) !important;
-  color: #000000 !important;
-  transform: none !important;
-}
-
+/* Shared Champagne Gold Primary CTAs & Active Nav Pill (Always Crisp Dark Ink) */
 .app .nav-links button.active,
-.app[data-theme="dark"] .nav-links button.active,
-.app[data-theme="system"] .nav-links button.active {
-  background: linear-gradient(135deg, #ead099, #cfa257) !important;
-  border-color: rgba(186, 146, 78, 0.45) !important;
-  color: #000000 !important;
-  font-weight: 700 !important;
+.app .login-btn,
+.app .planner-submit,
+.app .plan-btn:not([style*="glass-bg"]),
+.app .booking-search-button,
+.app .auth-submit-btn,
+.app .pricing-cta-btn.primary,
+.app .pricing-cta-btn:hover,
+.app .pricing-waitlist-form button,
+.app .chat-widget-fab,
+.app .chat-widget-header,
+.app .chat-bubble.user,
+.app .chat-widget-input-row button,
+.app .trip-map-gmaps-btn,
+.app .trip-map-tabs button.active,
+.app .trip-tools-tabs button.active,
+.app .pack-add-form button,
+.app .split-add-person button,
+.app .split-expense-form button,
+.app .trip-map-pin,
+.app .trip-map-chip-num,
+.app .maps-mode-tabs button.active,
+.app .maps-search-form button,
+.app .maps-result-num,
+.app .maps-gmaps-nearby-link,
+.app .nav-user-avatar,
+.app .profile-avatar {
+  background: linear-gradient(135deg, #ead099, #c99a4d) !important;
+  color: #0d0d0f !important;
+  border-color: rgba(186, 146, 78, 0.52) !important;
   box-shadow:
-    0 6px 16px rgba(190, 146, 73, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    0 8px 22px rgba(190, 146, 73, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
 }
 
-.app .logo-wrap .logo {
-  font-size: 24px;
-  letter-spacing: 0.16em;
-  font-weight: 700;
+.app .nav-links button.active *,
+.app .login-btn *,
+.app .planner-submit *,
+.app .booking-search-button *,
+.app .auth-submit-btn *,
+.app .pricing-cta-btn.primary *,
+.app .chat-widget-header *,
+.app .chat-widget-icon-btn {
+  color: #0d0d0f !important;
 }
 
-.app .logo-wrap .logo-subtitle {
-  font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  font-weight: 600;
-  opacity: 0.78;
+.app .chat-widget-icon-btn {
+  background: rgba(255, 255, 255, 0.48) !important;
 }
 
-.app .theme-toggle,
-.app .nav-user-btn {
-  background: rgba(255, 253, 248, 0.72) !important;
-  backdrop-filter: blur(18px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.85) !important;
-  box-shadow: 0 8px 22px rgba(24, 24, 27, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-}
-
-.app .login-btn {
-  background: linear-gradient(135deg, #ead099, #cfa257) !important;
-  border: 1px solid rgba(186, 146, 78, 0.5) !important;
-  box-shadow: 0 8px 22px rgba(190, 146, 73, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+.app .planner-submit,
+.app .booking-search-button,
+.app .auth-submit-btn,
+.app .pricing-cta-btn.primary {
+  border-radius: 15px !important;
   font-weight: 700 !important;
-  font-size: 13.5px !important;
-  padding: 10px 22px !important;
+  letter-spacing: 0.02em;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
 }
 
-/* Sleek Airy Frosted-Glass Step Progress Bar */
+.app .planner-submit:hover,
+.app .booking-search-button:hover,
+.app .auth-submit-btn:hover:not(:disabled),
+.app .pricing-cta-btn.primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow:
+    0 14px 32px rgba(190, 146, 73, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+.app .planner-icon {
+  background: linear-gradient(135deg, #f3e4c3, #d8b574) !important;
+  color: #0d0d0f !important;
+  border: 1px solid rgba(186, 146, 78, 0.45);
+  box-shadow: 0 8px 20px rgba(190, 146, 73, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+}
+
+.app .planner-card-heading {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+
+/* Shared Step Progress Bar Geometry */
 .app .planner-progress-shell {
   width: min(760px, 92%);
   margin: 0 auto 38px;
   padding: 18px 22px;
   border-radius: 999px;
-  background: rgba(255, 253, 248, 0.62);
   backdrop-filter: blur(24px) saturate(165%);
   -webkit-backdrop-filter: blur(24px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.84);
-  box-shadow:
-    0 14px 38px rgba(24, 24, 27, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .app .planner-progress-track {
@@ -6867,14 +6521,13 @@
   left: calc(50% + 22px);
   width: calc(100% - 44px);
   height: 2px;
-  background: rgba(24, 24, 27, 0.14);
   border-radius: 999px;
   z-index: 0;
   transition: background 0.3s ease;
 }
 
 .app .planner-progress-line.filled {
-  background: linear-gradient(90deg, #cfa257, #be9249);
+  background: linear-gradient(90deg, #e5c685, #c99a4d) !important;
 }
 
 .app .planner-progress-circle {
@@ -6885,9 +6538,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1.5px solid rgba(24, 24, 27, 0.16);
-  color: #18181b;
   font-size: 13px;
   font-weight: 700;
   position: relative;
@@ -6897,15 +6547,15 @@
 
 .app .planner-progress-step.reached .planner-progress-circle,
 .app .planner-progress-step.completed .planner-progress-circle {
-  background: linear-gradient(135deg, #ead099, #c99a4d);
-  border-color: rgba(186, 146, 78, 0.7);
-  color: #000000;
+  background: linear-gradient(135deg, #ead099, #c99a4d) !important;
+  border: 1.5px solid rgba(186, 146, 78, 0.72) !important;
+  color: #0d0d0f !important;
 }
 
 .app .planner-progress-step.active .planner-progress-circle {
   box-shadow:
-    0 0 0 5px rgba(207, 162, 87, 0.26),
-    0 6px 16px rgba(190, 146, 73, 0.32);
+    0 0 0 5px rgba(207, 162, 87, 0.28),
+    0 6px 16px rgba(190, 146, 73, 0.34);
   transform: scale(1.06);
 }
 
@@ -6916,7 +6566,7 @@
   letter-spacing: 0.02em;
   text-align: center;
   white-space: nowrap;
-  opacity: 0.72;
+  opacity: 0.76;
 }
 
 .app .planner-progress-step.active .planner-progress-label,
@@ -6925,7 +6575,7 @@
   opacity: 1;
 }
 
-/* Luxury Frosted-Alabaster Cards across ALL pages */
+/* Shared Glass Card Shape */
 .app .planner-card,
 .app .booking-search-card,
 .app .booking-detail-card,
@@ -6945,7 +6595,457 @@
 .app .weather-card,
 .app .weather-widget,
 .app .trip-map-card,
-.app .quick-book-strip,
+.app .quick-book-strip {
+  backdrop-filter: blur(26px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+  border-radius: 26px !important;
+}
+
+/* ============================================================
+   LIGHT MODE — SUNLIT MORNING-MIST ALABASTER & JET-BLACK INK
+   ============================================================ */
+
+.app,
+.app[data-theme="light"] {
+  --page-bg: #f8f6f0;
+  --text-primary: #0d0d0f;
+  --text-secondary: #1f1f24;
+  --text-muted: #52525b;
+  --brand: #0d0d0f;
+  --brand-hover: #27272a;
+  --accent: #9a702c;
+  --on-brand: #0d0d0f;
+  --on-gold: #0d0d0f;
+  --disabled-text: #71717a;
+  --card-bg: rgba(255, 254, 250, 0.84);
+  --card-bg-secondary: rgba(244, 239, 228, 0.82);
+  --input-bg: rgba(255, 255, 255, 0.82);
+  --glass-bg: rgba(255, 253, 248, 0.72);
+  --glass-strong: rgba(255, 254, 250, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --soft-bg: rgba(244, 239, 228, 0.78);
+  --tint-bg: rgba(201, 160, 92, 0.16);
+  --border-color: rgba(24, 24, 27, 0.13);
+  --track-bg: rgba(24, 24, 27, 0.14);
+  --shadow-color: rgba(28, 25, 23, 0.12);
+  --error-bg: #ffe4e6;
+  --error-border: #fb7185;
+  --error-text: #881337;
+  color: #0d0d0f;
+  background: #f8f6f0;
+}
+
+.app[data-theme="light"] .hero::after {
+  background: linear-gradient(
+    180deg,
+    rgba(250, 248, 243, 0.70) 0%,
+    rgba(248, 245, 238, 0.44) 44%,
+    rgba(248, 245, 238, 0.68) 100%
+  ) !important;
+}
+
+.app[data-theme="light"] .trip-planner {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(250, 248, 243, 0.72) 0%,
+      rgba(248, 245, 238, 0.48) 38%,
+      rgba(246, 243, 236, 0.66) 100%
+    ),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="light"] .booking-page,
+.app[data-theme="light"] .legal-page {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(250, 248, 243, 0.74) 0%,
+      rgba(248, 245, 238, 0.56) 40%,
+      rgba(246, 243, 236, 0.78) 100%
+    ),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="light"] .auth-page {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(250, 248, 243, 0.76) 0%,
+      rgba(246, 242, 234, 0.68) 100%
+    ),
+    url("https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="light"] .hero h1,
+.app[data-theme="light"] .section-heading h2,
+.app[data-theme="light"] .booking-hero h1,
+.app[data-theme="light"] .booking-section-heading h2,
+.app[data-theme="light"] .legal-hero h1,
+.app[data-theme="light"] .description,
+.app[data-theme="light"] .section-heading > p:last-child,
+.app[data-theme="light"] .booking-hero > p:last-child,
+.app[data-theme="light"] .booking-section-heading p,
+.app[data-theme="light"] .legal-hero > p:last-child,
+.app[data-theme="light"] .logo,
+.app[data-theme="light"] .logo-subtitle {
+  color: #0d0d0f !important;
+}
+
+.app[data-theme="light"] .hero .tagline,
+.app[data-theme="light"] .section-heading .tagline,
+.app[data-theme="light"] .booking-hero .booking-eyebrow,
+.app[data-theme="light"] .booking-section-heading .booking-eyebrow,
+.app[data-theme="light"] .legal-hero .booking-eyebrow {
+  background: rgba(255, 253, 248, 0.66);
+  border: 1px solid rgba(190, 146, 73, 0.42);
+  color: #0d0d0f !important;
+  box-shadow: 0 4px 16px rgba(24, 24, 27, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.app[data-theme="light"] .nav-links {
+  background: rgba(255, 253, 248, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 12px 34px rgba(24, 24, 27, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+.app[data-theme="light"] .nav-links button,
+.app[data-theme="light"] .nav-links a {
+  color: #18181b !important;
+}
+
+.app[data-theme="light"] .nav-links button:hover,
+.app[data-theme="light"] .nav-links a:hover {
+  background: rgba(255, 255, 255, 0.62) !important;
+  color: #000000 !important;
+}
+
+.app[data-theme="light"] .theme-toggle,
+.app[data-theme="light"] .nav-user-btn {
+  background: rgba(255, 253, 248, 0.72) !important;
+  color: #0d0d0f !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 8px 22px rgba(24, 24, 27, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+.app[data-theme="light"] .planner-progress-shell {
+  background: rgba(255, 253, 248, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 14px 38px rgba(24, 24, 27, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.app[data-theme="light"] .planner-progress-line {
+  background: rgba(24, 24, 27, 0.14);
+}
+
+.app[data-theme="light"] .planner-progress-circle {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(24, 24, 27, 0.16);
+  color: #18181b;
+}
+
+.app[data-theme="light"] .planner-progress-label {
+  color: #0d0d0f;
+}
+
+.app[data-theme="light"] .planner-card,
+.app[data-theme="light"] .booking-search-card,
+.app[data-theme="light"] .booking-detail-card,
+.app[data-theme="light"] .booking-category-card,
+.app[data-theme="light"] .booking-result-card,
+.app[data-theme="light"] .booking-confirmation,
+.app[data-theme="light"] .pricing-card,
+.app[data-theme="light"] .pricing-free-banner,
+.app[data-theme="light"] .pricing-checkout-card,
+.app[data-theme="light"] .pricing-faq-card,
+.app[data-theme="light"] .auth-shell,
+.app[data-theme="light"] .profile-card,
+.app[data-theme="light"] .legal-card,
+.app[data-theme="light"] .saved-trip-card,
+.app[data-theme="light"] .maps-sidebar,
+.app[data-theme="light"] .trip-tools-card,
+.app[data-theme="light"] .weather-card,
+.app[data-theme="light"] .weather-widget,
+.app[data-theme="light"] .trip-map-card,
+.app[data-theme="light"] .quick-book-strip {
+  background: linear-gradient(160deg, rgba(255, 254, 250, 0.78) 0%, rgba(248, 245, 238, 0.68) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow: 0 24px 60px rgba(28, 25, 23, 0.13), 0 2px 8px rgba(28, 25, 23, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  color: #0d0d0f;
+}
+
+.app[data-theme="light"] .planner-card-heading {
+  border-bottom: 1px solid rgba(24, 24, 27, 0.09);
+}
+
+.app[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app[data-theme="light"] select,
+.app[data-theme="light"] textarea {
+  background: rgba(255, 255, 255, 0.8) !important;
+  color: #0d0d0f !important;
+  border: 1px solid rgba(24, 24, 27, 0.13) !important;
+  border-radius: 14px !important;
+  color-scheme: light;
+}
+
+.app[data-theme="light"] input::placeholder,
+.app[data-theme="light"] textarea::placeholder {
+  color: #52525b !important;
+}
+
+.app[data-theme="light"] .site-footer,
+.app[data-theme="light"] .booking-footer {
+  background: rgba(255, 253, 248, 0.8) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  border-top: 1px solid rgba(190, 146, 73, 0.38) !important;
+  color: #0d0d0f !important;
+}
+
+.app[data-theme="light"] .site-footer *,
+.app[data-theme="light"] .booking-footer * {
+  color: #0d0d0f !important;
+}
+
+.app[data-theme="light"] .auth-brand-overlay {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.42) 0%, rgba(255, 253, 248, 0.9) 100%) !important;
+}
+
+.app[data-theme="light"] .auth-brand-content,
+.app[data-theme="light"] .auth-brand-content h1,
+.app[data-theme="light"] .auth-brand-content p,
+.app[data-theme="light"] .auth-brand-content .booking-eyebrow,
+.app[data-theme="light"] .auth-perks li {
+  color: #0d0d0f !important;
+}
+
+.app[data-theme="light"] .place-image-badge,
+.app[data-theme="light"] .place-image-badge.real,
+.app[data-theme="light"] .place-image-maps-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0d0d0f !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+.app[data-theme="light"] .booking-portal-avatar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1.5px solid #c9a05c !important;
+  color: #0d0d0f !important;
+}
+
+/* ============================================================
+   DARK MODE — MIDNIGHT OBSIDIAN GLASS & LUMINOUS IVORY TEXT
+   ============================================================ */
+
+.app[data-theme="dark"],
+.app[data-theme="system"] {
+  --page-bg: #0b0c10;
+  --text-primary: #f7f4ec;
+  --text-secondary: #e2dcd0;
+  --text-muted: #b5ae9f;
+  --brand: #f2dfb6;
+  --brand-hover: #faeac8;
+  --accent: #e5c685;
+  --on-brand: #0d0d0f;
+  --on-gold: #0d0d0f;
+  --disabled-text: rgba(247, 244, 236, 0.36);
+  --card-bg: rgba(16, 17, 23, 0.78);
+  --card-bg-secondary: rgba(28, 30, 39, 0.78);
+  --input-bg: rgba(26, 28, 36, 0.86);
+  --glass-bg: rgba(16, 17, 23, 0.62);
+  --glass-strong: rgba(16, 17, 23, 0.78);
+  --glass-border: rgba(232, 201, 138, 0.22);
+  --soft-bg: rgba(255, 255, 255, 0.06);
+  --tint-bg: rgba(229, 198, 133, 0.13);
+  --border-color: rgba(255, 255, 255, 0.13);
+  --track-bg: rgba(255, 255, 255, 0.16);
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --error-bg: rgba(127, 29, 29, 0.45);
+  --error-border: rgba(248, 113, 113, 0.45);
+  --error-text: #fecaca;
+  color: #f7f4ec;
+  background: #0b0c10;
+}
+
+.app[data-theme="dark"] .hero::after,
+.app[data-theme="system"] .hero::after {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 10, 14, 0.62) 0%,
+    rgba(10, 11, 16, 0.46) 44%,
+    rgba(8, 9, 13, 0.78) 100%
+  ) !important;
+}
+
+.app[data-theme="dark"] .trip-planner,
+.app[data-theme="system"] .trip-planner {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(9, 10, 14, 0.62) 0%,
+      rgba(10, 11, 16, 0.52) 40%,
+      rgba(8, 9, 13, 0.80) 100%
+    ),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="dark"] .booking-page,
+.app[data-theme="system"] .booking-page,
+.app[data-theme="dark"] .legal-page,
+.app[data-theme="system"] .legal-page {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 10, 14, 0.68) 0%,
+      rgba(10, 11, 16, 0.60) 42%,
+      rgba(8, 9, 13, 0.86) 100%
+    ),
+    url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="dark"] .auth-page,
+.app[data-theme="system"] .auth-page {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(9, 10, 14, 0.72) 0%,
+      rgba(10, 11, 16, 0.84) 100%
+    ),
+    url("https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="dark"] .hero h1,
+.app[data-theme="dark"] .section-heading h2,
+.app[data-theme="dark"] .booking-hero h1,
+.app[data-theme="dark"] .booking-section-heading h2,
+.app[data-theme="dark"] .legal-hero h1,
+.app[data-theme="dark"] .logo,
+.app[data-theme="system"] .hero h1,
+.app[data-theme="system"] .section-heading h2,
+.app[data-theme="system"] .booking-hero h1,
+.app[data-theme="system"] .booking-section-heading h2,
+.app[data-theme="system"] .legal-hero h1,
+.app[data-theme="system"] .logo {
+  color: #f7f4ec !important;
+}
+
+.app[data-theme="dark"] .hero h1 span,
+.app[data-theme="system"] .hero h1 span {
+  color: #e8c98a !important;
+}
+
+.app[data-theme="dark"] .description,
+.app[data-theme="dark"] .section-heading > p:last-child,
+.app[data-theme="dark"] .booking-hero > p:last-child,
+.app[data-theme="dark"] .booking-section-heading p,
+.app[data-theme="dark"] .legal-hero > p:last-child,
+.app[data-theme="dark"] .logo-subtitle,
+.app[data-theme="system"] .description,
+.app[data-theme="system"] .section-heading > p:last-child,
+.app[data-theme="system"] .booking-hero > p:last-child,
+.app[data-theme="system"] .booking-section-heading p,
+.app[data-theme="system"] .legal-hero > p:last-child,
+.app[data-theme="system"] .logo-subtitle {
+  color: #dcd5c5 !important;
+}
+
+.app[data-theme="dark"] .hero .tagline,
+.app[data-theme="dark"] .section-heading .tagline,
+.app[data-theme="dark"] .booking-hero .booking-eyebrow,
+.app[data-theme="dark"] .booking-section-heading .booking-eyebrow,
+.app[data-theme="dark"] .legal-hero .booking-eyebrow,
+.app[data-theme="system"] .hero .tagline,
+.app[data-theme="system"] .section-heading .tagline,
+.app[data-theme="system"] .booking-hero .booking-eyebrow,
+.app[data-theme="system"] .booking-section-heading .booking-eyebrow,
+.app[data-theme="system"] .legal-hero .booking-eyebrow {
+  background: rgba(16, 17, 23, 0.64);
+  border: 1px solid rgba(232, 201, 138, 0.36);
+  color: #f2dfb6 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.app[data-theme="dark"] .nav-links,
+.app[data-theme="system"] .nav-links {
+  background: rgba(15, 16, 22, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.app[data-theme="dark"] .nav-links button,
+.app[data-theme="dark"] .nav-links a,
+.app[data-theme="system"] .nav-links button,
+.app[data-theme="system"] .nav-links a {
+  color: #ebe6da !important;
+}
+
+.app[data-theme="dark"] .nav-links button:hover,
+.app[data-theme="dark"] .nav-links a:hover,
+.app[data-theme="system"] .nav-links button:hover,
+.app[data-theme="system"] .nav-links a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.app[data-theme="dark"] .theme-toggle,
+.app[data-theme="dark"] .nav-user-btn,
+.app[data-theme="system"] .theme-toggle,
+.app[data-theme="system"] .nav-user-btn {
+  background: rgba(15, 16, 22, 0.72) !important;
+  color: #f2dfb6 !important;
+  border: 1px solid rgba(232, 201, 138, 0.25) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.app[data-theme="dark"] .planner-progress-shell,
+.app[data-theme="system"] .planner-progress-shell {
+  background: rgba(15, 16, 22, 0.64);
+  border: 1px solid rgba(232, 201, 138, 0.22);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.app[data-theme="dark"] .planner-progress-line,
+.app[data-theme="system"] .planner-progress-line {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.app[data-theme="dark"] .planner-progress-circle,
+.app[data-theme="system"] .planner-progress-circle {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #e2dcd0;
+}
+
+.app[data-theme="dark"] .planner-progress-label,
+.app[data-theme="system"] .planner-progress-label {
+  color: #e2dcd0;
+}
+
+.app[data-theme="dark"] .planner-progress-step.active .planner-progress-label,
+.app[data-theme="dark"] .planner-progress-step.reached .planner-progress-label,
+.app[data-theme="system"] .planner-progress-step.active .planner-progress-label,
+.app[data-theme="system"] .planner-progress-step.reached .planner-progress-label {
+  color: #f2dfb6;
+}
+
 .app[data-theme="dark"] .planner-card,
 .app[data-theme="dark"] .booking-search-card,
 .app[data-theme="dark"] .booking-detail-card,
@@ -6986,141 +7086,118 @@
 .app[data-theme="system"] .weather-widget,
 .app[data-theme="system"] .trip-map-card,
 .app[data-theme="system"] .quick-book-strip {
-  background: linear-gradient(
-    160deg,
-    rgba(255, 254, 250, 0.78) 0%,
-    rgba(248, 245, 238, 0.68) 100%
-  ) !important;
-  backdrop-filter: blur(26px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.86) !important;
-  border-radius: 26px !important;
-  box-shadow:
-    0 24px 60px rgba(28, 25, 23, 0.13),
-    0 2px 8px rgba(28, 25, 23, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  background: linear-gradient(160deg, rgba(18, 19, 26, 0.80) 0%, rgba(12, 13, 18, 0.72) 100%) !important;
+  border: 1px solid rgba(232, 201, 138, 0.18) !important;
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  color: #f7f4ec;
 }
 
-.app .booking-category-card:hover,
-.app .pricing-card:hover,
-.app .saved-trip-card:hover,
-.app .quick-book-chip:hover {
-  border-color: rgba(201, 160, 92, 0.58) !important;
-  transform: translateY(-4px);
-  box-shadow:
-    0 28px 64px rgba(28, 25, 23, 0.16),
-    0 0 0 1px rgba(201, 160, 92, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+.app[data-theme="dark"] .planner-card-heading,
+.app[data-theme="system"] .planner-card-heading {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Refine inner card headers & icons */
-.app .planner-icon {
-  background: linear-gradient(135deg, #f3e4c3, #d8b574) !important;
-  border: 1px solid rgba(186, 146, 78, 0.45);
-  box-shadow: 0 8px 20px rgba(190, 146, 73, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  border-radius: 16px;
-}
-
-.app .planner-card-heading {
-  border-bottom: 1px solid rgba(24, 24, 27, 0.09);
-  padding-bottom: 20px;
-  margin-bottom: 24px;
-}
-
-/* Airy translucent luxury inputs */
-.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-.app select,
-.app textarea,
 .app[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .app[data-theme="dark"] select,
 .app[data-theme="dark"] textarea,
 .app[data-theme="system"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 .app[data-theme="system"] select,
 .app[data-theme="system"] textarea {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border: 1px solid rgba(24, 24, 27, 0.12) !important;
+  background: rgba(28, 30, 39, 0.88) !important;
+  color: #f7f4ec !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 14px !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
-  font-weight: 500;
+  color-scheme: dark;
 }
 
-.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
-.app select:focus,
-.app textarea:focus {
-  background: rgba(255, 255, 255, 0.96) !important;
-  border-color: #c99a4d !important;
-  box-shadow: 0 0 0 4px rgba(201, 154, 77, 0.2), 0 4px 14px rgba(24, 24, 27, 0.06) !important;
+.app[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.app[data-theme="dark"] select:focus,
+.app[data-theme="dark"] textarea:focus,
+.app[data-theme="system"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+.app[data-theme="system"] select:focus,
+.app[data-theme="system"] textarea:focus {
+  background: rgba(34, 37, 48, 0.96) !important;
+  color: #ffffff !important;
+  border-color: #e5c685 !important;
+  box-shadow: 0 0 0 4px rgba(229, 198, 133, 0.22) !important;
 }
 
-/* Sleek Champagne Gold primary CTAs */
-.app .planner-submit,
-.app .plan-btn:not([style*="glass-bg"]),
-.app .booking-search-button,
-.app .auth-submit-btn,
-.app .pricing-cta-btn.primary {
-  background: linear-gradient(135deg, #ead099, #c99a4d) !important;
-  border: 1px solid rgba(186, 146, 78, 0.5) !important;
-  border-radius: 15px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.02em;
-  box-shadow:
-    0 12px 28px rgba(190, 146, 73, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
+.app[data-theme="dark"] select option,
+.app[data-theme="system"] select option {
+  background: #17181f !important;
+  color: #f7f4ec !important;
 }
 
-.app .planner-submit:hover,
-.app .booking-search-button:hover,
-.app .auth-submit-btn:hover:not(:disabled),
-.app .pricing-cta-btn.primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.03);
-  box-shadow:
-    0 16px 34px rgba(190, 146, 73, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+.app[data-theme="dark"] input::placeholder,
+.app[data-theme="dark"] textarea::placeholder,
+.app[data-theme="system"] input::placeholder,
+.app[data-theme="system"] textarea::placeholder {
+  color: #9e988c !important;
 }
 
-/* Frosted luxury footers */
-.app .site-footer,
-.app .booking-footer,
 .app[data-theme="dark"] .site-footer,
 .app[data-theme="dark"] .booking-footer,
 .app[data-theme="system"] .site-footer,
 .app[data-theme="system"] .booking-footer {
-  background: rgba(255, 253, 248, 0.78) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  border-top: 1px solid rgba(190, 146, 73, 0.38) !important;
+  background: rgba(12, 13, 18, 0.86) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  border-top: 1px solid rgba(232, 201, 138, 0.26) !important;
+  color: #f7f4ec !important;
 }
 
-/* Auth page glass polish */
-.app .auth-form-panel {
+.app[data-theme="dark"] .site-footer-brand strong,
+.app[data-theme="dark"] .booking-footer p,
+.app[data-theme="system"] .site-footer-brand strong,
+.app[data-theme="system"] .booking-footer p {
+  color: #e8c98a !important;
+}
+
+.app[data-theme="dark"] .auth-brand-overlay,
+.app[data-theme="system"] .auth-brand-overlay {
+  background: linear-gradient(180deg, rgba(10, 11, 16, 0.34) 0%, rgba(10, 11, 16, 0.88) 100%) !important;
+}
+
+.app[data-theme="dark"] .auth-form-panel,
+.app[data-theme="system"] .auth-form-panel {
   background: transparent !important;
 }
 
-.app .auth-brand-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 253, 248, 0.42) 0%,
-    rgba(255, 253, 248, 0.88) 100%
-  ) !important;
+.app[data-theme="dark"] .date-calendar-popup,
+.app[data-theme="system"] .date-calendar-popup {
+  background: #14151c !important;
+  color: #f7f4ec !important;
+  border: 1px solid rgba(232, 201, 138, 0.24) !important;
 }
 
-/* AI Trip Results cards match the same luxury glass feel */
-.app .ai-trip-results {
-  --glass-strong: rgba(255, 254, 250, 0.82);
-  --card-bg: rgba(255, 254, 250, 0.86);
-  --soft-bg: rgba(244, 239, 228, 0.76);
-  --tint-bg: rgba(201, 160, 92, 0.16);
+.app[data-theme="dark"] .place-image-badge,
+.app[data-theme="dark"] .place-image-badge.real,
+.app[data-theme="system"] .place-image-badge,
+.app[data-theme="system"] .place-image-badge.real {
+  background: rgba(14, 15, 20, 0.84) !important;
+  color: #f7f4ec !important;
+  border: 1px solid rgba(232, 201, 138, 0.35) !important;
 }
 
-.app .ai-trip-results > div[style*="border-radius: 18px"],
-.app .ai-trip-results section {
+.app[data-theme="dark"] .booking-portal-avatar,
+.app[data-theme="system"] .booking-portal-avatar {
+  background: rgba(24, 25, 34, 0.92) !important;
+  border: 1.5px solid rgba(232, 201, 138, 0.55) !important;
+  color: #f2dfb6 !important;
+}
+
+/* AI Trip Results: Keep readable in BOTH Light & Dark modes */
+.app[data-theme="dark"] .ai-trip-results > div[style*="border-radius: 18px"],
+.app[data-theme="dark"] .ai-trip-results section,
+.app[data-theme="system"] .ai-trip-results > div[style*="border-radius: 18px"],
+.app[data-theme="system"] .ai-trip-results section,
+.app[data-theme="light"] .ai-trip-results > div[style*="border-radius: 18px"],
+.app[data-theme="light"] .ai-trip-results section {
   backdrop-filter: blur(22px) saturate(155%);
   -webkit-backdrop-filter: blur(22px) saturate(155%);
 }
 
-/* Responsive polish for mobile nav dock & step bar */
+/* Mobile Responsive Polish */
 @media (max-width: 900px) {
   .app .nav-links {
     border-radius: 22px !important;
@@ -7147,4 +7224,12 @@
   .app .auth-page {
     background-attachment: scroll !important;
   }
+}
+
+.app .booking-category-card:hover,
+.app .pricing-card:hover,
+.app .saved-trip-card:hover,
+.app .quick-book-chip:hover {
+  border-color: rgba(201, 160, 92, 0.58) !important;
+  transform: translateY(-4px);
 }
