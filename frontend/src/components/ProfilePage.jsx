@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { FREE_TRIAL_LIMIT, getRemainingFreeUses, isOwnerEmail } from "../data/plans";
 
 function ProfilePage({
   user,
   savedTripsCount,
+  freeUsesCount = 0,
   onUpdateName,
   onSignOut,
   onNavigate,
@@ -13,6 +15,9 @@ function ProfilePage({
   const [errorMsg, setErrorMsg] = useState("");
 
   if (!user) return null;
+
+  const isOwner = isOwnerEmail(user.email);
+  const remainingFreeTrips = getRemainingFreeUses(freeUsesCount, user.email);
 
   const initials = (user.name || "U")
     .split(/\s+/)
@@ -57,7 +62,9 @@ function ProfilePage({
             <div>
               <h2>{user.name}</h2>
               <p>{user.email}</p>
-              <span className="profile-badge">Member since {memberSince}</span>
+              <span className="profile-badge">
+                {isOwner ? "Owner · Unlimited AI Trips" : `Member since ${memberSince}`}
+              </span>
             </div>
           </div>
 
@@ -67,8 +74,12 @@ function ProfilePage({
               <strong>{savedTripsCount}</strong>
             </div>
             <div>
-              <span>Account Mode</span>
-              <strong>Local Preview</strong>
+              <span>AI Trip Plan</span>
+              <strong>
+                {isOwner
+                  ? "Unlimited (Owner)"
+                  : `${remainingFreeTrips}/${FREE_TRIAL_LIMIT} Free`}
+              </strong>
             </div>
             <div>
               <span>Booking Portals</span>
@@ -114,6 +125,11 @@ function ProfilePage({
             <button type="button" onClick={() => onNavigate("bookings")}>
               Explore Bookings
             </button>
+            {!isOwner && (
+              <button type="button" onClick={() => onNavigate("pricing")}>
+                Plans &amp; Subscription
+              </button>
+            )}
           </div>
 
           <button type="button" className="profile-signout-btn" onClick={onSignOut}>

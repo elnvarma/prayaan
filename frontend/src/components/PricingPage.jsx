@@ -5,6 +5,7 @@ import {
   RAZORPAY_ME_URL,
   SUBSCRIPTION_PLANS,
   getRemainingFreeUses,
+  isOwnerEmail,
   saveWaitlistRequest,
 } from "../data/plans";
 import { trackEvent } from "../utils/analytics";
@@ -14,7 +15,8 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
   const [waitlistEmail, setWaitlistEmail] = useState(userEmail || "");
   const [submittedPlanId, setSubmittedPlanId] = useState(null);
 
-  const remaining = getRemainingFreeUses(freeUsesCount);
+  const isOwner = isOwnerEmail(userEmail);
+  const remaining = getRemainingFreeUses(freeUsesCount, userEmail);
 
   const handleChoosePlan = (plan) => {
     setSelectedPlan(plan);
@@ -55,19 +57,37 @@ function PricingPage({ freeUsesCount, userEmail = "", onNavigate, onOpenPlanner,
         {/* Free Trial Status Banner */}
         <div className="pricing-free-banner">
           <div>
-            <span className="pricing-free-tag">FREE STARTER</span>
+            <span className="pricing-free-tag">
+              {isOwner ? "OWNER ACCESS" : "FREE STARTER"}
+            </span>
             <h2>
-              {remaining > 0
-                ? `${remaining} of ${FREE_TRIAL_LIMIT} Free AI Trips Remaining`
-                : `You have used all ${FREE_TRIAL_LIMIT} free AI trips`}
+              {isOwner
+                ? "Unlimited AI Trips Active (Owner Account)"
+                : remaining > 0
+                  ? `${remaining} of ${FREE_TRIAL_LIMIT} Free AI Trips Remaining`
+                  : `You have used all ${FREE_TRIAL_LIMIT} free AI trips`}
             </h2>
             <p>
-              All <strong>99 booking portals</strong> (flights, hotels, trains, buses,
-              bikes, cars, tours &amp; dining) and <strong>Maps</strong> are always free to use.
+              {isOwner ? (
+                <>
+                  Signed in as <strong>{userEmail}</strong>. You have unlimited AI trip
+                  generations with no subscription required. Other users receive{" "}
+                  <strong>{FREE_TRIAL_LIMIT} free trips</strong> followed by the plans below.
+                </>
+              ) : (
+                <>
+                  All <strong>99 booking portals</strong> (flights, hotels, trains, buses,
+                  bikes, cars, tours &amp; dining) and <strong>Maps</strong> are always free to use.
+                </>
+              )}
             </p>
           </div>
           <div className="pricing-free-actions">
-            {remaining > 0 ? (
+            {isOwner ? (
+              <button type="button" className="plan-btn" onClick={onOpenPlanner}>
+                Plan Unlimited Trip →
+              </button>
+            ) : remaining > 0 ? (
               <button type="button" className="plan-btn" onClick={onOpenPlanner}>
                 Use Free Trip →
               </button>

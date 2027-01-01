@@ -12,8 +12,30 @@
 export const FREE_TRIAL_LIMIT = 3;
 export const PAYMENT_GATEWAY_READY = false; // Flip to true once Razorpay API + Cloud DB auto-unlock are connected
 export const RAZORPAY_ME_URL = "https://razorpay.me/@lokhvihar";
+
+// Owner accounts receive unlimited AI trip generations.
+// Note: For strict production enforcement, verify identity server-side via
+// Firebase / Supabase Auth or Google ID token verification + backend OWNER_EMAILS.
+export const OWNER_EMAILS = [
+  "elnvarma2003@gmail.com",
+  "eskepallilnvarma@gmail.com",
+  "support.lokhvihar@gmail.com",
+];
+
 const USAGE_KEY = "lokhvihar-free-trip-uses";
 const WAITLIST_KEY = "lokhvihar-pro-waitlist";
+
+const normalizeEmail = (email = "") => String(email || "").trim().toLowerCase();
+
+export function isOwnerEmail(email = "") {
+  const clean = normalizeEmail(email);
+  return Boolean(clean) && OWNER_EMAILS.includes(clean);
+}
+
+const getUsageKey = (userEmail = "") => {
+  const clean = normalizeEmail(userEmail);
+  return clean ? `${USAGE_KEY}:${clean}` : USAGE_KEY;
+};
 
 export const SUBSCRIPTION_PLANS = [
   {
@@ -90,26 +112,29 @@ export const SUBSCRIPTION_PLANS = [
   },
 ];
 
-export function getFreeUsageCount() {
+export function getFreeUsageCount(userEmail = "") {
+  if (isOwnerEmail(userEmail)) return 0;
   try {
-    const raw = Number(localStorage.getItem(USAGE_KEY) || "0");
+    const raw = Number(localStorage.getItem(getUsageKey(userEmail)) || "0");
     return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
   } catch {
     return 0;
   }
 }
 
-export function incrementFreeUsage() {
-  const next = getFreeUsageCount() + 1;
+export function incrementFreeUsage(userEmail = "") {
+  if (isOwnerEmail(userEmail)) return 0;
+  const next = getFreeUsageCount(userEmail) + 1;
   try {
-    localStorage.setItem(USAGE_KEY, String(next));
+    localStorage.setItem(getUsageKey(userEmail), String(next));
   } catch {
     /* ignore */
   }
   return next;
 }
 
-export function getRemainingFreeUses(count = getFreeUsageCount()) {
+export function getRemainingFreeUses(count = getFreeUsageCount(), userEmail = "") {
+  if (isOwnerEmail(userEmail)) return Infinity;
   return Math.max(0, FREE_TRIAL_LIMIT - count);
 }
 

@@ -5421,6 +5421,12 @@
   border-color: var(--error-border, #e5aaa0);
 }
 
+.trial-pill.owner {
+  background: rgba(196, 154, 98, 0.16);
+  color: var(--accent, #9b7441);
+  border-color: rgba(196, 154, 98, 0.55);
+}
+
 .pricing-content {
   max-width: 1180px;
 }

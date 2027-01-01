@@ -15,6 +15,7 @@ import {
   getFreeUsageCount,
   getRemainingFreeUses,
   incrementFreeUsage,
+  isOwnerEmail,
 } from "./data/plans";
 import AuthPage from "./components/AuthPage";
 import ProfilePage from "./components/ProfilePage";
@@ -483,8 +484,16 @@ function App() {
     readPageFromHash(Boolean(getCurrentSession()))
   );
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [freeUsesCount, setFreeUsesCount] = useState(() => getFreeUsageCount());
-  const remainingFreeTrips = getRemainingFreeUses(freeUsesCount);
+  const currentUserEmail = currentUser?.email || "";
+  const isOwner = isOwnerEmail(currentUserEmail);
+  const [freeUsesCount, setFreeUsesCount] = useState(() =>
+    getFreeUsageCount(getCurrentSession()?.email || "")
+  );
+  const remainingFreeTrips = getRemainingFreeUses(freeUsesCount, currentUserEmail);
+
+  useEffect(() => {
+    setFreeUsesCount(getFreeUsageCount(currentUserEmail));
+  }, [currentUserEmail]);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const accountMenuRef = useRef(null);
@@ -1018,7 +1027,7 @@ function App() {
   };
 
   const handleGenerateTrip = async () => {
-    if (freeUsesCount >= FREE_TRIAL_LIMIT) {
+    if (!isOwner && freeUsesCount >= FREE_TRIAL_LIMIT) {
       showToast(
         `You have used all ${FREE_TRIAL_LIMIT} free AI trips. Choose a Pro plan to continue!`,
         "warning"
@@ -1095,7 +1104,9 @@ function App() {
         aiTravelTips: parsedTips,
       };
       setSavedTrips((prev) => [newSavedTrip, ...prev].slice(0, 20));
-      setFreeUsesCount(incrementFreeUsage());
+      if (!isOwner) {
+        setFreeUsesCount(incrementFreeUsage(currentUserEmail));
+      }
       trackEvent("trip_generated", {
         from: fromLocation.trim(),
         to: destination.trim(),
@@ -1891,10 +1902,16 @@ function App() {
                 )}
 
                 <div className="trial-pill-row">
-                  <span className={`trial-pill ${remainingFreeTrips === 0 ? "exhausted" : ""}`}>
-                    {remainingFreeTrips > 0
-                      ? `${remainingFreeTrips} of ${FREE_TRIAL_LIMIT} free AI trips left · Bookings always free`
-                      : `Free limit reached (${FREE_TRIAL_LIMIT}/${FREE_TRIAL_LIMIT}) · View Pro Plans`}
+                  <span
+                    className={`trial-pill ${
+                      isOwner ? "owner" : remainingFreeTrips === 0 ? "exhausted" : ""
+                    }`}
+                  >
+                    {isOwner
+                      ? "Owner Access · Unlimited AI trips · Bookings always free"
+                      : remainingFreeTrips > 0
+                        ? `${remainingFreeTrips} of ${FREE_TRIAL_LIMIT} free AI trips left · Bookings always free`
+                        : `Free limit reached (${FREE_TRIAL_LIMIT}/${FREE_TRIAL_LIMIT}) · View Pro Plans`}
                   </span>
                 </div>
 
@@ -1906,7 +1923,7 @@ function App() {
                 >
                   {isGenerating
                     ? "Generating Your Trip..."
-                    : remainingFreeTrips === 0
+                    : !isOwner && remainingFreeTrips === 0
                       ? "Upgrade to Pro to Generate"
                       : "Generate My Trip"}
                   {!isGenerating && <span>→</span>}
@@ -2260,6 +2277,7 @@ function App() {
         <ProfilePage
           user={currentUser}
           savedTripsCount={savedTrips.length}
+          freeUsesCount={freeUsesCount}
           onUpdateName={handleUpdateUserName}
           onSignOut={handleSignOut}
           onNavigate={navigate}
