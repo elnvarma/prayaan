@@ -50,12 +50,29 @@ const hashPassword = async (password, salt) => {
   return `fnv-${(hash >>> 0).toString(16)}`;
 };
 
-const toPublicUser = (user) => ({
+const generateSessionToken = () => {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `sess-${Date.now().toString(16)}-${generateSalt()}`;
+};
+
+const toPublicUser = (user, sessionToken = generateSessionToken()) => ({
   id: user.id,
   name: user.name,
   email: user.email,
   createdAt: user.createdAt,
+  sessionToken,
 });
+
+export function ensureSessionToken(user) {
+  if (!user || !user.email) return user;
+  if (user.sessionToken) return user;
+  const updated = { ...user, sessionToken: generateSessionToken() };
+  const inLocal = Boolean(localStorage.getItem(SESSION_KEY));
+  persistSession(updated, inLocal);
+  return updated;
+}
 
 const persistSession = (publicUser, remember = true) => {
   const payload = JSON.stringify(publicUser);
@@ -228,6 +245,7 @@ export function signInWithGoogleCredential(credential, remember = true) {
     picture: payload.picture || existing.picture || "",
     provider: "google",
     createdAt: existing.createdAt,
+    sessionToken: generateSessionToken(),
   };
   persistSession(publicUser, remember);
   return publicUser;

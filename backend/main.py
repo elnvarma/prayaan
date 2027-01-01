@@ -2,9 +2,14 @@
 import json
 import os
 import re
+import secrets
+import sqlite3
+import threading
 import time
 import urllib.error
 import urllib.request
+from contextlib import closing
+from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -77,6 +82,116 @@ class ChatHistoryMessage(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     history: list[ChatHistoryMessage] = Field(default_factory=list)
+
+
+class OwnerSessionClaimRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    session_token: str | None = Field(default=None, max_length=256)
+
+
+class OwnerSessionVerifyRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    session_token: str = Field(min_length=1, max_length=256)
+
+
+# -----------------------------------------
+# OWNER SINGLE-ACTIVE-SESSION STORE
+# -----------------------------------------
+
+DEFAULT_OWNER_EMAILS = (
+    "elnvarma2003@gmail.com,"
+    "eskepallilnvarma@gmail.com,"
+    "support.lokhvihar@gmail.com"
+)
+OWNER_EMAILS = {
+    item.strip().lower()
+    for item in os.getenv("OWNER_EMAILS", DEFAULT_OWNER_EMAILS).split(",")
+    if item.strip()
+}
+
+_OWNER_SESSION_LOCK = threading.Lock()
+_OWNER_SESSION_DB_PATH = Path(__file__).resolve().parent / "owner_sessions.db"
+_OWNER_SESSION_MEMORY: dict[str, tuple[str, float]] = {}
+
+
+def _normalize_email(email: str) -> str:
+    return (email or "").strip().lower()
+
+
+def _init_owner_session_db() -> bool:
+    try:
+        with closing(sqlite3.connect(_OWNER_SESSION_DB_PATH, timeout=5)) as conn:
+            with conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS owner_sessions (
+                        email TEXT PRIMARY KEY,
+                        session_token TEXT NOT NULL,
+                        updated_at REAL NOT NULL
+                    )
+                    """
+                )
+        return True
+    except Exception as error:
+        print(f"Owner session SQLite unavailable, using memory store: {error}")
+        return False
+
+
+_USE_SQLITE_SESSIONS = _init_owner_session_db()
+
+
+def _get_owner_session(email: str) -> tuple[str, float] | None:
+    if _USE_SQLITE_SESSIONS:
+        try:
+            with closing(sqlite3.connect(_OWNER_SESSION_DB_PATH, timeout=5)) as conn:
+                row = conn.execute(
+                    "SELECT session_token, updated_at FROM owner_sessions WHERE email = ?",
+                    (email,),
+                ).fetchone()
+                if row:
+                    return (str(row[0]), float(row[1]))
+                return None
+        except Exception:
+            pass
+    return _OWNER_SESSION_MEMORY.get(email)
+
+
+def _set_owner_session(email: str, token: str, updated_at: float) -> None:
+    _OWNER_SESSION_MEMORY[email] = (token, updated_at)
+    if _USE_SQLITE_SESSIONS:
+        try:
+            with closing(sqlite3.connect(_OWNER_SESSION_DB_PATH, timeout=5)) as conn:
+                with conn:
+                    conn.execute(
+                        """
+                        INSERT INTO owner_sessions (email, session_token, updated_at)
+                        VALUES (?, ?, ?)
+                        ON CONFLICT(email) DO UPDATE SET
+                            session_token = excluded.session_token,
+                            updated_at = excluded.updated_at
+                        """,
+                        (email, token, updated_at),
+                    )
+        except Exception:
+            pass
+
+
+def _delete_owner_session_if_match(email: str, token: str) -> bool:
+    existing = _get_owner_session(email)
+    if not existing or existing[0] != token:
+        return False
+    _OWNER_SESSION_MEMORY.pop(email, None)
+    if _USE_SQLITE_SESSIONS:
+        try:
+            with closing(sqlite3.connect(_OWNER_SESSION_DB_PATH, timeout=5)) as conn:
+                with conn:
+                    conn.execute(
+                        "DELETE FROM owner_sessions WHERE email = ? AND session_token = ?",
+                        (email, token),
+                    )
+        except Exception:
+            pass
+    return True
 
 
 # -----------------------------------------
@@ -560,3 +675,74 @@ Reply directly to the user's current message.
         "model": used_model,
         "reply": answer.strip(),
     }
+
+
+# -----------------------------------------
+# OWNER SINGLE-ACTIVE-SESSION ENDPOINTS
+# -----------------------------------------
+
+@app.post("/api/owner-session/claim")
+def claim_owner_session(req: OwnerSessionClaimRequest):
+    email = _normalize_email(req.email)
+    if email not in OWNER_EMAILS:
+        return {"enforced": False, "active": True}
+
+    token = (req.session_token or "").strip() or secrets.token_urlsafe(32)
+    now = time.time()
+    with _OWNER_SESSION_LOCK:
+        _set_owner_session(email, token, now)
+
+    return {
+        "enforced": True,
+        "active": True,
+        "email": email,
+        "session_token": token,
+        "updated_at": now,
+    }
+
+
+@app.post("/api/owner-session/verify")
+def verify_owner_session(req: OwnerSessionVerifyRequest):
+    email = _normalize_email(req.email)
+    if email not in OWNER_EMAILS:
+        return {"enforced": False, "active": True}
+
+    token = req.session_token.strip()
+    now = time.time()
+    with _OWNER_SESSION_LOCK:
+        existing = _get_owner_session(email)
+        if existing is None:
+            # Server restarted without a record; adopt this active session
+            # so a Render cold restart doesn't kick out a legitimate owner.
+            _set_owner_session(email, token, now)
+            return {
+                "enforced": True,
+                "active": True,
+                "email": email,
+            }
+
+        if existing[0] == token:
+            return {
+                "enforced": True,
+                "active": True,
+                "email": email,
+            }
+
+    return {
+        "enforced": True,
+        "active": False,
+        "reason": "logged_in_elsewhere",
+        "email": email,
+    }
+
+
+@app.post("/api/owner-session/release")
+def release_owner_session(req: OwnerSessionVerifyRequest):
+    email = _normalize_email(req.email)
+    if email not in OWNER_EMAILS:
+        return {"enforced": False, "released": False}
+
+    with _OWNER_SESSION_LOCK:
+        released = _delete_owner_session_if_match(email, req.session_token.strip())
+
+    return {"enforced": True, "released": released}

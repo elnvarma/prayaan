@@ -20,10 +20,18 @@ import {
 import AuthPage from "./components/AuthPage";
 import ProfilePage from "./components/ProfilePage";
 import {
+  ensureSessionToken,
   getCurrentSession,
   signOutUser,
   updateProfileName,
 } from "./utils/auth";
+import {
+  OWNER_ACTIVE_SESSIONS_KEY,
+  claimOwnerSession,
+  isLocalOwnerSessionActive,
+  releaseOwnerSession,
+  verifyOwnerSession,
+} from "./utils/ownerSession";
 import { trackEvent, trackPageView } from "./utils/analytics";
 import { postAiApi, warmUpBackend } from "./utils/api";
 
@@ -494,6 +502,71 @@ function App() {
   useEffect(() => {
     setFreeUsesCount(getFreeUsageCount(currentUserEmail));
   }, [currentUserEmail]);
+
+  const forceLogoutForAnotherDevice = () => {
+    signOutUser();
+    setCurrentUser(null);
+    setAccountMenuOpen(false);
+    setActivePage("auth");
+    showToast(
+      "Ee owner account inkoka chota (device/tab) login ayyindhi. Security kosam ikkada logout chesamu.",
+      "warning"
+    );
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Single-active-session enforcement for owner accounts
+  useEffect(() => {
+    if (!currentUser || !isOwner) return undefined;
+
+    let sessionUser = currentUser;
+    if (!sessionUser.sessionToken) {
+      sessionUser = ensureSessionToken(sessionUser);
+      setCurrentUser(sessionUser);
+      claimOwnerSession(sessionUser.email, sessionUser.sessionToken);
+      return undefined;
+    }
+
+    const activeToken = sessionUser.sessionToken;
+    const activeEmail = sessionUser.email;
+    let cancelled = false;
+
+    const checkSession = async () => {
+      if (cancelled) return;
+      const status = await verifyOwnerSession(activeEmail, activeToken);
+      if (!cancelled && status && status.active === false) {
+        forceLogoutForAnotherDevice();
+      }
+    };
+
+    const handleStorage = (event) => {
+      if (event.key === OWNER_ACTIVE_SESSIONS_KEY) {
+        if (!isLocalOwnerSessionActive(activeEmail, activeToken)) {
+          forceLogoutForAnotherDevice();
+        }
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        checkSession();
+      }
+    };
+
+    checkSession();
+    const intervalId = setInterval(checkSession, 15000);
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+    };
+  }, [currentUser?.email, currentUser?.sessionToken, isOwner]);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
   const accountMenuRef = useRef(null);
@@ -532,7 +605,7 @@ function App() {
       /* storage unavailable, ignore */
     }
     // body background kuda match avvali (overscroll / page edges)
-    document.body.style.background = theme === "dark" ? "#111a16" : "#f8f6f0";
+    document.body.style.background = "#f8f6f0";
   }, [theme]);
 
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -673,14 +746,21 @@ function App() {
   };
 
   const handleAuthSuccess = (user) => {
-    setCurrentUser(user);
+    const sessionUser = ensureSessionToken(user);
+    if (isOwnerEmail(sessionUser?.email)) {
+      claimOwnerSession(sessionUser.email, sessionUser.sessionToken);
+    }
+    setCurrentUser(sessionUser);
     setAccountMenuOpen(false);
     setActivePage("profile");
-    showToast(`Welcome, ${user.name.split(" ")[0]}!`, "success");
+    showToast(`Welcome, ${sessionUser.name.split(" ")[0]}!`, "success");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleSignOut = () => {
+    if (currentUser && isOwnerEmail(currentUser.email) && currentUser.sessionToken) {
+      releaseOwnerSession(currentUser.email, currentUser.sessionToken);
+    }
     signOutUser();
     setCurrentUser(null);
     setAccountMenuOpen(false);
@@ -1027,6 +1107,17 @@ function App() {
   };
 
   const handleGenerateTrip = async () => {
+    if (isOwner && currentUser?.sessionToken) {
+      const status = await verifyOwnerSession(
+        currentUserEmail,
+        currentUser.sessionToken
+      );
+      if (status && status.active === false) {
+        forceLogoutForAnotherDevice();
+        return;
+      }
+    }
+
     if (!isOwner && freeUsesCount >= FREE_TRIAL_LIMIT) {
       showToast(
         `You have used all ${FREE_TRIAL_LIMIT} free AI trips. Choose a Pro plan to continue!`,
@@ -1952,7 +2043,7 @@ function App() {
 
           {/* AI RESULTS */}
           {showResults && (
-            <div style={{ width: "min(850px, 92%)", margin: "0 auto" }}>
+            <div className="ai-trip-results" style={{ width: "min(850px, 92%)", margin: "0 auto" }}>
               <div className="section-heading">
                 <p className="tagline">YOUR JOURNEY STARTS HERE</p>
                 <h2>Your AI Trip Plan</h2>

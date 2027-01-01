@@ -6263,3 +6263,279 @@
 .app[data-theme="dark"] .pricing-cta-btn.primary:hover {
   color: #111113 !important;
 }
+
+/* ============================================================
+   GLOBAL BLACK TEXT SYSTEM (ALL PAGES, ALL MODES)
+   Every heading, label, body copy, button, badge, popup,
+   footer & card across Light, Dark and System modes uses crisp
+   black text on bright pearl-white or Champagne Gold surfaces
+   so nothing is ever white or invisible.
+   ============================================================ */
+
+.app,
+.app[data-theme="light"],
+.app[data-theme="dark"],
+.app[data-theme="system"],
+.app .ai-trip-results,
+.app[data-theme="dark"] .ai-trip-results,
+.app[data-theme="system"] .ai-trip-results {
+  --text-primary: #000000;
+  --text-secondary: #111113;
+  --text-muted: #27272a;
+  --brand: #000000;
+  --brand-hover: #27272a;
+  --accent: #111113;
+  --on-brand: #000000;
+  --on-gold: #000000;
+  --disabled-text: #52525b;
+  --card-bg: #ffffff;
+  --card-bg-secondary: #f4f1ea;
+  --input-bg: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(15, 23, 42, 0.14);
+  --soft-bg: #f4f1ea;
+  --tint-bg: rgba(201, 160, 92, 0.16);
+  --border-color: rgba(15, 23, 42, 0.14);
+  --track-bg: rgba(15, 23, 42, 0.14);
+  --shadow-color: rgba(15, 23, 42, 0.1);
+  --error-bg: #ffe4e6;
+  --error-border: #fb7185;
+  --error-text: #000000;
+  color: #000000;
+}
+
+/* Keep all dark-mode smoked-glass cards bright pearl white for black text */
+.app[data-theme="dark"] .auth-card,
+.app[data-theme="dark"] .profile-card,
+.app[data-theme="dark"] .pricing-card,
+.app[data-theme="dark"] .pricing-free-banner,
+.app[data-theme="dark"] .pricing-checkout-card,
+.app[data-theme="dark"] .pricing-faq-card,
+.app[data-theme="dark"] .trip-tools-card,
+.app[data-theme="dark"] .weather-card,
+.app[data-theme="dark"] .weather-widget,
+.app[data-theme="dark"] .trip-map-card,
+.app[data-theme="dark"] .quick-book-strip,
+.app[data-theme="dark"] .maps-sidebar,
+.app[data-theme="dark"] .saved-trip-card,
+.app[data-theme="dark"] .legal-card,
+.app[data-theme="dark"] .planner-card,
+.app[data-theme="dark"] .booking-search-card,
+.app[data-theme="dark"] .booking-detail-card,
+.app[data-theme="dark"] .booking-category-card,
+.app[data-theme="dark"] .booking-result-card,
+.app[data-theme="dark"] .booking-confirmation,
+.app[data-theme="system"] .auth-card,
+.app[data-theme="system"] .profile-card,
+.app[data-theme="system"] .pricing-card,
+.app[data-theme="system"] .pricing-free-banner,
+.app[data-theme="system"] .pricing-checkout-card,
+.app[data-theme="system"] .pricing-faq-card,
+.app[data-theme="system"] .trip-tools-card,
+.app[data-theme="system"] .weather-card,
+.app[data-theme="system"] .weather-widget,
+.app[data-theme="system"] .trip-map-card,
+.app[data-theme="system"] .quick-book-strip,
+.app[data-theme="system"] .maps-sidebar,
+.app[data-theme="system"] .saved-trip-card,
+.app[data-theme="system"] .legal-card,
+.app[data-theme="system"] .planner-card,
+.app[data-theme="system"] .booking-search-card,
+.app[data-theme="system"] .booking-detail-card,
+.app[data-theme="system"] .booking-category-card,
+.app[data-theme="system"] .booking-result-card,
+.app[data-theme="system"] .booking-confirmation {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #000000 !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Keep light/pearl backgrounds on footers so footer text is crisp black */
+.app .site-footer,
+.app .booking-footer,
+.app[data-theme="dark"] .site-footer,
+.app[data-theme="dark"] .booking-footer,
+.app[data-theme="system"] .site-footer,
+.app[data-theme="system"] .booking-footer {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-top: 1px solid rgba(201, 160, 92, 0.45) !important;
+  color: #000000 !important;
+}
+
+.app .site-footer *,
+.app .booking-footer * {
+  color: #000000 !important;
+}
+
+/* Soft bright overlay on Auth brand photo panel for crisp black text */
+.app .auth-brand-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.92) 100%
+  ) !important;
+}
+
+.app .auth-brand-panel,
+.app .auth-brand-content,
+.app .auth-brand-content h1,
+.app .auth-brand-content p,
+.app .auth-brand-content .booking-eyebrow,
+.app .auth-perks,
+.app .auth-perks li {
+  color: #000000 !important;
+}
+
+/* Bright calendar popup in all themes */
+.app[data-theme="dark"] .date-calendar-popup,
+.app[data-theme="system"] .date-calendar-popup {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.22) !important;
+}
+
+.app[data-theme="dark"] .date-calendar-title,
+.app[data-theme="system"] .date-calendar-title,
+.app[data-theme="dark"] .date-calendar-weekdays span,
+.app[data-theme="system"] .date-calendar-weekdays span,
+.app[data-theme="dark"] .date-calendar-day,
+.app[data-theme="system"] .date-calendar-day,
+.app[data-theme="dark"] .date-calendar-nav,
+.app[data-theme="system"] .date-calendar-nav {
+  color: #000000 !important;
+}
+
+.app[data-theme="dark"] .date-calendar-nav,
+.app[data-theme="system"] .date-calendar-nav {
+  background: #f4f4f5 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+.app[data-theme="dark"] .date-calendar-day:disabled,
+.app[data-theme="system"] .date-calendar-day:disabled {
+  color: #71717a !important;
+}
+
+/* Seats & booking UI */
+.app[data-theme="dark"] .booking-seat,
+.app[data-theme="system"] .booking-seat {
+  background: #f4f4f5 !important;
+  color: #000000 !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+.app[data-theme="dark"] .booking-seat.occupied,
+.app[data-theme="system"] .booking-seat.occupied {
+  background: #e4e4e7 !important;
+  color: #000000 !important;
+  border-color: #cbd5e1 !important;
+  opacity: 0.65;
+}
+
+.app .booking-portal-avatar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1.5px solid #c9a05c !important;
+  color: #000000 !important;
+}
+
+/* Chat widget bright gold/white header, bubbles & buttons with black text */
+.app .chat-widget-header,
+.app .chat-bubble.user,
+.app .chat-widget-input-row button,
+.app .chat-widget-fab {
+  background: linear-gradient(135deg, #d8b574, #be9249) !important;
+  color: #000000 !important;
+}
+
+.app .chat-widget-header *,
+.app .chat-widget-icon-btn {
+  color: #000000 !important;
+}
+
+.app .chat-widget-icon-btn {
+  background: rgba(255, 255, 255, 0.52) !important;
+}
+
+/* Avatars, pills, badges, map pins, tabs & action buttons -> black text */
+.app .nav-user-avatar,
+.app .profile-avatar,
+.app .trip-map-gmaps-btn,
+.app .trip-map-tabs button.active,
+.app .trip-tools-tabs button.active,
+.app .pack-add-form button,
+.app .split-add-person button,
+.app .split-expense-form button,
+.app .trip-map-pin,
+.app .trip-map-chip-num,
+.app .maps-mode-tabs button.active,
+.app .maps-search-form button,
+.app .maps-result-num,
+.app .maps-gmaps-nearby-link,
+.app .pricing-cta-btn:hover,
+.app .pricing-cta-btn.primary,
+.app .pricing-waitlist-form button {
+  background: linear-gradient(135deg, #d8b574, #be9249) !important;
+  color: #000000 !important;
+  border-color: #be9249 !important;
+}
+
+.app .place-image-badge,
+.app .place-image-badge.real,
+.app .place-image-maps-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #000000 !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+/* Legacy planner results hero override (formerly white !important) */
+.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > .tagline,
+.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) h2,
+.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > p,
+.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > div > div p,
+.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > div > div strong {
+  color: #000000 !important;
+  text-shadow: none !important;
+}
+
+.app #trip-planner > div[style*="850px"]:has(> .section-heading) > div:nth-child(2) > div > div {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Universal black text across every remaining text element inside the app */
+.app h1,
+.app h2,
+.app h3,
+.app h4,
+.app h5,
+.app h6,
+.app p,
+.app span,
+.app label,
+.app a,
+.app li,
+.app small,
+.app strong,
+.app button,
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app select,
+.app textarea,
+.app option,
+.app .tagline,
+.app .booking-eyebrow,
+.app .legal-eyebrow,
+.app .trial-pill,
+.app .toast-banner,
+.app .nav-links button,
+.app .nav-links a,
+.app .login-btn {
+  color: #000000 !important;
+}
+
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"])::placeholder,
+.app textarea::placeholder {
+  color: #3f3f46 !important;
+}
