@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { parseAiMarkdown, stripMarkdown } from "../utils/aiMarkdown";
+import { useMemo, useState } from "react";
+import { parseAiMarkdown, parseHangoutPlan, stripMarkdown } from "../utils/aiMarkdown";
 
 function renderInlineMarkdown(text = "") {
   const tokens = [];
@@ -223,20 +223,196 @@ export function SmartChecklistBoard({
   );
 }
 
-export function SmartPlanCards({ markdown, title, quickLinks }) {
-  const parsed = useMemo(() => parseAiMarkdown(markdown), [markdown]);
+export function SmartPlanCards({ markdown, title, city, budget, slot, vibe, quickLinks, onPlanFullTrip }) {
+  const hangout = useMemo(() => parseHangoutPlan(markdown), [markdown]);
+  const fallback = useMemo(() => parseAiMarkdown(markdown), [markdown]);
+  const [visitedIds, setVisitedIds] = useState({});
 
+  const toggleVisited = (id) => {
+    setVisitedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  // Use rich Hangout Timeline Board when time-stops are detected
+  if (hangout.stops.length > 0) {
+    const visitedCount = hangout.stops.filter((s) => visitedIds[s.id]).length;
+    const costShort = hangout.totalCost
+      ? hangout.totalCost.replace(/\(.*\)/g, "").trim()
+      : `~₹${budget}`;
+    const mapsQueryBase = city ? ` ${city}` : "";
+
+    return (
+      <div className="smart-board hangout-board">
+        {/* Hero Overview */}
+        <div className="smart-hero hangout-hero">
+          <div className="smart-hero-text">
+            <span className="smart-kicker">
+              {vibe ? vibe.toUpperCase() : "CURATED HANGOUT TIMELINE"}
+            </span>
+            <h3>{hangout.headline || title}</h3>
+            {hangout.disclaimer && <p>{hangout.disclaimer}</p>}
+          </div>
+
+          <div className="hangout-stats-strip">
+            <div className="hangout-stat-pill">
+              <span>Stops</span>
+              <strong>{hangout.stops.length} Places</strong>
+            </div>
+            <div className="hangout-stat-pill gold">
+              <span>Est. Total</span>
+              <strong>{costShort}</strong>
+            </div>
+            {slot && (
+              <div className="hangout-stat-pill">
+                <span>Slot</span>
+                <strong>{slot.split("(")[0].trim()}</strong>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Stop Visit Progress */}
+        <div className="hangout-progress-row">
+          <span className="hangout-progress-label">
+            Tap stops to mark visited as you go — <strong>{visitedCount}/{hangout.stops.length}</strong> done
+          </span>
+          <div className="smart-progress-track">
+            <div
+              className="smart-progress-fill"
+              style={{ width: `${Math.round((visitedCount / hangout.stops.length) * 100)}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Vertical Timeline of Stops */}
+        <div className="hangout-timeline">
+          {hangout.stops.map((stop, idx) => {
+            const done = Boolean(visitedIds[stop.id]);
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+              `${stop.title}${mapsQueryBase}`
+            )}`;
+            return (
+              <article
+                key={stop.id}
+                className={`hangout-stop-card ${done ? "visited" : ""}`}
+              >
+                <div className="hangout-rail" aria-hidden="true">
+                  <button
+                    type="button"
+                    className={`hangout-pin ${done ? "done" : ""}`}
+                    onClick={() => toggleVisited(stop.id)}
+                    aria-label={done ? `Mark ${stop.title} not visited` : `Mark ${stop.title} visited`}
+                  >
+                    {done ? "✓" : idx + 1}
+                  </button>
+                  {idx < hangout.stops.length - 1 && <span className="hangout-connector" />}
+                </div>
+
+                <div className="hangout-stop-body">
+                  <div className="hangout-stop-top">
+                    <span className="hangout-time-chip">🕒 {stop.time}</span>
+                    {stop.cost && <span className="hangout-cost-chip">💰 {stop.cost}</span>}
+                  </div>
+
+                  <h4>{stop.title}</h4>
+
+                  {stop.notes.map((n, i) => (
+                    <p key={i} className="smart-para">{renderInlineMarkdown(n)}</p>
+                  ))}
+
+                  {stop.tryItems.length > 0 && (
+                    <div className="hangout-try-block">
+                      <span className="hangout-try-label">What to try</span>
+                      <ul className="hangout-try-list">
+                        {stop.tryItems.map((it, i) => (
+                          <li key={i}>{renderInlineMarkdown(it)}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="hangout-stop-actions">
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hangout-map-link"
+                    >
+                      Open in Maps ↗
+                    </a>
+                    <button
+                      type="button"
+                      className={`hangout-done-btn ${done ? "done" : ""}`}
+                      onClick={() => toggleVisited(stop.id)}
+                    >
+                      {done ? "Visited ✓" : "Mark Visited"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Budget Summary Callout */}
+        {hangout.totalCost && (
+          <div className="hangout-total-banner">
+            <div>
+              <span className="smart-kicker" style={{ marginBottom: 2 }}>ESTIMATED BUDGET BREAKDOWN</span>
+              <strong>Total Approx. Cost: {hangout.totalCost}</strong>
+            </div>
+            {onPlanFullTrip && city && (
+              <button
+                type="button"
+                className="smart-cta-btn"
+                onClick={onPlanFullTrip}
+              >
+                Plan Full {city} Trip →
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Quick Tips Deck */}
+        {hangout.tips.length > 0 && (
+          <div className="hangout-tips-deck">
+            <h4>💡 Quick Outing Tips</h4>
+            <div className="hangout-tips-grid">
+              {hangout.tips.map((tip, idx) => (
+                <div key={idx} className="hangout-tip-card">
+                  <span aria-hidden="true">
+                    {idx === 0 ? "💧" : idx === 1 ? "👟" : idx === 2 ? "🥗" : "✨"}
+                  </span>
+                  <div>{renderInlineMarkdown(tip)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {hangout.footerNotes.length > 0 && (
+          <div className="smart-tip-callout">
+            <span aria-hidden="true">🗺️</span>
+            <div>{renderInlineMarkdown(hangout.footerNotes.join(" "))} Verify exact place names &amp; hours on Google Maps before heading out.</div>
+          </div>
+        )}
+
+        {quickLinks}
+      </div>
+    );
+  }
+
+  // Fallback for generic AI section output
   return (
     <div className="smart-board">
       <div className="smart-hero compact">
         <div className="smart-hero-text">
           <span className="smart-kicker">AI CURATED PLAN</span>
-          <h3>{parsed.headline || title}</h3>
+          <h3>{fallback.headline || title}</h3>
         </div>
       </div>
 
       <div className="smart-timeline">
-        {parsed.sections.map((sec, idx) => (
+        {fallback.sections.map((sec, idx) => (
           <article key={sec.id} className="smart-timeline-card">
             <div className="smart-timeline-step" aria-hidden="true">
               {idx + 1}
@@ -269,10 +445,10 @@ export function SmartPlanCards({ markdown, title, quickLinks }) {
         ))}
       </div>
 
-      {parsed.footerNotes.length > 0 && (
+      {fallback.footerNotes.length > 0 && (
         <div className="smart-tip-callout">
           <span aria-hidden="true">ℹ️</span>
-          <div>{renderInlineMarkdown(parsed.footerNotes.join(" "))}</div>
+          <div>{renderInlineMarkdown(fallback.footerNotes.join(" "))}</div>
         </div>
       )}
 

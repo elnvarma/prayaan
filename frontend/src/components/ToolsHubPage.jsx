@@ -566,7 +566,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     setHangoutResult("");
     trackEvent("hangout_plan_generated", { city: hangoutCity.trim(), vibe: hangoutVibe });
     try {
-      const prompt = `Create a fun, practical local hangout plan in ${hangoutCity.trim()} for ${hangoutSlot} with a budget of around ₹${hangoutBudget} per person. Vibe: ${hangoutVibe}. Format strictly with ### headings for each time stop (3 to 4 stops) followed by short bullet points (what to do, what to eat/try, rough cost estimate). End with one brief note that prices are approximate estimates.`;
+      const prompt = `Create a fun, realistic local hangout plan strictly inside ${hangoutCity.trim()} (do NOT mix neighborhoods from other cities) for ${hangoutSlot} with a budget around ₹${hangoutBudget} per person. Vibe: ${hangoutVibe}. Format strictly as:\n**Evening Hangout Plan – ${hangoutCity.trim()} (${hangoutSlot})**\n*(All prices are rough estimates)*\n\nFor each of 4 to 5 stops:\n- **START TIME – END TIME | Real Spot Name (Area inside ${hangoutCity.trim()})**\n  - *What to try:* concise food/activity items\n  - *Cost:* ₹XXX\n\nThen include:\n**Total Approx. Cost:** ₹XXX – ₹XXX\n**Quick tips:**\n- 3 concise practical bullets (including a veg option tip if relevant).`;
       const data = await postAiApi("chat", { message: prompt, history: [] }, { timeoutMs: 45000 });
       setHangoutResult(data?.reply || "Unable to generate hangout plan right now.");
     } catch (err) {
@@ -903,6 +903,11 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
               <SmartPlanCards
                 markdown={hangoutResult}
                 title={`${hangoutCity} — ${hangoutVibe}`}
+                city={hangoutCity.trim()}
+                budget={hangoutBudget}
+                slot={hangoutSlot}
+                vibe={hangoutVibe}
+                onPlanFullTrip={() => onPlanPreset?.({ destination: hangoutCity.trim() })}
                 quickLinks={
                   <div className="tools-quick-links">
                     <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer">Zomato ↗</a>

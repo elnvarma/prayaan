@@ -126,3 +126,180 @@ export function parseAiMarkdown(markdown = "") {
 
   return { headline, sections, footerNotes };
 }
+
+const TIME_PATTERN = /\b\d{1,2}(?::\d{2})?\s*(?:AM|PM)\s*(?:[-–—to]+\s*\d{1,2}(?::\d{2})?\s*(?:AM|PM))?/i;
+
+export function parseHangoutPlan(markdown = "") {
+  const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+  let headline = "";
+  let disclaimer = "";
+  let totalCost = "";
+  const stops = [];
+  const tips = [];
+  const footerNotes = [];
+  let mode = "body"; // "body" | "tips"
+  let currentStop = null;
+
+  const pushStopFromHeader = (rawText) => {
+    const clean = stripMarkdown(rawText)
+      .replace(/^(?:[-*•+]\s+|\d+[.)]\s+)/, "")
+      .trim();
+    const pipeParts = clean.split(/\s*\|\s*/);
+    let time = "";
+    let title = clean;
+
+    if (pipeParts.length >= 2) {
+      if (TIME_PATTERN.test(pipeParts[0])) {
+        time = pipeParts[0].trim();
+        title = pipeParts.slice(1).join(" · ").trim();
+      } else if (TIME_PATTERN.test(pipeParts[1])) {
+        title = pipeParts[0].trim();
+        time = pipeParts[1].trim();
+      } else {
+        title = pipeParts.join(" · ").trim();
+      }
+    } else {
+      const m = clean.match(TIME_PATTERN);
+      if (m) {
+        time = m[0].trim();
+        title = clean.replace(m[0], "").replace(/^[\s:–—-]+|[\s:–—-]+$/g, "").trim();
+      }
+    }
+
+    currentStop = {
+      id: `stop-${stops.length + 1}`,
+      time: time || `Stop ${stops.length + 1}`,
+      title: title || clean,
+      cost: "",
+      tryItems: [],
+      notes: [],
+    };
+    stops.push(currentStop);
+    mode = "body";
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || /^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) continue;
+    const plain = stripMarkdown(trimmed);
+
+    // Total approx cost summary line
+    if (/^total\s+(?:approx\.?\s*)?(?:cost|budget|estimate)/i.test(plain)) {
+      totalCost = plain.replace(/^total\s+(?:approx\.?\s*)?(?:cost|budget|estimate)\s*[:–—-]*\s*/i, "").trim();
+      currentStop = null;
+      continue;
+    }
+
+    // Quick tips header
+    if (/^(?:#{1,6}\s*)?(?:quick\s*)?tips?:?$/i.test(plain) || /^quick\s*tips/i.test(plain)) {
+      mode = "tips";
+      currentStop = null;
+      continue;
+    }
+
+    // Headline / disclaimer before stops start
+    if (stops.length === 0 && mode === "body") {
+      if (!headline && (/^\*\*[^*]+\*\*/.test(trimmed) || /^#{1,6}\s+/.test(trimmed)) && !TIME_PATTERN.test(plain)) {
+        headline = cleanTitle(plain);
+        continue;
+      }
+      if (/^\*[^*]+\*$/.test(trimmed) && /estimate|price|vary|approx/i.test(plain)) {
+        disclaimer = plain.replace(/^\(|\)$/g, "").trim();
+        continue;
+      }
+      if (/^\(.*estimate.*\)$/i.test(plain)) {
+        disclaimer = plain.replace(/^\(|\)$/g, "").trim();
+        continue;
+      }
+    }
+
+    // If inside tips mode
+    if (mode === "tips") {
+      const tipMatch = trimmed.match(/^(?:[-*•+]|\d+[.)])\s+(.*)$/);
+      if (tipMatch) {
+        tips.push(tipMatch[1].trim());
+        continue;
+      }
+      if (/\?$/.test(plain) || /^(enjoy|have fun|safe|do you prefer|want me)/i.test(plain)) {
+        footerNotes.push(trimmed);
+        continue;
+      }
+      tips.push(trimmed);
+      continue;
+    }
+
+    // Detect a new stop header:
+    // Case A: Heading line (### 4:00 PM | Spot)
+    if (/^#{1,6}\s+/.test(trimmed)) {
+      pushStopFromHeader(trimmed.replace(/^#{1,6}\s+/, ""));
+      continue;
+    }
+    // Case B: Top-level bullet or numbered line with bold time/pipe OR bold title containing time
+    const isTopLevelList = /^(?:[-*•+]|\d+[.)])\s+\*\*/.test(trimmed);
+    const bulletBody = trimmed.replace(/^(?:[-*•+]|\d+[.)])\s+/, "").trim();
+    const isStopLine =
+      isTopLevelList &&
+      (TIME_PATTERN.test(bulletBody) || /\|/.test(bulletBody)) &&
+      !/^\*?(?:what to try|cost|price|budget)/i.test(stripMarkdown(bulletBody));
+
+    if (isStopLine) {
+      pushStopFromHeader(bulletBody);
+      continue;
+    }
+
+    // Trailing question / sign-off
+    if (
+      stops.length > 0 &&
+      (/^\*[^*]+\*$/.test(trimmed) || /\?$/.test(plain)) &&
+      !/^(?:what to try|cost|note)/i.test(plain)
+    ) {
+      footerNotes.push(trimmed);
+      continue;
+    }
+
+    // Details belonging to the current stop
+    if (currentStop) {
+      const itemText = trimmed.replace(/^(?:[-*•+]|\d+[.)])\s+/, "").trim();
+      const itemPlain = stripMarkdown(itemText);
+
+      // Cost line
+      if (/^(?:cost|approx\.?\s*cost|budget|price)\s*:/i.test(itemPlain)) {
+        currentStop.cost = itemPlain.replace(/^(?:cost|approx\.?\s*cost|budget|price)\s*:\s*/i, "").trim();
+        continue;
+      }
+
+      // "What to try:" line (inline or header for nested bullets)
+      if (/^what to try\s*:/i.test(itemPlain)) {
+        const after = itemText.replace(/^\*?what to try\s*:\*?\s*/i, "").trim();
+        if (after) currentStop.tryItems.push(after);
+        continue;
+      }
+
+      // Otherwise treat as a try/activity item if it's a bullet, or a short note
+      if (/^(?:[-*•+]|\d+[.)])\s+/.test(trimmed)) {
+        currentStop.tryItems.push(itemText);
+      } else {
+        currentStop.notes.push(itemText);
+      }
+      continue;
+    }
+
+    // Fallback note before any stop
+    if (!headline && plain.length < 100) {
+      headline = cleanTitle(plain);
+    } else if (/estimate|price|vary/i.test(plain) && !disclaimer) {
+      disclaimer = plain.replace(/^\(|\)$/g, "").trim();
+    } else {
+      footerNotes.push(trimmed);
+    }
+  }
+
+  return {
+    headline,
+    disclaimer,
+    totalCost,
+    stops,
+    tips,
+    footerNotes,
+  };
+}
