@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { trackEvent } from "../utils/analytics";
+
+const SPONSOR_STORAGE_KEY = "lokhvihar-sponsor-inquiries-v1";
+const SUPPORT_EMAIL = "support.lokhvihar@gmail.com";
 
 const LIVE_PARTNER_DEALS = [
   {
@@ -29,13 +33,80 @@ const LIVE_PARTNER_DEALS = [
 
 function MonetizationStrip({ city = "", country = "", page = "tools", onNavigate }) {
   const locationLabel = [city, country].filter(Boolean).join(", ") || "your area";
-  const sponsorSubject = encodeURIComponent(
-    `Featured Local Spot Inquiry — ${locationLabel} (LOKHVIHAR)`
-  );
-  const sponsorBody = encodeURIComponent(
-    `Hi LOKHVIHAR Team,\n\nI would like to feature my cafe / shop / business on LOKHVIHAR (${page === "quick" ? "Quick Apps" : "Weekend Chill"}) for ${locationLabel}.\n\nBusiness Name:\nCity / Area:\nContact Number:\n`
-  );
-  const sponsorMailUrl = `mailto:support.lokhvihar@gmail.com?subject=${sponsorSubject}&body=${sponsorBody}`;
+  const [modalOpen, setModalOpen] = useState(false);
+  const [shopName, setShopName] = useState("");
+  const [shopCity, setShopCity] = useState(locationLabel);
+  const [shopType, setShopType] = useState("Cafe / Tea Stall");
+  const [shopPhone, setShopPhone] = useState("");
+  const [shopPlan, setShopPlan] = useState("₹999 / month — Featured Top Spot");
+  const [copied, setCopied] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const openModal = () => {
+    setShopCity(locationLabel);
+    setSubmitted(false);
+    setCopied(false);
+    setModalOpen(true);
+    trackEvent("sponsor_inquiry_clicked", { page, city });
+  };
+
+  const buildMessage = () => {
+    return [
+      `Hi LOKHVIHAR Team,`,
+      ``,
+      `I would like to feature my business on LOKHVIHAR (${page === "quick" ? "Quick Apps" : "Weekend Chill"}).`,
+      ``,
+      `Business Name: ${shopName.trim() || "(Enter business name)"}`,
+      `Category: ${shopType}`,
+      `City / Town / Area: ${shopCity.trim() || locationLabel}`,
+      `Phone / WhatsApp: ${shopPhone.trim() || "(Enter phone number)"}`,
+      `Preferred Plan: ${shopPlan}`,
+    ].join("\n");
+  };
+
+  const subjectText = `Featured Local Spot — ${shopName.trim() || locationLabel} (LOKHVIHAR)`;
+  const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    SUPPORT_EMAIL
+  )}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(buildMessage())}`;
+  const mailtoUrl = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+    subjectText
+  )}&body=${encodeURIComponent(buildMessage())}`;
+
+  const saveAndSendGmail = (e) => {
+    e.preventDefault();
+    try {
+      const existing = JSON.parse(localStorage.getItem(SPONSOR_STORAGE_KEY) || "[]");
+      const entry = {
+        shopName: shopName.trim(),
+        shopType,
+        shopCity: shopCity.trim(),
+        shopPhone: shopPhone.trim(),
+        shopPlan,
+        createdAt: new Date().toISOString(),
+      };
+      localStorage.setItem(
+        SPONSOR_STORAGE_KEY,
+        JSON.stringify([entry, ...(Array.isArray(existing) ? existing : [])].slice(0, 20))
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+    setSubmitted(true);
+    trackEvent("sponsor_inquiry_submitted", { page, plan: shopPlan });
+    window.open(gmailWebUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `To: ${SUPPORT_EMAIL}\nSubject: ${subjectText}\n\n${buildMessage()}`
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   const shareText = encodeURIComponent(
     `Check out LOKHVIHAR — FREE Weekend Chill hangout plans with real photos, Rapido/Uber/Ola rides, Zepto/Blinkit/Instamart quick apps & 109 travel booking portals for ${locationLabel}!\n\nTry free: https://prayaan-chi.vercel.app/#${page}`
@@ -91,13 +162,13 @@ function MonetizationStrip({ city = "", country = "", page = "tools", onNavigate
               for local visitors. Simple monthly plans — zero commission.
             </p>
           </div>
-          <a
-            href={sponsorMailUrl}
+          <button
+            type="button"
             className="smart-cta-btn"
-            onClick={() => trackEvent("sponsor_inquiry_clicked", { page, city })}
+            onClick={openModal}
           >
             Feature Your Shop →
-          </a>
+          </button>
         </div>
 
         <div className="promo-share-card">
@@ -125,6 +196,132 @@ function MonetizationStrip({ city = "", country = "", page = "tools", onNavigate
         Partner disclosure: Some travel links above are affiliate partner links that help keep
         Weekend Chill &amp; Quick Apps 100% free at zero extra cost to you.
       </p>
+
+      {/* Instant In-App Sponsor Modal (works everywhere, unlike raw mailto:) */}
+      {modalOpen && (
+        <div
+          className="sponsor-modal-backdrop"
+          role="presentation"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="sponsor-modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Feature Your Shop on LOKHVIHAR"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sponsor-modal-head">
+              <div>
+                <span className="smart-kicker">DIRECT LOCAL ADVERTISING</span>
+                <h3>Feature Your Shop on LOKHVIHAR</h3>
+              </div>
+              <button
+                type="button"
+                className="chill-popover-close"
+                onClick={() => setModalOpen(false)}
+                aria-label="Close modal"
+              >
+                ×
+              </button>
+            </div>
+
+            <form className="sponsor-modal-form" onSubmit={saveAndSendGmail}>
+              <div className="tools-grid-2">
+                <div className="booking-field">
+                  <label htmlFor="sp-name">Business / Shop Name</label>
+                  <input
+                    id="sp-name"
+                    required
+                    value={shopName}
+                    onChange={(e) => setShopName(e.target.value)}
+                    placeholder="e.g. Chai Point, Sri Lakshmi Bakery"
+                  />
+                </div>
+                <div className="booking-field">
+                  <label htmlFor="sp-type">Category</label>
+                  <select
+                    id="sp-type"
+                    value={shopType}
+                    onChange={(e) => setShopType(e.target.value)}
+                  >
+                    <option>Cafe / Tea Stall</option>
+                    <option>Restaurant / Tiffin Center</option>
+                    <option>Bakery / Sweets</option>
+                    <option>Grocery / Supermarket</option>
+                    <option>Hotel / Resort / Hostel</option>
+                    <option>Movies / Events / Gaming</option>
+                    <option>Other Local Business</option>
+                  </select>
+                </div>
+                <div className="booking-field">
+                  <label htmlFor="sp-city">City / Town / Village</label>
+                  <input
+                    id="sp-city"
+                    required
+                    value={shopCity}
+                    onChange={(e) => setShopCity(e.target.value)}
+                    placeholder="e.g. Vijayawada, Kapra, Gannavaram"
+                  />
+                </div>
+                <div className="booking-field">
+                  <label htmlFor="sp-phone">Phone / WhatsApp Number</label>
+                  <input
+                    id="sp-phone"
+                    required
+                    value={shopPhone}
+                    onChange={(e) => setShopPhone(e.target.value)}
+                    placeholder="e.g. +91 98765 43210"
+                  />
+                </div>
+              </div>
+
+              <div className="booking-field">
+                <label htmlFor="sp-plan">Select Featured Plan</label>
+                <select
+                  id="sp-plan"
+                  value={shopPlan}
+                  onChange={(e) => setShopPlan(e.target.value)}
+                >
+                  <option>₹499 / month — Town Listing</option>
+                  <option>₹999 / month — Featured Top Spot</option>
+                  <option>₹1,999 / month — City Banner + Quick Apps</option>
+                </select>
+              </div>
+
+              {submitted && (
+                <div className="smart-tip-callout">
+                  <span aria-hidden="true">✅</span>
+                  <div>
+                    Inquiry ready! Click Send inside the opened Gmail tab (or email{" "}
+                    <strong>{SUPPORT_EMAIL}</strong> directly).
+                  </div>
+                </div>
+              )}
+
+              <div className="sponsor-modal-actions">
+                <button type="submit" className="smart-cta-btn">
+                  Send via Gmail ↗
+                </button>
+                <button
+                  type="button"
+                  className="tools-small-btn"
+                  onClick={handleCopy}
+                >
+                  {copied ? "Copied ✓" : "Copy Details"}
+                </button>
+                <a href={mailtoUrl} className="tools-small-btn" style={{ textDecoration: "none" }}>
+                  Mail App
+                </a>
+              </div>
+
+              <p className="sponsor-modal-note">
+                Direct contact: <strong>{SUPPORT_EMAIL}</strong>
+              </p>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

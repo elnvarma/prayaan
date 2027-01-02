@@ -7690,6 +7690,83 @@
   }
 }
 
+/* Feature Your Shop Modal */
+.app .sponsor-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(8, 9, 14, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.app .sponsor-modal-card {
+  width: min(620px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid rgba(201, 160, 92, 0.5);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+  color: #14151c;
+}
+
+.app .sponsor-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.app .sponsor-modal-head h3 {
+  margin: 4px 0 0;
+  font-size: 21px;
+  color: #14151c;
+}
+
+.app .sponsor-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app .sponsor-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.app .sponsor-modal-note {
+  margin: 0;
+  font-size: 12px;
+  color: #5b5d69;
+  text-align: center;
+}
+
+.app[data-theme="dark"] .sponsor-modal-card,
+.app[data-theme="system"] .sponsor-modal-card {
+  background: #141620;
+  border-color: rgba(232, 201, 138, 0.36);
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .sponsor-modal-head h3,
+.app[data-theme="system"] .sponsor-modal-head h3 {
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .sponsor-modal-note,
+.app[data-theme="system"] .sponsor-modal-note {
+  color: #b7b0a2;
+}
+
 .app .tools-hub-content {
   max-width: 1180px;
   margin: 0 auto;
