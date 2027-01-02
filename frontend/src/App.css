@@ -9256,3 +9256,215 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Hyper-Local Village/Town Autocomplete + Nearby Maps Grid */
+.app .chill-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app .chill-place-field {
+  position: relative;
+}
+
+.app .chill-suggest-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  border-radius: 16px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(201, 160, 92, 0.48);
+  box-shadow: 0 18px 42px rgba(17, 19, 25, 0.18);
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app .chill-suggest-empty {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #5b5d69;
+}
+
+.app .chill-suggest-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: none;
+  background: transparent;
+  color: #17181f;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.app .chill-suggest-item:hover {
+  background: rgba(201, 160, 92, 0.14);
+}
+
+.app .chill-suggest-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app .chill-suggest-main strong {
+  font-size: 13.5px;
+  color: #14151c;
+}
+
+.app .chill-suggest-main small {
+  font-size: 11.5px;
+  color: #5b5d69;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app .chill-suggest-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  background: rgba(201, 160, 92, 0.18);
+  color: #6b4e16;
+  flex-shrink: 0;
+}
+
+.app .chill-nearby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.app .chill-nearby-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border-radius: 18px;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 19, 25, 0.1);
+  color: #14151c;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.app .chill-nearby-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201, 160, 92, 0.65);
+}
+
+.app .chill-nearby-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(201, 160, 92, 0.16);
+  border: 1px solid rgba(201, 160, 92, 0.3);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.app .chill-nearby-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.app .chill-nearby-body strong {
+  font-size: 14.5px;
+  color: #14151c;
+}
+
+.app .chill-nearby-body small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #5b5d69;
+}
+
+.app .chill-nearby-arrow {
+  font-size: 16px;
+  font-weight: 800;
+  color: #8a641b;
+  flex-shrink: 0;
+}
+
+.app .chill-coverage-note {
+  margin: -8px 0 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: rgba(201, 160, 92, 0.1);
+  border: 1px solid rgba(201, 160, 92, 0.28);
+  color: #3f3218;
+}
+
+/* Dark / System overrides */
+.app[data-theme="dark"] .chill-suggest-dropdown,
+.app[data-theme="system"] .chill-suggest-dropdown {
+  background: #171822;
+  border-color: rgba(232, 201, 138, 0.42);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.6);
+}
+
+.app[data-theme="dark"] .chill-suggest-item,
+.app[data-theme="dark"] .chill-suggest-main strong,
+.app[data-theme="system"] .chill-suggest-item,
+.app[data-theme="system"] .chill-suggest-main strong {
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .chill-suggest-main small,
+.app[data-theme="dark"] .chill-suggest-empty,
+.app[data-theme="system"] .chill-suggest-main small,
+.app[data-theme="system"] .chill-suggest-empty {
+  color: #b7b0a2;
+}
+
+.app[data-theme="dark"] .chill-suggest-badge,
+.app[data-theme="dark"] .chill-nearby-arrow,
+.app[data-theme="system"] .chill-suggest-badge,
+.app[data-theme="system"] .chill-nearby-arrow {
+  color: #f2dfb6;
+}
+
+.app[data-theme="dark"] .chill-nearby-card,
+.app[data-theme="system"] .chill-nearby-card {
+  background: rgba(22, 24, 33, 0.86);
+  border-color: rgba(232, 201, 138, 0.16);
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .chill-nearby-body strong,
+.app[data-theme="system"] .chill-nearby-body strong {
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .chill-nearby-body small,
+.app[data-theme="system"] .chill-nearby-body small {
+  color: #b9b2a4;
+}
+
+.app[data-theme="dark"] .chill-coverage-note,
+.app[data-theme="system"] .chill-coverage-note {
+  background: rgba(232, 201, 138, 0.1);
+  border-color: rgba(232, 201, 138, 0.25);
+  color: #f2dfb6;
+}
