@@ -13,7 +13,7 @@ import { recordActivityEvent } from "./cloudAdmin";
 
 const FALLBACK_CONFIG = {
   gaMeasurementId: "",
-  clarityProjectId: "",
+  clarityProjectId: "102k7l3kizt",
 };
 
 const GA_ID = (import.meta.env.VITE_GA_ID || FALLBACK_CONFIG.gaMeasurementId).trim();
@@ -42,7 +42,13 @@ export function initAnalytics() {
   }
 
   // Microsoft Clarity (Free heatmaps & session replays)
-  if (CLARITY_ID && !document.getElementById("lokhvihar-clarity-script")) {
+  // Avoid duplicate tag load if already inserted verbatim in index.html
+  const hasClarityTag = Boolean(
+    document.getElementById("lokhvihar-clarity-script") ||
+    document.querySelector('script[src*="clarity.ms/tag/"]') ||
+    typeof window.clarity === "function"
+  );
+  if (CLARITY_ID && !hasClarityTag) {
     window.clarity =
       window.clarity ||
       function clarity() {
