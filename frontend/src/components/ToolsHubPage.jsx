@@ -5,7 +5,6 @@ import { SmartPlanCards } from "./AiSmartOutput";
 import { stripMarkdown } from "../utils/aiMarkdown";
 import { ALL_WORLD_COUNTRIES, getRideAppsForCountry } from "../data/worldCountries";
 import CountryPickerPopover from "./CountryPickerPopover";
-import MonetizationStrip from "./MonetizationStrip";
 
 const CHILL_SAVE_KEY = "lokhvihar-last-chill-plan-v1";
 
@@ -664,19 +663,12 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
             <button
               type="button"
               className="booking-search-button"
-              onClick={() => onNavigate?.("quick")}
+              onClick={() => onNavigate?.("bookings")}
             >
-              ⚡ Open Instant Grocery, Food &amp; Outing Apps →
+              Explore All 109 Booking Portals →
             </button>
           </div>
         </div>
-
-        <MonetizationStrip
-          city={hangoutCity.trim() || selectedCountry.defaultCity}
-          country={selectedCountry.name}
-          page="tools"
-          onNavigate={onNavigate}
-        />
       </div>
 
       <div className="booking-footer">

@@ -3,7 +3,6 @@ import { trackEvent } from "../utils/analytics";
 import { APP_FILTERS } from "../data/weekendCountries";
 import { ALL_WORLD_COUNTRIES } from "../data/worldCountries";
 import CountryPickerPopover from "./CountryPickerPopover";
-import MonetizationStrip from "./MonetizationStrip";
 
 function formatPlaceType(osmValue = "") {
   const v = String(osmValue || "").toLowerCase();
@@ -355,17 +354,10 @@ function QuickAppsPage({ onNavigate, onToast }) {
               className="booking-search-button"
               onClick={() => onNavigate?.("bookings")}
             >
-              Need Flights, Hotels or Cabs? Explore 109 Booking Portals →
+              Explore All 109 Booking Portals →
             </button>
           </div>
         </div>
-
-        <MonetizationStrip
-          city={activePlace}
-          country={selectedCountry.name}
-          page="quick"
-          onNavigate={onNavigate}
-        />
       </div>
 
       <div className="booking-footer">
