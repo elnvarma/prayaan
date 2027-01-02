@@ -193,7 +193,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
           );
           const data = res.ok ? await res.json() : null;
           const addr = data?.address || {};
-          const detectedName =
+          const rawDetectedName =
             addr.village ||
             addr.hamlet ||
             addr.town ||
@@ -202,6 +202,9 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
             addr.county ||
             addr.state_district ||
             "";
+          const detectedName = rawDetectedName
+            .replace(/^ward\s*\d+\s*[-–,]?\s*/i, "")
+            .trim();
           const detectedState = addr.state || addr.county || "";
           const detectedIso = String(addr.country_code || "").toUpperCase();
 
@@ -283,7 +286,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     try {
       const budgetLabel = `${selectedCountry.currency}${hangoutBudget}`;
       const contextLine = placeContext ? ` (${placeContext})` : "";
-      const prompt = `Create a fun, realistic Weekend Chill hangout plan specifically for ${cityClean}${contextLine}, ${selectedCountry.name} for ${hangoutSlot} with a budget around ${budgetLabel} per person. Vibe: ${hangoutVibe}. Use local currency (${selectedCountry.currency}) for every cost estimate.\n\nImportant: If ${cityClean} is a small town or village, focus on genuine local vibes — popular tea/tiffin stalls, local bakeries, temples, lakes/parks, markets, scenic spots, and if needed 1–2 realistic nearby town spots within 5–15 km (clearly label distance). Do NOT invent big metro malls or mix places from faraway cities.\n\nFormat strictly as:\n**Weekend Chill Plan – ${cityClean}, ${selectedCountry.name} (${hangoutSlot})**\n*(All prices are rough estimates)*\n\nFor each of 4 to 5 stops:\n- **START TIME – END TIME | Real Spot or Place Type (${cityClean} / nearby area)**\n  - *What to try:* concise local food/tea/cafe/activity items\n  - *Cost:* ${selectedCountry.currency}XXX\n\nThen include:\n**Total Approx. Cost:** ${selectedCountry.currency}XXX – ${selectedCountry.currency}XXX\n**Quick tips:**\n- 3 concise practical local tips (mention verifying opening hours on Google Maps, local auto/bus/bike options, and a vegetarian/budget option).`;
+      const prompt = `Create a fun, realistic Weekend Chill hangout plan specifically for ${cityClean}${contextLine}, ${selectedCountry.name} for ${hangoutSlot} with a budget around ${budgetLabel} per person. Vibe: ${hangoutVibe}. Use local currency (${selectedCountry.currency}) for every cost estimate.\n\nImportant: Do NOT use markdown tables (no |---|). If ${cityClean} is a small town or village, focus on genuine local vibes — popular tea/tiffin stalls, local bakeries, temples, lakes/parks, markets, scenic spots, and if needed 1–2 realistic nearby town spots within 5–15 km (clearly label distance). Do NOT invent big metro malls or mix places from faraway cities.\n\nFormat strictly as bullet stops:\n**Weekend Chill Plan – ${cityClean}, ${selectedCountry.name} (${hangoutSlot})**\n*(All prices are rough estimates)*\n\nFor each of 4 to 5 stops:\n- **START TIME – END TIME | Real Spot or Place Type (${cityClean} / nearby area)**\n  - *What to try:* concise local food/tea/cafe/activity items\n  - *Cost:* ${selectedCountry.currency}XXX\n\nThen include:\n**Total Approx. Cost:** ${selectedCountry.currency}XXX – ${selectedCountry.currency}XXX\n**Quick tips:**\n- 3 concise practical local tips (mention verifying opening hours on Google Maps, local auto/bus/bike options, and a vegetarian/budget option).`;
       const data = await postAiApi("chat", { message: prompt, history: [] }, { timeoutMs: 45000 });
       setHangoutResult(data?.reply || "Unable to generate Weekend Chill plan right now.");
     } catch (err) {

@@ -9654,3 +9654,67 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Luxury Magazine Split Photo Stop Cards (Weekend Chill Timeline) */
+.app .hangout-stop-with-media {
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  padding: 12px;
+}
+
+.app .hangout-stop-media {
+  border-radius: 15px;
+  overflow: hidden;
+  min-height: 175px;
+  height: 100%;
+  position: relative;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.app .hangout-stop-media .place-image-wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 175px;
+  margin: 0;
+  border-radius: 15px;
+}
+
+.app .hangout-stop-media .place-image-wrap img {
+  transition: transform 0.35s ease;
+}
+
+.app .hangout-stop-card:hover .hangout-stop-media .place-image-wrap img {
+  transform: scale(1.05);
+}
+
+.app .hangout-stop-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 6px 4px 0;
+  min-width: 0;
+}
+
+.app .hangout-stop-content .hangout-stop-actions {
+  margin-top: auto;
+}
+
+@media (max-width: 780px) {
+  .app .hangout-stop-with-media {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .app .hangout-stop-media,
+  .app .hangout-stop-media .place-image-wrap {
+    height: 180px;
+    min-height: 180px;
+  }
+
+  .app .hangout-stop-content {
+    padding: 2px 4px 4px;
+  }
+}

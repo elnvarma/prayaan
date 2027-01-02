@@ -228,6 +228,41 @@ export function parseHangoutPlan(markdown = "") {
       continue;
     }
 
+    // Detect Markdown Table rows: | Time | Spot & Type | What to try | Cost |
+    if (/^\|.*\|$/.test(trimmed)) {
+      const cells = trimmed
+        .slice(1, -1)
+        .split("|")
+        .map((c) => c.trim());
+      // Skip separator row like |---|---|---|
+      if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue;
+      // Skip header row like | Time | Spot & Type | What to try | Cost |
+      if (
+        cells.length >= 2 &&
+        /time|slot|when/i.test(stripMarkdown(cells[0])) &&
+        /spot|place|where|activity/i.test(stripMarkdown(cells[1]))
+      ) {
+        continue;
+      }
+      if (cells.length >= 2 && TIME_PATTERN.test(stripMarkdown(cells[0]))) {
+        const timeCell = stripMarkdown(cells[0]);
+        const spotCell = stripMarkdown(cells[1]);
+        const tryCell = cells[2] ? cells[2].trim() : "";
+        const costCell = cells[3] ? stripMarkdown(cells[3]).trim() : "";
+        currentStop = {
+          id: `stop-${stops.length + 1}`,
+          time: timeCell,
+          title: spotCell,
+          cost: costCell,
+          tryItems: tryCell ? [tryCell] : [],
+          notes: [],
+        };
+        stops.push(currentStop);
+        mode = "body";
+        continue;
+      }
+    }
+
     // Detect a new stop header:
     // Case A: Heading line (### 4:00 PM | Spot)
     if (/^#{1,6}\s+/.test(trimmed)) {

@@ -1,5 +1,25 @@
 import { useMemo, useState } from "react";
 import { parseAiMarkdown, parseHangoutPlan, stripMarkdown } from "../utils/aiMarkdown";
+import PlaceImage from "./PlaceImage";
+
+function inferStopCategory(title = "", tryItems = []) {
+  const txt = `${title} ${tryItems.join(" ")}`.toLowerCase();
+  if (/(tea|chai|coffee|cafe|café|bakery|latte|espresso)/.test(txt)) return "cafe food";
+  if (/(lake|park|river|garden|breeze|sunset|beach|viewpoint|pond)/.test(txt)) return "lake park nature";
+  if (/(temple|shrine|church|mosque|masjid|durga|mandir|heritage|fort)/.test(txt)) return "temple heritage";
+  if (/(market|bazaar|street-food|street food|corner|stall|tiffin|biryani|snack|chaat)/.test(txt)) return "food market restaurant";
+  if (/(mall|cinema|movie|theatre|gaming|bowling)/.test(txt)) return "market mall";
+  if (/(bus|station|train|auto)/.test(txt)) return "bus station";
+  return "cafe food";
+}
+
+function cleanPhotoQuery(title = "") {
+  return String(title || "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\bward\s*\d+\b/gi, "")
+    .replace(/\s*[-–—·].*$/, "")
+    .trim();
+}
 
 function renderInlineMarkdown(text = "") {
   const tokens = [];
@@ -311,45 +331,60 @@ export function SmartPlanCards({ markdown, title, city, budget, slot, vibe, quic
                   {idx < hangout.stops.length - 1 && <span className="hangout-connector" />}
                 </div>
 
-                <div className="hangout-stop-body">
-                  <div className="hangout-stop-top">
-                    <span className="hangout-time-chip">🕒 {stop.time}</span>
-                    {stop.cost && <span className="hangout-cost-chip">💰 {stop.cost}</span>}
+                <div className="hangout-stop-body hangout-stop-with-media">
+                  <div className="hangout-stop-media">
+                    <PlaceImage
+                      stop={{
+                        name: cleanPhotoQuery(stop.title) || stop.title,
+                        category: inferStopCategory(stop.title, stop.tryItems),
+                        search_query: cleanPhotoQuery(stop.title),
+                        description: stop.tryItems.join(" "),
+                      }}
+                      destination={city}
+                      index={idx}
+                    />
                   </div>
 
-                  <h4>{stop.title}</h4>
-
-                  {stop.notes.map((n, i) => (
-                    <p key={i} className="smart-para">{renderInlineMarkdown(n)}</p>
-                  ))}
-
-                  {stop.tryItems.length > 0 && (
-                    <div className="hangout-try-block">
-                      <span className="hangout-try-label">What to try</span>
-                      <ul className="hangout-try-list">
-                        {stop.tryItems.map((it, i) => (
-                          <li key={i}>{renderInlineMarkdown(it)}</li>
-                        ))}
-                      </ul>
+                  <div className="hangout-stop-content">
+                    <div className="hangout-stop-top">
+                      <span className="hangout-time-chip">🕒 {stop.time}</span>
+                      {stop.cost && <span className="hangout-cost-chip">💰 {stop.cost}</span>}
                     </div>
-                  )}
 
-                  <div className="hangout-stop-actions">
-                    <a
-                      href={mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hangout-map-link"
-                    >
-                      Open in Maps ↗
-                    </a>
-                    <button
-                      type="button"
-                      className={`hangout-done-btn ${done ? "done" : ""}`}
-                      onClick={() => toggleVisited(stop.id)}
-                    >
-                      {done ? "Visited ✓" : "Mark Visited"}
-                    </button>
+                    <h4>{stop.title}</h4>
+
+                    {stop.notes.map((n, i) => (
+                      <p key={i} className="smart-para">{renderInlineMarkdown(n)}</p>
+                    ))}
+
+                    {stop.tryItems.length > 0 && (
+                      <div className="hangout-try-block">
+                        <span className="hangout-try-label">What to try</span>
+                        <ul className="hangout-try-list">
+                          {stop.tryItems.map((it, i) => (
+                            <li key={i}>{renderInlineMarkdown(it)}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div className="hangout-stop-actions">
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hangout-map-link"
+                      >
+                        Open in Maps ↗
+                      </a>
+                      <button
+                        type="button"
+                        className={`hangout-done-btn ${done ? "done" : ""}`}
+                        onClick={() => toggleVisited(stop.id)}
+                      >
+                        {done ? "Visited ✓" : "Mark Visited"}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
