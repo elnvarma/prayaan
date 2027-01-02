@@ -3,6 +3,7 @@ import { trackEvent } from "../utils/analytics";
 import { APP_FILTERS } from "../data/weekendCountries";
 import { ALL_WORLD_COUNTRIES } from "../data/worldCountries";
 import CountryPickerPopover from "./CountryPickerPopover";
+import MonetizationStrip from "./MonetizationStrip";
 
 function formatPlaceType(osmValue = "") {
   const v = String(osmValue || "").toLowerCase();
@@ -170,7 +171,7 @@ function QuickAppsPage({ onNavigate, onToast }) {
     <section className="booking-page quick-apps-page">
       <div className="booking-hero">
         <p className="booking-eyebrow">
-          ALL {ALL_WORLD_COUNTRIES.length} COUNTRIES · INSTANT GROCERY, FOOD &amp; DINING
+          100% FREE FOREVER · ALL {ALL_WORLD_COUNTRIES.length} COUNTRIES · INSTANT GROCERY, FOOD &amp; DINING
         </p>
         <h1>Quick Apps</h1>
         <p>
@@ -358,6 +359,13 @@ function QuickAppsPage({ onNavigate, onToast }) {
             </button>
           </div>
         </div>
+
+        <MonetizationStrip
+          city={activePlace}
+          country={selectedCountry.name}
+          page="quick"
+          onNavigate={onNavigate}
+        />
       </div>
 
       <div className="booking-footer">

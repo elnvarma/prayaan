@@ -5,6 +5,7 @@ import { SmartPlanCards } from "./AiSmartOutput";
 import { stripMarkdown } from "../utils/aiMarkdown";
 import { ALL_WORLD_COUNTRIES, getRideAppsForCountry } from "../data/worldCountries";
 import CountryPickerPopover from "./CountryPickerPopover";
+import MonetizationStrip from "./MonetizationStrip";
 
 function formatPlaceType(osmValue = "") {
   const v = String(osmValue || "").toLowerCase();
@@ -272,7 +273,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     <section className="booking-page tools-hub-page">
       <div className="booking-hero">
         <p className="booking-eyebrow">
-          ALL {ALL_WORLD_COUNTRIES.length} COUNTRIES · CITIES, TOWNS &amp; VILLAGES
+          100% FREE FOREVER · ALL {ALL_WORLD_COUNTRIES.length} COUNTRIES · CITIES, TOWNS &amp; VILLAGES
         </p>
         <h1>Weekend Chill</h1>
         <p>
@@ -592,6 +593,13 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
             </button>
           </div>
         </div>
+
+        <MonetizationStrip
+          city={hangoutCity.trim() || selectedCountry.defaultCity}
+          country={selectedCountry.name}
+          page="tools"
+          onNavigate={onNavigate}
+        />
       </div>
 
       <div className="booking-footer">

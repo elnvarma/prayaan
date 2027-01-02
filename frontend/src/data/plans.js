@@ -2,7 +2,7 @@
  * LOKHVIHAR Per-Trip & Pass Pricing Configuration
  *
  * First 3 AI trip generations are FREE.
- * All 99 Booking Portals remain FREE always (affiliate revenue stream).
+ * All 109 Booking Portals remain FREE always (affiliate revenue stream).
  *
  * Note: Client-side usage counting is a preview experience only.
  * For real paid enforcement, move usage counters and Razorpay webhook
@@ -54,7 +54,7 @@ export const SUBSCRIPTION_PLANS = [
       "Multilingual AI Travel Assistant chatbot",
       "Printable PDF export & WhatsApp sharing",
       "Smart packing checklist & expense splitter",
-      "All 99 booking portals (always free)",
+      "All 109 booking portals (always free)",
     ],
   },
   {

@@ -7550,6 +7550,146 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
+/* ============================================================
+   ALL-IN-ONE MONETIZATION & SPONSOR STRIP
+   ============================================================ */
+.app .promo-deals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.app .promo-deal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 18px;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 19, 25, 0.1);
+  color: #14151c;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.app .promo-deal-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201, 160, 92, 0.65);
+}
+
+.app .promo-deal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app .promo-deal-top strong {
+  font-size: 16px;
+  color: #14151c;
+}
+
+.app .promo-deal-card small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #525563;
+}
+
+.app .promo-deal-cta {
+  margin-top: auto;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #8a641b;
+}
+
+.app .promo-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+}
+
+.app .promo-sponsor-card,
+.app .promo-share-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(18, 19, 26, 0.95) 0%, rgba(28, 30, 42, 0.92) 100%);
+  border: 1px solid rgba(232, 201, 138, 0.36);
+  color: #f7f4ec;
+}
+
+.app .promo-share-card {
+  background: linear-gradient(135deg, rgba(12, 48, 34, 0.94) 0%, rgba(16, 26, 24, 0.94) 100%);
+  border-color: rgba(52, 211, 153, 0.36);
+}
+
+.app .promo-sponsor-card h3,
+.app .promo-share-card h3 {
+  margin: 4px 0 6px;
+  font-size: 18px;
+  color: #f7f4ec;
+}
+
+.app .promo-sponsor-card p,
+.app .promo-share-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #cbc4b6;
+  max-width: 440px;
+}
+
+.app .promo-sponsor-card .smart-kicker {
+  color: #f2dfb6;
+}
+
+.app .promo-share-card .smart-kicker {
+  color: #6ee7b7;
+}
+
+.app .promo-disclosure {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  color: #626573;
+  text-align: center;
+}
+
+.app[data-theme="dark"] .promo-deal-card,
+.app[data-theme="system"] .promo-deal-card {
+  background: rgba(22, 24, 33, 0.86);
+  border-color: rgba(232, 201, 138, 0.16);
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .promo-deal-top strong,
+.app[data-theme="system"] .promo-deal-top strong {
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .promo-deal-card small,
+.app[data-theme="dark"] .promo-disclosure,
+.app[data-theme="system"] .promo-deal-card small,
+.app[data-theme="system"] .promo-disclosure {
+  color: #b7b0a2;
+}
+
+.app[data-theme="dark"] .promo-deal-cta,
+.app[data-theme="system"] .promo-deal-cta {
+  color: #f2dfb6;
+}
+
+@media (max-width: 860px) {
+  .app .promo-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .app .tools-hub-content {
   max-width: 1180px;
   margin: 0 auto;
