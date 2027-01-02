@@ -3,17 +3,52 @@ import { postAiApi } from "../utils/api";
 import { trackEvent } from "../utils/analytics";
 import { SmartPlanCards } from "./AiSmartOutput";
 import { stripMarkdown } from "../utils/aiMarkdown";
-import { APP_FILTERS, WEEKEND_COUNTRIES } from "../data/weekendCountries";
+import { APP_FILTERS } from "../data/weekendCountries";
+import {
+  ALL_WORLD_COUNTRIES,
+  POPULAR_COUNTRY_CODES,
+  WORLD_REGIONS,
+} from "../data/worldCountries";
 
 function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const [countryCode, setCountryCode] = useState("IN");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState("");
+  const [regionFilter, setRegionFilter] = useState("All");
+
   const selectedCountry = useMemo(
-    () => WEEKEND_COUNTRIES.find((c) => c.code === countryCode) || WEEKEND_COUNTRIES[0],
+    () => ALL_WORLD_COUNTRIES.find((c) => c.code === countryCode) || ALL_WORLD_COUNTRIES[0],
     [countryCode]
   );
 
-  const [hangoutCity, setHangoutCity] = useState(WEEKEND_COUNTRIES[0].defaultCity);
-  const [hangoutBudget, setHangoutBudget] = useState(WEEKEND_COUNTRIES[0].defaultBudget);
+  const popularCountries = useMemo(
+    () =>
+      POPULAR_COUNTRY_CODES.map((code) =>
+        ALL_WORLD_COUNTRIES.find((c) => c.code === code)
+      ).filter(Boolean),
+    []
+  );
+
+  const filteredWorldCountries = useMemo(() => {
+    const q = countrySearch.trim().toLowerCase();
+    return ALL_WORLD_COUNTRIES.filter((c) => {
+      if (regionFilter !== "All" && c.region !== regionFilter) return false;
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.defaultCity.toLowerCase().includes(q) ||
+        c.region.toLowerCase().includes(q) ||
+        c.code.toLowerCase() === q
+      );
+    });
+  }, [countrySearch, regionFilter]);
+
+  const [hangoutCity, setHangoutCity] = useState(
+    () => ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultCity || "Vijayawada"
+  );
+  const [hangoutBudget, setHangoutBudget] = useState(
+    () => ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultBudget || "500"
+  );
   const [hangoutSlot, setHangoutSlot] = useState("Evening (4 PM – 9 PM)");
   const [hangoutVibe, setHangoutVibe] = useState("Cafes & Street Food");
   const [hangoutResult, setHangoutResult] = useState("");
@@ -26,6 +61,8 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     setHangoutBudget(country.defaultBudget);
     setHangoutResult("");
     setAppFilter("all");
+    setPickerOpen(false);
+    setCountrySearch("");
     trackEvent("weekend_chill_country", { country: country.code });
   };
 
@@ -72,30 +109,100 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   return (
     <section className="booking-page tools-hub-page">
       <div className="booking-hero">
-        <p className="booking-eyebrow">GLOBAL HANGOUT &amp; INSTANT DELIVERY HUB</p>
+        <p className="booking-eyebrow">
+          GLOBAL HANGOUT &amp; INSTANT DELIVERY HUB · {ALL_WORLD_COUNTRIES.length} COUNTRIES
+        </p>
         <h1>Weekend Chill</h1>
         <p>
-          Pick any country to plan smart evening cafe hangouts, street-food walks, and
-          jump straight into local instant-grocery, food delivery &amp; dining apps.
+          Choose any country in the world to plan smart evening cafe hangouts, street-food
+          walks, and jump straight into local instant-grocery, food delivery &amp; dining apps.
         </p>
       </div>
 
       <div className="booking-content tools-hub-content">
-        {/* COUNTRY SWITCHER */}
-        <div className="chill-country-bar" role="tablist" aria-label="Choose country">
-          {WEEKEND_COUNTRIES.map((country) => (
+        {/* WORLDWIDE COUNTRY PICKER */}
+        <div className="chill-country-bar-wrap">
+          <div className="chill-country-bar" role="tablist" aria-label="Popular countries">
+            {popularCountries.map((country) => (
+              <button
+                key={country.code}
+                type="button"
+                role="tab"
+                aria-selected={countryCode === country.code}
+                className={`chill-country-pill ${countryCode === country.code ? "active" : ""}`}
+                onClick={() => handleSelectCountry(country)}
+              >
+                <span aria-hidden="true">{country.flag}</span>
+                <span>{country.name}</span>
+              </button>
+            ))}
+
             <button
-              key={country.code}
               type="button"
-              role="tab"
-              aria-selected={countryCode === country.code}
-              className={`chill-country-pill ${countryCode === country.code ? "active" : ""}`}
-              onClick={() => handleSelectCountry(country)}
+              className={`chill-country-pill all-btn ${pickerOpen ? "active" : ""}`}
+              onClick={() => setPickerOpen((prev) => !prev)}
             >
-              <span aria-hidden="true">{country.flag}</span>
-              <span>{country.name}</span>
+              <span aria-hidden="true">🌍</span>
+              <span>
+                {pickerOpen
+                  ? "Close Countries ▴"
+                  : `All ${ALL_WORLD_COUNTRIES.length} Countries ▾`}
+              </span>
             </button>
-          ))}
+          </div>
+
+          {pickerOpen && (
+            <div className="chill-world-drawer">
+              <div className="chill-world-controls">
+                <input
+                  type="search"
+                  value={countrySearch}
+                  onChange={(e) => setCountrySearch(e.target.value)}
+                  placeholder="Search any country or city (e.g. Nepal, Brazil, Qatar, Italy, Kenya...)"
+                  aria-label="Search world countries"
+                  autoFocus
+                />
+                <div className="smart-filters" role="group" aria-label="Filter by region">
+                  {WORLD_REGIONS.map((region) => (
+                    <button
+                      key={region}
+                      type="button"
+                      className={`smart-filter-btn ${regionFilter === region ? "active" : ""}`}
+                      onClick={() => setRegionFilter(region)}
+                    >
+                      {region}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="chill-world-count">
+                Showing <strong>{filteredWorldCountries.length}</strong> of{" "}
+                <strong>{ALL_WORLD_COUNTRIES.length}</strong> countries worldwide
+              </div>
+
+              <div className="chill-world-grid">
+                {filteredWorldCountries.length === 0 ? (
+                  <p className="tools-empty">No countries match "{countrySearch}".</p>
+                ) : (
+                  filteredWorldCountries.map((c) => (
+                    <button
+                      key={c.code}
+                      type="button"
+                      className={`chill-world-item ${countryCode === c.code ? "active" : ""}`}
+                      onClick={() => handleSelectCountry(c)}
+                    >
+                      <span className="chill-world-flag" aria-hidden="true">{c.flag}</span>
+                      <span className="chill-world-meta">
+                        <strong>{c.name}</strong>
+                        <small>{c.region} · {c.currencyCode}</small>
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* MAIN WEEKEND CHILL PLANNER PANEL */}
