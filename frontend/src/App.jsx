@@ -11,6 +11,8 @@ import MapsPage from "./components/MapsPage";
 import ToolsHubPage from "./components/ToolsHubPage";
 import QuickAppsPage from "./components/QuickAppsPage";
 import InstallAppBanner from "./components/InstallAppBanner";
+import AdminPanelPage from "./components/AdminPanelPage";
+import { recordUserLogin } from "./utils/cloudAdmin";
 import PlaceImage from "./components/PlaceImage";
 import PricingPage from "./components/PricingPage";
 import {
@@ -471,6 +473,7 @@ const VALID_PAGES = new Set([
   "maps",
   "tools",
   "quick",
+  "admin",
   "mytrips",
   "bookings",
   "pricing",
@@ -756,6 +759,11 @@ function App() {
       claimOwnerSession(sessionUser.email, sessionUser.sessionToken);
     }
     setCurrentUser(sessionUser);
+    recordUserLogin({
+      email: sessionUser.email,
+      name: sessionUser.name,
+      provider: sessionUser.provider || "email",
+    });
     setAccountMenuOpen(false);
     setActivePage("profile");
     showToast(`Welcome, ${sessionUser.name.split(" ")[0]}!`, "success");
@@ -1505,6 +1513,11 @@ function App() {
                   <button type="button" onClick={() => navigate("mytrips")}>
                     My Trips ({savedTrips.length})
                   </button>
+                  {isOwner && (
+                    <button type="button" onClick={() => navigate("admin")}>
+                      Admin Panel
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="signout"
@@ -2383,6 +2396,15 @@ function App() {
       {/* SEPARATE QUICK APPS (INSTANT GROCERY, FOOD & DINING) PAGE */}
       {activePage === "quick" && (
         <QuickAppsPage onNavigate={navigate} onToast={showToast} />
+      )}
+
+      {/* OWNER-ONLY ADMIN PANEL (#admin) */}
+      {activePage === "admin" && (
+        <AdminPanelPage
+          userEmail={currentUserEmail}
+          onNavigate={navigate}
+          onToast={showToast}
+        />
       )}
 
       {/* PRICING & SUBSCRIPTIONS PAGE */}

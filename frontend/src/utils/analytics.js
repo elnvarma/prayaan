@@ -9,6 +9,8 @@
  * Nothing is loaded or sent while the IDs are empty.
  */
 
+import { recordActivityEvent } from "./cloudAdmin";
+
 const FALLBACK_CONFIG = {
   gaMeasurementId: "",
   clarityProjectId: "",
@@ -56,6 +58,7 @@ export function initAnalytics() {
 
 export function trackPageView(pageName) {
   if (typeof window === "undefined") return;
+  recordActivityEvent("page_view", { page: pageName }, pageName);
   if (typeof window.gtag === "function" && GA_ID) {
     window.gtag("event", "page_view", {
       page_title: `LOKHVIHAR - ${pageName}`,
@@ -66,6 +69,7 @@ export function trackPageView(pageName) {
 }
 
 export function trackEvent(eventName, params = {}) {
+  recordActivityEvent(eventName, params);
   if (typeof window === "undefined") return;
   if (typeof window.gtag === "function" && GA_ID) {
     window.gtag("event", eventName, params);
