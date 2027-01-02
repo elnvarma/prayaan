@@ -2,10 +2,28 @@ const LOCAL_EVENTS_KEY = "lokhvihar-local-activity-v1";
 const LOCAL_USERS_KEY = "lokhvihar-local-users-v1";
 const MAX_LOCAL_EVENTS = 150;
 
-const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || "")
+const FALLBACK_SUPABASE_URL = "https://nuckiumjcuyluvkpyxgt.supabase.co";
+const FALLBACK_SUPABASE_KEY = "sb_publishable_ytS2esb7jpWqUvBluIObvA_aWqx6CeM";
+
+const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || FALLBACK_SUPABASE_URL)
   .trim()
   .replace(/\/+$/, "");
-const SUPABASE_ANON_KEY = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
+const SUPABASE_ANON_KEY = String(
+  import.meta.env.VITE_SUPABASE_ANON_KEY || FALLBACK_SUPABASE_KEY
+).trim();
+
+function buildSupabaseHeaders(extra = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    apikey: SUPABASE_ANON_KEY,
+    ...extra,
+  };
+  // Legacy JWT anon keys (eyJ...) also accept Authorization Bearer; new sb_publishable_ keys only require apikey
+  if (SUPABASE_ANON_KEY.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+  }
+  return headers;
+}
 
 export function getAnalyticsConfigStatus() {
   return {
@@ -117,12 +135,7 @@ export function recordActivityEvent(eventName, meta = {}, pageOverride = "") {
   if (SUPABASE_URL && SUPABASE_ANON_KEY) {
     fetch(`${SUPABASE_URL}/rest/v1/user_events`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        Prefer: "return=minimal",
-      },
+      headers: buildSupabaseHeaders({ Prefer: "return=minimal" }),
       body: JSON.stringify({
         event_name: entry.event_name,
         page: entry.page,
@@ -143,11 +156,7 @@ export function recordUserLogin({ email, name = "", provider = "email" }) {
   if (SUPABASE_URL && SUPABASE_ANON_KEY) {
     fetch(`${SUPABASE_URL}/rest/v1/rpc/record_user_login`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      },
+      headers: buildSupabaseHeaders(),
       body: JSON.stringify({
         p_email: String(email).trim().toLowerCase(),
         p_name: String(name || "").trim(),
@@ -170,11 +179,7 @@ export async function fetchCloudAdminDashboard(passcode, limit = 150) {
 
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_admin_dashboard`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    },
+    headers: buildSupabaseHeaders(),
     body: JSON.stringify({ p_passcode: cleanCode, p_limit: limit }),
   });
 
