@@ -9468,3 +9468,189 @@
   border-color: rgba(232, 201, 138, 0.25);
   color: #f2dfb6;
 }
+
+/* Sleek Compact Country Trigger + Floating Popover (replaces pill pile) */
+.app .chill-country-picker {
+  position: relative;
+}
+
+.app .chill-country-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 160, 92, 0.48);
+  background: rgba(255, 255, 255, 0.92);
+  color: #14151c;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.app .chill-country-trigger:hover,
+.app .chill-country-trigger.open {
+  border-color: rgba(201, 160, 92, 0.85);
+  box-shadow: 0 6px 18px rgba(201, 160, 92, 0.24);
+}
+
+.app .chill-iso-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e8c98a 0%, #c9a05c 100%);
+  color: #14151c;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.app .chill-iso-badge.sm {
+  min-width: 30px;
+  height: 26px;
+  font-size: 10.5px;
+  background: rgba(201, 160, 92, 0.2);
+  color: #6b4e16;
+  border: 1px solid rgba(201, 160, 92, 0.35);
+}
+
+.app .chill-world-item.active .chill-iso-badge.sm {
+  background: rgba(20, 21, 28, 0.18);
+  color: #14151c;
+  border-color: rgba(20, 21, 28, 0.22);
+}
+
+.app .chill-trigger-name {
+  white-space: nowrap;
+}
+
+.app .chill-trigger-caret {
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.app .chill-world-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(560px, calc(100vw - 40px));
+  z-index: 60;
+  padding: 18px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(201, 160, 92, 0.45);
+  box-shadow: 0 26px 64px rgba(17, 19, 25, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app .chill-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app .chill-popover-head strong {
+  font-size: 14.5px;
+  color: #14151c;
+}
+
+.app .chill-popover-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 19, 25, 0.14);
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.app .chill-world-popover input[type="search"] {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
+.app .chill-popover-popular {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app .chill-popover-popular-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.app .chill-popover-popular-list .tools-pill {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.app .chill-world-popover .chill-world-grid {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  max-height: 250px;
+}
+
+/* Dark / System overrides */
+.app[data-theme="dark"] .chill-country-trigger,
+.app[data-theme="system"] .chill-country-trigger {
+  background: rgba(26, 28, 38, 0.94);
+  border-color: rgba(232, 201, 138, 0.36);
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .chill-world-popover,
+.app[data-theme="system"] .chill-world-popover {
+  background: #141620;
+  border-color: rgba(232, 201, 138, 0.36);
+  box-shadow: 0 28px 66px rgba(0, 0, 0, 0.65);
+}
+
+.app[data-theme="dark"] .chill-popover-head strong,
+.app[data-theme="system"] .chill-popover-head strong {
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .chill-popover-close,
+.app[data-theme="system"] .chill-popover-close {
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f2dfb6;
+}
+
+.app[data-theme="dark"] .chill-world-item:not(.active) .chill-iso-badge.sm,
+.app[data-theme="system"] .chill-world-item:not(.active) .chill-iso-badge.sm {
+  background: rgba(232, 201, 138, 0.16);
+  color: #f2dfb6;
+  border-color: rgba(232, 201, 138, 0.3);
+}
+
+@media (max-width: 720px) {
+  .app .chill-world-popover {
+    position: fixed;
+    top: auto;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .app .chill-world-popover .chill-world-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

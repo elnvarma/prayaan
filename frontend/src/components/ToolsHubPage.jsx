@@ -24,6 +24,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
   const [regionFilter, setRegionFilter] = useState("All");
+  const countryPickerRef = useRef(null);
 
   const selectedCountry = useMemo(
     () => ALL_WORLD_COUNTRIES.find((c) => c.code === countryCode) || ALL_WORLD_COUNTRIES[0],
@@ -72,11 +73,14 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const [hangoutLoading, setHangoutLoading] = useState(false);
   const [appFilter, setAppFilter] = useState("all");
 
-  // Close autocomplete dropdown on outside click
+  // Close autocomplete & country picker dropdowns on outside click
   useEffect(() => {
     const handleOutside = (e) => {
       if (suggestWrapRef.current && !suggestWrapRef.current.contains(e.target)) {
         setPlaceSuggestOpen(false);
+      }
+      if (countryPickerRef.current && !countryPickerRef.current.contains(e.target)) {
+        setPickerOpen(false);
       }
     };
     document.addEventListener("mousedown", handleOutside);
@@ -313,102 +317,115 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
       </div>
 
       <div className="booking-content tools-hub-content">
-        {/* WORLDWIDE COUNTRY PICKER */}
-        <div className="chill-country-bar-wrap">
-          <div className="chill-country-bar" role="tablist" aria-label="Popular countries">
-            {popularCountries.map((country) => (
-              <button
-                key={country.code}
-                type="button"
-                role="tab"
-                aria-selected={countryCode === country.code}
-                className={`chill-country-pill ${countryCode === country.code ? "active" : ""}`}
-                onClick={() => handleSelectCountry(country)}
-              >
-                <span aria-hidden="true">{country.flag}</span>
-                <span>{country.name}</span>
-              </button>
-            ))}
-
-            <button
-              type="button"
-              className={`chill-country-pill all-btn ${pickerOpen ? "active" : ""}`}
-              onClick={() => setPickerOpen((prev) => !prev)}
-            >
-              <span aria-hidden="true">🌍</span>
-              <span>
-                {pickerOpen
-                  ? "Close Countries ▴"
-                  : `All ${ALL_WORLD_COUNTRIES.length} Countries ▾`}
-              </span>
-            </button>
-          </div>
-
-          {pickerOpen && (
-            <div className="chill-world-drawer">
-              <div className="chill-world-controls">
-                <input
-                  type="search"
-                  value={countrySearch}
-                  onChange={(e) => setCountrySearch(e.target.value)}
-                  placeholder="Search any country or city (e.g. Nepal, Brazil, Qatar, Italy, Kenya...)"
-                  aria-label="Search world countries"
-                  autoFocus
-                />
-                <div className="smart-filters" role="group" aria-label="Filter by region">
-                  {WORLD_REGIONS.map((region) => (
-                    <button
-                      key={region}
-                      type="button"
-                      className={`smart-filter-btn ${regionFilter === region ? "active" : ""}`}
-                      onClick={() => setRegionFilter(region)}
-                    >
-                      {region}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="chill-world-count">
-                Showing <strong>{filteredWorldCountries.length}</strong> of{" "}
-                <strong>{ALL_WORLD_COUNTRIES.length}</strong> countries worldwide
-              </div>
-
-              <div className="chill-world-grid">
-                {filteredWorldCountries.length === 0 ? (
-                  <p className="tools-empty">No countries match "{countrySearch}".</p>
-                ) : (
-                  filteredWorldCountries.map((c) => (
-                    <button
-                      key={c.code}
-                      type="button"
-                      className={`chill-world-item ${countryCode === c.code ? "active" : ""}`}
-                      onClick={() => handleSelectCountry(c)}
-                    >
-                      <span className="chill-world-flag" aria-hidden="true">{c.flag}</span>
-                      <span className="chill-world-meta">
-                        <strong>{c.name}</strong>
-                        <small>{c.region} · {c.currencyCode}</small>
-                      </span>
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
         {/* MAIN WEEKEND CHILL PLANNER PANEL */}
         <div className="tools-panel">
           <div className="tools-panel-head">
             <div>
               <p className="booking-eyebrow">
-                {selectedCountry.flag} {selectedCountry.name.toUpperCase()} · {selectedCountry.currency.trim()} BUDGET
+                {selectedCountry.code} · {selectedCountry.name.toUpperCase()} · {selectedCountry.currencyCode}
                 {placeContext ? ` · ${placeContext.toUpperCase()}` : ""}
               </p>
               <h2>Plan Your Weekend Chill</h2>
             </div>
             <div className="chill-head-actions">
+              <div className="chill-country-picker" ref={countryPickerRef}>
+                <button
+                  type="button"
+                  className={`chill-country-trigger ${pickerOpen ? "open" : ""}`}
+                  onClick={() => setPickerOpen((prev) => !prev)}
+                  aria-expanded={pickerOpen}
+                  aria-haspopup="dialog"
+                >
+                  <span className="chill-iso-badge">{selectedCountry.code}</span>
+                  <span className="chill-trigger-name">{selectedCountry.name}</span>
+                  <span className="chill-trigger-caret" aria-hidden="true">
+                    {pickerOpen ? "▴" : "▾"}
+                  </span>
+                </button>
+
+                {pickerOpen && (
+                  <div className="chill-world-popover" role="dialog" aria-label="Choose country">
+                    <div className="chill-popover-head">
+                      <strong>Select Country ({ALL_WORLD_COUNTRIES.length})</strong>
+                      <button
+                        type="button"
+                        className="chill-popover-close"
+                        onClick={() => setPickerOpen(false)}
+                        aria-label="Close country picker"
+                      >
+                        ×
+                      </button>
+                    </div>
+
+                    <input
+                      type="search"
+                      value={countrySearch}
+                      onChange={(e) => setCountrySearch(e.target.value)}
+                      placeholder="Search country or city..."
+                      aria-label="Search world countries"
+                      autoFocus
+                    />
+
+                    <div className="smart-filters" role="group" aria-label="Filter by region">
+                      {WORLD_REGIONS.map((region) => (
+                        <button
+                          key={region}
+                          type="button"
+                          className={`smart-filter-btn ${regionFilter === region ? "active" : ""}`}
+                          onClick={() => setRegionFilter(region)}
+                        >
+                          {region}
+                        </button>
+                      ))}
+                    </div>
+
+                    {!countrySearch.trim() && regionFilter === "All" && (
+                      <div className="chill-popover-popular">
+                        <span className="chill-chip-label">Popular:</span>
+                        <div className="chill-popover-popular-list">
+                          {popularCountries.slice(0, 8).map((c) => (
+                            <button
+                              key={c.code}
+                              type="button"
+                              className={`tools-pill ${countryCode === c.code ? "active" : ""}`}
+                              onClick={() => handleSelectCountry(c)}
+                            >
+                              {c.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="chill-world-count">
+                      Showing <strong>{filteredWorldCountries.length}</strong> of{" "}
+                      <strong>{ALL_WORLD_COUNTRIES.length}</strong> countries
+                    </div>
+
+                    <div className="chill-world-grid">
+                      {filteredWorldCountries.length === 0 ? (
+                        <p className="tools-empty">No countries match "{countrySearch}".</p>
+                      ) : (
+                        filteredWorldCountries.map((c) => (
+                          <button
+                            key={c.code}
+                            type="button"
+                            className={`chill-world-item ${countryCode === c.code ? "active" : ""}`}
+                            onClick={() => handleSelectCountry(c)}
+                          >
+                            <span className="chill-iso-badge sm">{c.code}</span>
+                            <span className="chill-world-meta">
+                              <strong>{c.name}</strong>
+                              <small>{c.region} · {c.currencyCode}</small>
+                            </span>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
                 className="tools-small-btn"
@@ -638,7 +655,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
           <div className="tools-panel-head">
             <div>
               <p className="booking-eyebrow">
-                {selectedCountry.flag} LOCAL ESSENTIALS IN {selectedCountry.name.toUpperCase()}
+                {selectedCountry.code} · LOCAL ESSENTIALS IN {selectedCountry.name.toUpperCase()}
               </p>
               <h2>Instant Grocery, Food &amp; Outing Apps</h2>
             </div>
