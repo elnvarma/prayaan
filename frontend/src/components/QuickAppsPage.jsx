@@ -4,6 +4,17 @@ import { APP_FILTERS } from "../data/weekendCountries";
 import { ALL_WORLD_COUNTRIES } from "../data/worldCountries";
 import CountryPickerPopover from "./CountryPickerPopover";
 
+const SAVED_LOC_KEY = "lokhvihar-last-quick-location-v1";
+
+function loadSavedLocation() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_LOC_KEY) || "null");
+    return raw && typeof raw === "object" && raw.place ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 function formatPlaceType(osmValue = "") {
   const v = String(osmValue || "").toLowerCase();
   if (v.includes("village") || v.includes("hamlet")) return "Village";
@@ -13,17 +24,41 @@ function formatPlaceType(osmValue = "") {
 }
 
 function QuickAppsPage({ onNavigate, onToast }) {
-  const [countryCode, setCountryCode] = useState("IN");
+  const [savedLoc] = useState(() => loadSavedLocation());
+  const [countryCode, setCountryCode] = useState(() => savedLoc?.countryCode || "IN");
   const [appFilter, setAppFilter] = useState("all");
   const [placeInput, setPlaceInput] = useState(
-    () => ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultCity || "Vijayawada"
+    () =>
+      savedLoc?.place ||
+      ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultCity ||
+      "Vijayawada"
   );
-  const [placeContext, setPlaceContext] = useState("");
+  const [placeContext, setPlaceContext] = useState(() => savedLoc?.state || "");
+  const [pincode, setPincode] = useState(() => savedLoc?.pincode || "");
+  const [pinCopied, setPinCopied] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
   const skipNextRef = useRef(false);
   const wrapRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      if (placeInput.trim()) {
+        localStorage.setItem(
+          SAVED_LOC_KEY,
+          JSON.stringify({
+            countryCode,
+            place: placeInput.trim(),
+            state: placeContext,
+            pincode,
+          })
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [countryCode, placeInput, placeContext, pincode]);
 
   const selectedCountry = useMemo(
     () => ALL_WORLD_COUNTRIES.find((c) => c.code === countryCode) || ALL_WORLD_COUNTRIES[0],
@@ -97,6 +132,7 @@ function QuickAppsPage({ onNavigate, onToast }) {
     setCountryCode(country.code);
     setPlaceInput(country.defaultCity);
     setPlaceContext("");
+    setPincode("");
     setSuggestions([]);
     setSuggestOpen(false);
     setAppFilter("all");
@@ -122,16 +158,23 @@ function QuickAppsPage({ onNavigate, onToast }) {
             addr.village || addr.hamlet || addr.town || addr.suburb || addr.city || addr.county || "";
           const detectedName = rawName.replace(/^ward\s*\d+\s*[-–,]?\s*/i, "").trim();
           const detectedIso = String(addr.country_code || "").toUpperCase();
+          const detectedPostcode = String(addr.postcode || "").trim();
           if (detectedIso) {
             const matched = ALL_WORLD_COUNTRIES.find((c) => c.code === detectedIso);
             if (matched) setCountryCode(matched.code);
+          }
+          if (detectedPostcode) {
+            setPincode(detectedPostcode);
           }
           if (detectedName) {
             skipNextRef.current = true;
             setPlaceInput(detectedName);
             setPlaceContext(addr.state || addr.county || "");
             setSuggestOpen(false);
-            onToast?.(`Detected: ${detectedName}`, "success");
+            onToast?.(
+              `Saved: ${detectedName}${detectedPostcode ? ` (${detectedPostcode})` : ""}`,
+              "success"
+            );
           }
         } catch {
           onToast?.("Could not detect town name. Type it manually.", "warning");
@@ -272,9 +315,44 @@ function QuickAppsPage({ onNavigate, onToast }) {
             </div>
           </div>
 
-          <p className="chill-coverage-note" style={{ marginTop: 14 }}>
-            Note: 10-minute delivery apps depend on city/pincode coverage. In smaller towns &amp;
-            villages, use the <strong>Open Local Stores Near {activePlace}</strong> cards below!
+          <div className="quick-saved-loc-bar">
+            <span>
+              📍 Active location: <strong>{activePlace}</strong>
+              {pincode ? <> · Pincode: <strong>{pincode}</strong></> : null}
+              <small> (auto-saved on this device)</small>
+            </span>
+            <button
+              type="button"
+              className="tools-small-btn gold"
+              onClick={async () => {
+                const textToCopy = pincode || `${activePlace}, ${selectedCountry.name}`;
+                try {
+                  await navigator.clipboard.writeText(textToCopy);
+                  setPinCopied(true);
+                  onToast?.(
+                    pincode
+                      ? `Copied pincode ${pincode} — paste inside Blinkit / Zepto!`
+                      : `Copied ${activePlace}!`,
+                    "success"
+                  );
+                  setTimeout(() => setPinCopied(false), 2200);
+                } catch {
+                  onToast?.("Unable to copy automatically.", "warning");
+                }
+              }}
+            >
+              {pinCopied
+                ? "Copied ✓"
+                : pincode
+                ? `Copy Pincode (${pincode})`
+                : "Copy Area"}
+            </button>
+          </div>
+
+          <p className="chill-coverage-note" style={{ marginTop: 10 }}>
+            Note: External apps (Blinkit, Zepto, Swiggy) only need your address set{" "}
+            <strong>once inside their app</strong> (privacy blocks auto-fill from other sites).
+            In smaller towns &amp; villages, the <strong>Open Local Stores Near {activePlace}</strong> Google Maps cards below already use your exact location!
           </p>
 
           <div className="chill-apps-grid">

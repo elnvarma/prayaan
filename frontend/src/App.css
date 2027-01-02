@@ -7531,6 +7531,37 @@
   font-size: 13px;
 }
 
+.app .quick-saved-loc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 13px;
+  color: #065f46;
+}
+
+.app .quick-saved-loc-bar small {
+  opacity: 0.78;
+}
+
+.app[data-theme="dark"] .quick-saved-loc-bar,
+.app[data-theme="system"] .quick-saved-loc-bar {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.34);
+  color: #6ee7b7;
+}
+
+.app[data-theme="dark"] .quick-saved-loc-bar strong,
+.app[data-theme="system"] .quick-saved-loc-bar strong {
+  color: #ffffff;
+}
+
 @media (max-width: 720px) {
   .app .quick-place-input {
     max-width: 100%;
