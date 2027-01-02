@@ -7,6 +7,17 @@ import { ALL_WORLD_COUNTRIES, getRideAppsForCountry } from "../data/worldCountri
 import CountryPickerPopover from "./CountryPickerPopover";
 import MonetizationStrip from "./MonetizationStrip";
 
+const CHILL_SAVE_KEY = "lokhvihar-last-chill-plan-v1";
+
+function loadSavedChill() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CHILL_SAVE_KEY) || "null");
+    return raw && typeof raw === "object" && raw.hangoutResult ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 function formatPlaceType(osmValue = "") {
   const v = String(osmValue || "").toLowerCase();
   if (v.includes("village") || v.includes("hamlet")) return "Village";
@@ -17,7 +28,8 @@ function formatPlaceType(osmValue = "") {
 }
 
 function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
-  const [countryCode, setCountryCode] = useState("IN");
+  const [savedInitial] = useState(() => loadSavedChill());
+  const [countryCode, setCountryCode] = useState(() => savedInitial?.countryCode || "IN");
 
   const selectedCountry = useMemo(
     () => ALL_WORLD_COUNTRIES.find((c) => c.code === countryCode) || ALL_WORLD_COUNTRIES[0],
@@ -25,9 +37,12 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   );
 
   const [hangoutCity, setHangoutCity] = useState(
-    () => ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultCity || "Vijayawada"
+    () =>
+      savedInitial?.hangoutCity ||
+      ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultCity ||
+      "Vijayawada"
   );
-  const [placeContext, setPlaceContext] = useState("");
+  const [placeContext, setPlaceContext] = useState(() => savedInitial?.placeContext || "");
   const [placeSuggestions, setPlaceSuggestions] = useState([]);
   const [placeSuggestOpen, setPlaceSuggestOpen] = useState(false);
   const [placeSuggestLoading, setPlaceSuggestLoading] = useState(false);
@@ -36,12 +51,44 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const suggestWrapRef = useRef(null);
 
   const [hangoutBudget, setHangoutBudget] = useState(
-    () => ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultBudget || "500"
+    () =>
+      savedInitial?.hangoutBudget ||
+      ALL_WORLD_COUNTRIES.find((c) => c.code === "IN")?.defaultBudget ||
+      "500"
   );
-  const [hangoutSlot, setHangoutSlot] = useState("Evening (4 PM – 9 PM)");
-  const [hangoutVibe, setHangoutVibe] = useState("Cafes & Street Food");
-  const [hangoutResult, setHangoutResult] = useState("");
+  const [hangoutSlot, setHangoutSlot] = useState(
+    () => savedInitial?.hangoutSlot || "Evening (4 PM – 9 PM)"
+  );
+  const [hangoutVibe, setHangoutVibe] = useState(
+    () => savedInitial?.hangoutVibe || "Cafes & Street Food"
+  );
+  const [hangoutResult, setHangoutResult] = useState(() => savedInitial?.hangoutResult || "");
+  const [planSavedAt, setPlanSavedAt] = useState(() => savedInitial?.savedAt || "");
   const [hangoutLoading, setHangoutLoading] = useState(false);
+
+  // Auto-save latest Weekend Chill plan on device so users can revisit on Saturday!
+  useEffect(() => {
+    try {
+      if (hangoutResult) {
+        const ts = planSavedAt || new Date().toISOString();
+        localStorage.setItem(
+          CHILL_SAVE_KEY,
+          JSON.stringify({
+            countryCode,
+            hangoutCity,
+            placeContext,
+            hangoutBudget,
+            hangoutSlot,
+            hangoutVibe,
+            hangoutResult,
+            savedAt: ts,
+          })
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [countryCode, hangoutCity, placeContext, hangoutBudget, hangoutSlot, hangoutVibe, hangoutResult, planSavedAt]);
 
   // Close autocomplete dropdown on outside click
   useEffect(() => {
@@ -252,7 +299,9 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
       const contextLine = placeContext ? ` (${placeContext})` : "";
       const prompt = `Create a fun, realistic Weekend Chill hangout plan specifically for ${cityClean}${contextLine}, ${selectedCountry.name} for ${hangoutSlot} with a budget around ${budgetLabel} per person. Vibe: ${hangoutVibe}. Use local currency (${selectedCountry.currency}) for every cost estimate.\n\nImportant: Do NOT use markdown tables (no |---|). If ${cityClean} is a small town or village, focus on genuine local vibes — popular tea/tiffin stalls, local bakeries, temples, lakes/parks, markets, scenic spots, and if needed 1–2 realistic nearby town spots within 5–15 km (clearly label distance). Do NOT invent big metro malls or mix places from faraway cities.\n\nFormat strictly as bullet stops:\n**Weekend Chill Plan – ${cityClean}, ${selectedCountry.name} (${hangoutSlot})**\n*(All prices are rough estimates)*\n\nFor each of 4 to 5 stops:\n- **START TIME – END TIME | Real Spot or Place Type (${cityClean} / nearby area)**\n  - *What to try:* concise local food/tea/cafe/activity items\n  - *Cost:* ${selectedCountry.currency}XXX\n\nThen include:\n**Total Approx. Cost:** ${selectedCountry.currency}XXX – ${selectedCountry.currency}XXX\n**Quick tips:**\n- 3 concise practical local tips (mention verifying opening hours on Google Maps, local auto/bus/bike options, and a vegetarian/budget option).`;
       const data = await postAiApi("chat", { message: prompt, history: [] }, { timeoutMs: 45000 });
-      setHangoutResult(data?.reply || "Unable to generate Weekend Chill plan right now.");
+      const reply = data?.reply || "Unable to generate Weekend Chill plan right now.";
+      setHangoutResult(reply);
+      setPlanSavedAt(new Date().toISOString());
     } catch (err) {
       onToast?.(err?.message || "Unable to generate Weekend Chill plan.", "error");
     } finally {
@@ -452,7 +501,34 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
           </form>
 
           {hangoutResult && (
-            <SmartPlanCards
+            <>
+              <div className="chill-saved-bar">
+                <span>
+                  ✓ Auto-saved on your device
+                  {planSavedAt
+                    ? ` · ${new Date(planSavedAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                      })}`
+                    : ""}
+                </span>
+                <button
+                  type="button"
+                  className="tools-link-danger"
+                  onClick={() => {
+                    setHangoutResult("");
+                    setPlanSavedAt("");
+                    try {
+                      localStorage.removeItem(CHILL_SAVE_KEY);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                >
+                  Clear Saved Plan
+                </button>
+              </div>
+              <SmartPlanCards
               markdown={hangoutResult}
               title={`${hangoutCity}, ${selectedCountry.name} — ${hangoutVibe}`}
               city={activePlaceLabel}
@@ -497,6 +573,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
                 </div>
               }
             />
+            </>
           )}
         </div>
 

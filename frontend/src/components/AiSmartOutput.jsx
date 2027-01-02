@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { parseAiMarkdown, parseHangoutPlan, stripMarkdown } from "../utils/aiMarkdown";
 import PlaceImage from "./PlaceImage";
+
+const VISITED_STORAGE_KEY = "lokhvihar-chill-visited-v1";
 
 function inferStopCategory(title = "", tryItems = []) {
   const txt = `${title} ${tryItems.join(" ")}`.toLowerCase();
@@ -246,7 +248,25 @@ export function SmartChecklistBoard({
 export function SmartPlanCards({ markdown, title, city, budget, slot, vibe, quickLinks, onPlanFullTrip }) {
   const hangout = useMemo(() => parseHangoutPlan(markdown), [markdown]);
   const fallback = useMemo(() => parseAiMarkdown(markdown), [markdown]);
-  const [visitedIds, setVisitedIds] = useState({});
+  const planKey = useMemo(() => `${city || ""}::${title || ""}`.toLowerCase(), [city, title]);
+  const [visitedIds, setVisitedIds] = useState(() => {
+    try {
+      const all = JSON.parse(localStorage.getItem(VISITED_STORAGE_KEY) || "{}");
+      return all?.[planKey] && typeof all[planKey] === "object" ? all[planKey] : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      const all = JSON.parse(localStorage.getItem(VISITED_STORAGE_KEY) || "{}");
+      all[planKey] = visitedIds;
+      localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify(all));
+    } catch {
+      // ignore storage errors
+    }
+  }, [planKey, visitedIds]);
 
   const toggleVisited = (id) => {
     setVisitedIds((prev) => ({ ...prev, [id]: !prev[id] }));

@@ -10,6 +10,7 @@ import TripMap from "./components/TripMap";
 import MapsPage from "./components/MapsPage";
 import ToolsHubPage from "./components/ToolsHubPage";
 import QuickAppsPage from "./components/QuickAppsPage";
+import InstallAppBanner from "./components/InstallAppBanner";
 import PlaceImage from "./components/PlaceImage";
 import PricingPage from "./components/PricingPage";
 import {
@@ -3367,6 +3368,8 @@ function App() {
           <p className="site-footer-copy">© {currentYear} LOKHVIHAR. All rights reserved.</p>
         </footer>
       )}
+
+      <InstallAppBanner />
 
       {toast && (
         <div
