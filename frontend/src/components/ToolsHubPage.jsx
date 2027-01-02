@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { postAiApi } from "../utils/api";
 import { trackEvent } from "../utils/analytics";
-import { SmartChecklistBoard, SmartPlanCards } from "./AiSmartOutput";
+import { SmartPlanCards } from "./AiSmartOutput";
 import { stripMarkdown } from "../utils/aiMarkdown";
 
 const SPLIT_STORAGE_KEY = "lokhvihar-standalone-bills-v1";
-const VISA_CHECKS_STORAGE_KEY = "lokhvihar-visa-checks-v1";
 
 const TOOL_TABS = [
   { id: "split", icon: "💸", label: "Split Bills" },
   { id: "hangout", icon: "☕", label: "Hangout & Cafes" },
   { id: "weekends", icon: "📅", label: "2027 Weekends" },
-  { id: "visa", icon: "🛂", label: "Visa & eSIM" },
   { id: "currency", icon: "💱", label: "Currency & Claims" },
   { id: "guides", icon: "📖", label: "Travel Guides" },
 ];
@@ -117,109 +115,6 @@ const LONG_WEEKENDS_2027 = [
     dest: "Kerala",
     ideas: "Kerala · Goa · Manali · Singapore",
   },
-];
-
-const VISA_GUIDES = [
-  {
-    country: "Thailand",
-    visa: "Visa-free / e-VOA (check latest rules before travel)",
-    bestTime: "Nov – Apr",
-    docs: [
-      "Passport valid for 6+ months",
-      "Confirmed return flight ticket",
-      "Hotel / stay confirmation",
-      "Proof of funds (approx. THB 10,000–20,000/person)",
-      "Travel insurance & TDAC arrival card if required",
-    ],
-  },
-  {
-    country: "Dubai (UAE)",
-    visa: "e-Visa / Visa on Arrival (if eligible US/UK/Schengen visa)",
-    bestTime: "Nov – Mar",
-    docs: [
-      "Passport valid for 6+ months",
-      "Passport-size photo (white background)",
-      "Confirmed return flights & hotel booking",
-      "Travel medical insurance",
-      "Bank statement (sometimes requested)",
-    ],
-  },
-  {
-    country: "Singapore",
-    visa: "e-Visa required (apply via authorized agent)",
-    bestTime: "Feb – Apr",
-    docs: [
-      "Passport valid for 6+ months",
-      "Visa Form 14A + recent photo",
-      "Return flight & hotel confirmations",
-      "Last 3 months bank statements",
-      "SG Arrival Card (submit 3 days before arrival)",
-    ],
-  },
-  {
-    country: "Bali (Indonesia)",
-    visa: "e-VOA / Visa on Arrival (approx. IDR 500,000)",
-    bestTime: "Apr – Oct",
-    docs: [
-      "Passport valid for 6+ months",
-      "Return / onward flight ticket",
-      "Hotel booking confirmation",
-      "Bali tourist levy receipt & customs QR",
-      "Travel insurance (recommended for scooter rentals)",
-    ],
-  },
-  {
-    country: "Vietnam",
-    visa: "e-Visa (apply online on official portal)",
-    bestTime: "Feb – Apr / Sep – Nov",
-    docs: [
-      "Passport valid for 6+ months",
-      "Approved e-Visa printout",
-      "Digital passport photo",
-      "Confirmed stay & onward ticket",
-      "International eSIM for Grab rides & maps",
-    ],
-  },
-  {
-    country: "Malaysia",
-    visa: "Visa-free entry (check latest MDAC policy)",
-    bestTime: "Dec – Feb / May – Sep",
-    docs: [
-      "Passport valid for 6+ months",
-      "Malaysia Digital Arrival Card (MDAC)",
-      "Confirmed return flight ticket",
-      "Accommodation booking & funds proof",
-    ],
-  },
-  {
-    country: "Europe (Schengen)",
-    visa: "Sticker Schengen Visa (VFS appointment required)",
-    bestTime: "May – Sep",
-    docs: [
-      "Passport valid 3+ months past return",
-      "Travel medical insurance (€30,000 min)",
-      "Cover letter + detailed day-by-day itinerary",
-      "Flight reservations, hotel bookings & ITR/bank statements",
-    ],
-  },
-  {
-    country: "Maldives",
-    visa: "Free Visa on Arrival (30 days)",
-    bestTime: "Nov – Apr",
-    docs: [
-      "Passport valid for 6+ months",
-      "IMUGA Traveler Declaration form",
-      "Confirmed resort / guesthouse booking",
-      "Return flight ticket & sufficient funds",
-    ],
-  },
-];
-
-const ESIM_PARTNERS = [
-  { name: "GigSky", badge: "Global Data", url: "https://app.gigsky.com/", desc: "Instant travel eSIM in 190+ countries — no physical SIM swap." },
-  { name: "Yesim", badge: "180+ Destinations", url: "https://yesim.tech/", desc: "Pay-as-you-go & unlimited international data plans." },
-  { name: "Saily", badge: "By NordVPN", url: "https://saily.com/", desc: "Affordable regional eSIM packs with simple 1-tap setup." },
-  { name: "Airalo", badge: "Most Popular", url: "https://www.airalo.com/", desc: "Trusted local & global eSIMs for Asia, Europe & Middle East." },
 ];
 
 const TRAVEL_GUIDES = [
@@ -431,29 +326,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const [hangoutResult, setHangoutResult] = useState("");
   const [hangoutLoading, setHangoutLoading] = useState(false);
 
-  // 4. Visa & eSIM state
-  const [selectedCountry, setSelectedCountry] = useState("Thailand");
-  const [visaAiResult, setVisaAiResult] = useState("");
-  const [visaAiLoading, setVisaAiLoading] = useState(false);
-  const [visaFilter, setVisaFilter] = useState("all");
-  const [checkedVisaMap, setCheckedVisaMap] = useState(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(VISA_CHECKS_STORAGE_KEY) || "{}");
-      return raw && typeof raw === "object" ? raw : {};
-    } catch {
-      return {};
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(VISA_CHECKS_STORAGE_KEY, JSON.stringify(checkedVisaMap));
-    } catch {
-      // ignore storage errors
-    }
-  }, [checkedVisaMap]);
-
-  // 5. Currency Converter state
+  // 4. Currency Converter state
   const [amountInput, setAmountInput] = useState("1000");
   const [fromCur, setFromCur] = useState("INR");
   const [toCur, setToCur] = useState("USD");
@@ -576,39 +449,6 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     }
   };
 
-  const generateVisaChecklist = async () => {
-    setVisaAiLoading(true);
-    setVisaAiResult("");
-    setVisaFilter("all");
-    try {
-      const prompt = `For an Indian passport holder travelling to ${selectedCountry}, create a crisp, practical trip checklist. Use exactly these ### section headings:\n### Visa Rules\n### Required Documents\n### Packing Essentials\n### Money & SIM Tips\n### Quick Safety Reminders\nKeep each item as a concise bullet point (max 1 line). For visa/fee/fund rules, remind the traveler to verify on the official embassy portal instead of guaranteeing exact numbers. Add one helpful blockquote tip starting with "> Tip:". Do not use horizontal rules (---).`;
-      const data = await postAiApi("chat", { message: prompt, history: [] }, { timeoutMs: 45000 });
-      setVisaAiResult(data?.reply || "Unable to load checklist right now.");
-    } catch (err) {
-      onToast?.(err?.message || "Unable to load checklist.", "error");
-    } finally {
-      setVisaAiLoading(false);
-    }
-  };
-
-  const toggleVisaCheck = (key) => {
-    setCheckedVisaMap((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  };
-
-  const resetCountryVisaChecks = (countryName) => {
-    setCheckedVisaMap((prev) => {
-      const next = {};
-      Object.entries(prev).forEach(([k, v]) => {
-        if (!k.startsWith(`${countryName}::`)) next[k] = v;
-      });
-      return next;
-    });
-    onToast?.(`Cleared saved checks for ${countryName}.`, "info");
-  };
-
   const copyPlainText = async (raw, label) => {
     try {
       await navigator.clipboard.writeText(stripMarkdown(raw));
@@ -618,9 +458,6 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     }
   };
 
-  const selectedVisa =
-    VISA_GUIDES.find((v) => v.country === selectedCountry) || VISA_GUIDES[0];
-
   return (
     <section className="booking-page tools-hub-page">
       <div className="booking-hero">
@@ -628,13 +465,13 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
         <h1>LOKHVIHAR Tools Hub</h1>
         <p>
           Split roommate bills, plan evening cafe hangouts, explore 2027 long weekends,
-          check visa &amp; eSIM guides, convert currencies, and claim delayed flights —
+          convert currencies, claim delayed flights, and read original travel guides —
           all in one separate space.
         </p>
       </div>
 
       <div className="booking-content tools-hub-content">
-        {/* 6 Tool Tabs */}
+        {/* 5 Tool Tabs */}
         <div className="tools-tab-bar" role="tablist" aria-label="LOKHVIHAR tools">
           {TOOL_TABS.map((tab) => (
             <button
@@ -982,133 +819,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
           </div>
         )}
 
-        {/* 4. VISA & TRAVEL ESSENTIALS */}
-        {activeTab === "visa" && (
-          <div className="tools-panel">
-            <div className="tools-panel-head">
-              <div>
-                <p className="booking-eyebrow">INDIAN PASSPORT QUICK CHECKER</p>
-                <h2>Visa Checklist &amp; International eSIMs</h2>
-              </div>
-            </div>
-
-            <div className="tools-visa-pills">
-              {VISA_GUIDES.map((v) => (
-                <button
-                  key={v.country}
-                  type="button"
-                  className={`tools-pill ${selectedCountry === v.country ? "active" : ""}`}
-                  onClick={() => {
-                    setSelectedCountry(v.country);
-                    setVisaAiResult("");
-                  }}
-                >
-                  {v.country}
-                </button>
-              ))}
-            </div>
-
-            <div className="tools-subcard" style={{ marginTop: 16 }}>
-              <div className="tools-mini-top">
-                <h3 style={{ margin: 0 }}>{selectedVisa.country}</h3>
-                <span className="tools-badge">Best: {selectedVisa.bestTime}</span>
-              </div>
-              <p className="tools-tip" style={{ marginTop: 8 }}>
-                <strong>Visa rule:</strong> {selectedVisa.visa}
-              </p>
-
-              {/* Static quick checklist is also interactive right away */}
-              <ul className="smart-check-items compact">
-                {selectedVisa.docs.map((doc, idx) => {
-                  const quickKey = `${selectedVisa.country}::quick::${idx}`;
-                  const done = Boolean(checkedVisaMap[quickKey]);
-                  return (
-                    <li key={quickKey} className={done ? "checked" : ""}>
-                      <button
-                        type="button"
-                        className="smart-check-row"
-                        onClick={() => toggleVisaCheck(quickKey)}
-                        aria-pressed={done}
-                      >
-                        <span className={`smart-checkbox ${done ? "checked" : ""}`} aria-hidden="true">
-                          {done ? "✓" : ""}
-                        </span>
-                        <span className="smart-check-text">{doc}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <button
-                type="button"
-                className="booking-search-button"
-                style={{ marginTop: 12 }}
-                disabled={visaAiLoading}
-                onClick={generateVisaChecklist}
-              >
-                {visaAiLoading
-                  ? "Building Interactive Smart Checklist..."
-                  : `Generate Interactive AI Checklist for ${selectedVisa.country} →`}
-              </button>
-
-              {visaAiResult && (
-                <SmartChecklistBoard
-                  markdown={visaAiResult}
-                  country={selectedVisa.country}
-                  checkedMap={checkedVisaMap}
-                  onToggleItem={toggleVisaCheck}
-                  onResetChecks={() => resetCountryVisaChecks(selectedVisa.country)}
-                  filter={visaFilter}
-                  onFilterChange={setVisaFilter}
-                  onCopy={() => copyPlainText(visaAiResult, `${selectedVisa.country} checklist`)}
-                  onShareWhatsApp={() =>
-                    window.open(
-                      `https://wa.me/?text=${encodeURIComponent(
-                        `LOKHVIHAR ${selectedVisa.country} Trip Checklist (Indian Passport):\n\n${stripMarkdown(visaAiResult)}\n\nInteractive checklist: https://prayaan-chi.vercel.app/#tools`
-                      )}`,
-                      "_blank",
-                      "noopener,noreferrer"
-                    )
-                  }
-                  onPlanTrip={() =>
-                    onPlanPreset?.({
-                      destination: selectedVisa.country.replace(/\s*\(.*?\)\s*/g, "").trim(),
-                    })
-                  }
-                />
-              )}
-
-              <p className="tools-disclaimer">
-                Note: Visa rules change frequently — always verify with the official embassy portal before booking.
-              </p>
-            </div>
-
-            <h3 className="tools-section-title">Save on Roaming — Travel eSIMs</h3>
-            <div className="tools-cards-grid">
-              {ESIM_PARTNERS.map((esim) => (
-                <article key={esim.name} className="tools-mini-card">
-                  <div className="tools-mini-top">
-                    <strong>{esim.name}</strong>
-                    <span className="tools-badge">{esim.badge}</span>
-                  </div>
-                  <p className="tools-ideas">{esim.desc}</p>
-                  <a
-                    href={esim.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="booking-portal-cta"
-                    style={{ marginTop: 12 }}
-                  >
-                    Open {esim.name} ↗
-                  </a>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 5. CURRENCY CONVERTER & FLIGHT DELAY CLAIMS */}
+        {/* 4. CURRENCY CONVERTER & FLIGHT DELAY CLAIMS */}
         {activeTab === "currency" && (
           <div className="tools-panel">
             <div className="tools-grid-2">
