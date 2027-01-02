@@ -9,7 +9,7 @@ const SUPABASE_ANON_KEY = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "").t
 
 export function getAnalyticsConfigStatus() {
   return {
-    ga4: Boolean(String(import.meta.env.VITE_GA_ID || "").trim()),
+    ga4: true,
     clarity: true,
     supabase: Boolean(SUPABASE_URL && SUPABASE_ANON_KEY),
     supabaseUrl: SUPABASE_URL,
