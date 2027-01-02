@@ -9,6 +9,7 @@ import TripTools from "./components/TripTools";
 import TripMap from "./components/TripMap";
 import MapsPage from "./components/MapsPage";
 import ToolsHubPage from "./components/ToolsHubPage";
+import QuickAppsPage from "./components/QuickAppsPage";
 import PlaceImage from "./components/PlaceImage";
 import PricingPage from "./components/PricingPage";
 import {
@@ -468,6 +469,7 @@ const VALID_PAGES = new Set([
   "planner",
   "maps",
   "tools",
+  "quick",
   "mytrips",
   "bookings",
   "pricing",
@@ -1426,8 +1428,8 @@ function App() {
             type="button"
             className={`chill-nav-cta ${activePage === "tools" ? "active" : ""}`}
             onClick={() => navigate("tools")}
-            aria-label="Open Weekend Chill & Local Apps"
-            title="Weekend Chill — Global Hangouts, Cafes & Local Instant Apps"
+            aria-label="Open Weekend Chill Hangout Planner"
+            title="Weekend Chill — Global Hangouts & Cafes"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
@@ -1438,7 +1440,19 @@ function App() {
             </svg>
             <span className="chill-nav-label-full">Weekend Chill</span>
             <span className="chill-nav-label-short">Chill</span>
-            <span className="chill-nav-dot" aria-hidden="true">NEW</span>
+          </button>
+
+          <button
+            type="button"
+            className={`quick-nav-cta ${activePage === "quick" ? "active" : ""}`}
+            onClick={() => navigate("quick")}
+            aria-label="Open Quick Apps — Instant Grocery, Food & Dining"
+            title="Quick Apps — Zepto, Blinkit, Instamart, Zomato & 199 Countries"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span className="quick-nav-label">Quick Apps</span>
           </button>
 
           <button
@@ -2363,6 +2377,11 @@ function App() {
           onNavigate={navigate}
           onToast={showToast}
         />
+      )}
+
+      {/* SEPARATE QUICK APPS (INSTANT GROCERY, FOOD & DINING) PAGE */}
+      {activePage === "quick" && (
+        <QuickAppsPage onNavigate={navigate} onToast={showToast} />
       )}
 
       {/* PRICING & SUBSCRIPTIONS PAGE */}

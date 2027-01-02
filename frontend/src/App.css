@@ -7392,6 +7392,152 @@
   background: transparent !important;
 }
 
+/* ============================================================
+   DEDICATED QUICK APPS PAGE (#quick) — MARKET / GROCERY VIBE
+   ============================================================ */
+.app .booking-page.quick-apps-page,
+.app[data-theme="light"] .booking-page.quick-apps-page {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(246, 250, 246, 0.74) 0%,
+      rgba(242, 247, 241, 0.58) 40%,
+      rgba(238, 244, 238, 0.8) 100%
+    ),
+    url("https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="dark"] .booking-page.quick-apps-page,
+.app[data-theme="system"] .booking-page.quick-apps-page {
+  background:
+    radial-gradient(
+      circle at 80% 10%,
+      rgba(16, 185, 129, 0.14) 0%,
+      transparent 48%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(10, 14, 13, 0.78) 0%,
+      rgba(12, 16, 15, 0.68) 45%,
+      rgba(9, 11, 11, 0.88) 100%
+    ),
+    url("https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app .quick-apps-page .booking-hero {
+  background: transparent !important;
+}
+
+@media (max-width: 900px) {
+  .app .booking-page.quick-apps-page,
+  .app[data-theme="light"] .booking-page.quick-apps-page,
+  .app[data-theme="dark"] .booking-page.quick-apps-page,
+  .app[data-theme="system"] .booking-page.quick-apps-page {
+    background-attachment: scroll !important;
+  }
+}
+
+/* Navbar Quick Apps Button (compact on tablet/mobile) */
+.app .quick-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.08) 100%);
+  color: #065f46;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.app .quick-nav-cta svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.app .quick-nav-cta:hover {
+  transform: translateY(-2px);
+  border-color: rgba(16, 185, 129, 0.9);
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+}
+
+.app .quick-nav-cta.active {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+  color: #082018 !important;
+  border-color: rgba(52, 211, 153, 0.95) !important;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.4) !important;
+}
+
+.app[data-theme="dark"] .quick-nav-cta:not(.active),
+.app[data-theme="system"] .quick-nav-cta:not(.active) {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(14, 18, 17, 0.86) 100%);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.48);
+}
+
+@media (max-width: 1240px) {
+  .app .quick-nav-label {
+    display: none;
+  }
+
+  .app .quick-nav-cta {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .app .quick-nav-cta {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Quick Apps Controls Row */
+.app .quick-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.app .quick-place-input {
+  flex: 1;
+  min-width: 240px;
+  max-width: 360px;
+}
+
+.app .quick-place-input input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .app .quick-place-input {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
 .app .tools-hub-content {
   max-width: 1180px;
   margin: 0 auto;
