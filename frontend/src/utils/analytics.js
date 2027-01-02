@@ -12,7 +12,7 @@
 import { recordActivityEvent } from "./cloudAdmin";
 
 const FALLBACK_CONFIG = {
-  gaMeasurementId: "",
+  gaMeasurementId: "G-QN08Q9RFE2",
   clarityProjectId: "102k7l3kizt",
 };
 
@@ -26,7 +26,13 @@ export function initAnalytics() {
   initialized = true;
 
   // Google Analytics 4
-  if (GA_ID && !document.getElementById("lokhvihar-ga4-script")) {
+  // Reuse gtag already loaded in index.html if present (prevents duplicate script tags)
+  const hasGtag = Boolean(
+    document.getElementById("lokhvihar-ga4-script") ||
+    document.querySelector('script[src*="googletagmanager.com/"]') ||
+    typeof window.gtag === "function"
+  );
+  if (GA_ID && !hasGtag) {
     const script = document.createElement("script");
     script.id = "lokhvihar-ga4-script";
     script.async = true;
