@@ -7340,6 +7340,58 @@
   }
 }
 
+/* ============================================================
+   DEDICATED WEEKEND CHILL COZY CAFE / EVENING HANGOUT BACKGROUND
+   (Overrides the mountains background on .booking-page)
+   ============================================================ */
+.app .booking-page.tools-hub-page,
+.app[data-theme="light"] .booking-page.tools-hub-page {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(250, 246, 238, 0.72) 0%,
+      rgba(246, 239, 226, 0.56) 40%,
+      rgba(244, 236, 222, 0.78) 100%
+    ),
+    url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+.app[data-theme="dark"] .booking-page.tools-hub-page,
+.app[data-theme="system"] .booking-page.tools-hub-page {
+  background:
+    radial-gradient(
+      circle at 20% 10%,
+      rgba(232, 185, 110, 0.16) 0%,
+      transparent 48%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(14, 11, 9, 0.72) 0%,
+      rgba(16, 13, 11, 0.62) 45%,
+      rgba(10, 9, 10, 0.84) 100%
+    ),
+    url("https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85") !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-attachment: fixed !important;
+}
+
+@media (max-width: 900px) {
+  .app .booking-page.tools-hub-page,
+  .app[data-theme="light"] .booking-page.tools-hub-page,
+  .app[data-theme="dark"] .booking-page.tools-hub-page,
+  .app[data-theme="system"] .booking-page.tools-hub-page {
+    background-attachment: scroll !important;
+  }
+}
+
+.app .tools-hub-page .booking-hero {
+  background: transparent !important;
+}
+
 .app .tools-hub-content {
   max-width: 1180px;
   margin: 0 auto;
