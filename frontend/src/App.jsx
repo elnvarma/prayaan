@@ -8,6 +8,7 @@ import WeatherWidget from "./components/WeatherWidget";
 import TripTools from "./components/TripTools";
 import TripMap from "./components/TripMap";
 import MapsPage from "./components/MapsPage";
+import ToolsHubPage from "./components/ToolsHubPage";
 import PlaceImage from "./components/PlaceImage";
 import PricingPage from "./components/PricingPage";
 import {
@@ -466,6 +467,7 @@ const VALID_PAGES = new Set([
   "home",
   "planner",
   "maps",
+  "tools",
   "mytrips",
   "bookings",
   "pricing",
@@ -1422,6 +1424,21 @@ function App() {
         <div className="nav-right">
           <button
             type="button"
+            className={`theme-toggle tools-nav-icon ${activePage === "tools" ? "active" : ""}`}
+            onClick={() => navigate("tools")}
+            aria-label="Open Travel & Daily Tools Hub"
+            title="Tools Hub (Split Bills, Hangouts, Weekends, Visa, Currency & Guides)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.8" />
+              <rect x="14" y="3" width="7" height="7" rx="1.8" />
+              <rect x="3" y="14" width="7" height="7" rx="1.8" />
+              <rect x="14" y="14" width="7" height="7" rx="1.8" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
             className="theme-toggle"
             onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
@@ -2323,6 +2340,23 @@ function App() {
         <MapsPage
           defaultFrom={fromLocation}
           defaultTo={destination}
+          onToast={showToast}
+        />
+      )}
+
+      {/* SEPARATE SUPER-APP TOOLS HUB PAGE */}
+      {activePage === "tools" && (
+        <ToolsHubPage
+          onPlanPreset={({ destination: presetDest, startDate: presetStart, endDate: presetEnd }) => {
+            if (presetDest) setDestination(presetDest);
+            if (presetStart) setStartDate(presetStart);
+            if (presetEnd) setEndDate(presetEnd);
+            setStep(1);
+            setShowResults(false);
+            navigate("planner");
+            setTimeout(scrollToPlanner, 0);
+          }}
+          onNavigate={navigate}
           onToast={showToast}
         />
       )}
