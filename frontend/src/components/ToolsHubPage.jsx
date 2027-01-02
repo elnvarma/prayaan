@@ -3,7 +3,7 @@ import { postAiApi } from "../utils/api";
 import { trackEvent } from "../utils/analytics";
 import { SmartPlanCards } from "./AiSmartOutput";
 import { stripMarkdown } from "../utils/aiMarkdown";
-import { ALL_WORLD_COUNTRIES } from "../data/worldCountries";
+import { ALL_WORLD_COUNTRIES, getRideAppsForCountry } from "../data/worldCountries";
 import CountryPickerPopover from "./CountryPickerPopover";
 
 function formatPlaceType(osmValue = "") {
@@ -211,6 +211,11 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     const cityClean = hangoutCity.trim() || selectedCountry.defaultCity;
     return `${cityClean}, ${selectedCountry.name}`;
   }, [hangoutCity, selectedCountry.defaultCity, selectedCountry.name]);
+
+  const rideApps = useMemo(
+    () => getRideAppsForCountry(selectedCountry, hangoutCity.trim() || selectedCountry.defaultCity),
+    [selectedCountry, hangoutCity]
+  );
 
   const hyperLocalCards = useMemo(() => {
     const place = hangoutCity.trim() || selectedCountry.defaultCity;
@@ -492,6 +497,60 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
               }
             />
           )}
+        </div>
+
+        {/* QUICK RIDES: RAPIDO, UBER, OLA & GLOBAL COUNTRY-WISE RIDES */}
+        <div className="tools-panel chill-apps-panel">
+          <div className="tools-panel-head">
+            <div>
+              <p className="booking-eyebrow">
+                {selectedCountry.code} · GET AROUND {hangoutCity.trim().toUpperCase() || selectedCountry.defaultCity.toUpperCase()}
+              </p>
+              <h2>Quick Rides &amp; Local Transit</h2>
+            </div>
+          </div>
+
+          <div className="chill-rides-grid">
+            {rideApps.map((ride) => (
+              <article key={ride.name} className="chill-app-card chill-ride-card">
+                <div className="chill-app-top">
+                  <div
+                    className="chill-app-avatar"
+                    style={{ background: ride.color, color: ride.text || "#ffffff" }}
+                    aria-hidden="true"
+                  >
+                    {ride.name
+                      .split(/\s+/)
+                      .map((w) => w[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </div>
+                  <div className="chill-app-title">
+                    <h3>{ride.name}</h3>
+                    <span className="tools-badge">{ride.badge}</span>
+                  </div>
+                </div>
+                <p className="tools-ideas">{ride.desc}</p>
+                <a
+                  href={ride.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="booking-portal-cta"
+                  onClick={() =>
+                    trackEvent("weekend_ride_clicked", {
+                      country: selectedCountry.code,
+                      ride: ride.name,
+                    })
+                  }
+                >
+                  {ride.name.includes("Maps")
+                    ? "Find Nearby Stands ↗"
+                    : `Book on ${ride.name} ↗`}
+                </a>
+              </article>
+            ))}
+          </div>
         </div>
 
         {/* HYPER-LOCAL NEARBY SPOTS (WORKS IN EVERY TOWN & VILLAGE WORLDWIDE!) */}

@@ -7538,6 +7538,18 @@
   }
 }
 
+/* Quick Rides Strip inside Weekend Chill */
+.app .chill-rides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 14px;
+}
+
+.app .chill-ride-card .chill-app-avatar {
+  font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
 .app .tools-hub-content {
   max-width: 1180px;
   margin: 0 auto;

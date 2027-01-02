@@ -461,3 +461,146 @@ export const ALL_WORLD_COUNTRIES = RAW_WORLD_COUNTRIES.map(
 export const POPULAR_COUNTRY_CODES = [
   "IN", "AE", "US", "GB", "SG", "TH", "ID", "JP", "AU", "CA", "QA", "SA", "MY", "KR",
 ];
+
+const COUNTRY_RIDES_MAP = {
+  IN: [
+    { name: "Rapido", badge: "Bike, Auto & Cab", desc: "Fastest budget bike taxis, autos & cabs for quick hangout hops.", url: "https://www.rapido.bike/", color: "#facc15", text: "#14151c" },
+    { name: "Uber", badge: "Cabs & Autos", desc: "Reliable AC cabs, Premier rides, autos & Moto bikes.", url: "https://www.uber.com/in/en/", color: "#111827", text: "#ffffff" },
+    { name: "Ola", badge: "Cabs & Auto", desc: "Local cabs, Mini/Sedan rides & autos across Indian cities.", url: "https://www.olacabs.com/", color: "#16a34a", text: "#ffffff" },
+    { name: "Namma Yatri", badge: "Zero-Commission", desc: "Direct-to-driver autos & cabs (supported Indian cities).", url: "https://nammayatri.in/", color: "#ea580c", text: "#ffffff" },
+  ],
+  AE: [
+    { name: "Careem", badge: "Hala Taxi & Rides", desc: "Dubai & UAE's favorite taxi & ride-hailing super-app.", url: "https://www.careem.com/", color: "#16a34a", text: "#ffffff" },
+    { name: "Uber UAE", badge: "Cabs & Comfort", desc: "City cabs & luxury rides across Dubai & Abu Dhabi.", url: "https://www.uber.com/ae/en/", color: "#111827", text: "#ffffff" },
+    { name: "Bolt", badge: "City Rides", desc: "Affordable ride-hailing where available in UAE.", url: "https://bolt.eu/", color: "#10b981", text: "#14151c" },
+  ],
+  US: [
+    { name: "Uber", badge: "Rides & XL", desc: "Fast rides across US cities, campuses & suburbs.", url: "https://www.uber.com/us/en/", color: "#111827", text: "#ffffff" },
+    { name: "Lyft", badge: "Local Rides", desc: "Affordable city rides & group SUVs across the US.", url: "https://www.lyft.com/", color: "#db2777", text: "#ffffff" },
+  ],
+  CA: [
+    { name: "Uber Canada", badge: "City Rides", desc: "Quick rides across Toronto, Vancouver, Montreal & more.", url: "https://www.uber.com/ca/en/", color: "#111827", text: "#ffffff" },
+    { name: "Lyft", badge: "Rides", desc: "Easy rides & airport transfers across major cities.", url: "https://www.lyft.com/", color: "#db2777", text: "#ffffff" },
+  ],
+  GB: [
+    { name: "Uber UK", badge: "Cabs & Comfort", desc: "Reliable rides across London & major UK cities.", url: "https://www.uber.com/gb/en/", color: "#111827", text: "#ffffff" },
+    { name: "Bolt UK", badge: "Budget Rides", desc: "Competitive fares across London & UK hubs.", url: "https://bolt.eu/en-gb/", color: "#10b981", text: "#14151c" },
+    { name: "FREE NOW", badge: "Black Cabs", desc: "Book licensed taxis & PHV rides in UK cities.", url: "https://www.free-now.com/", color: "#dc2626", text: "#ffffff" },
+  ],
+  SG: [
+    { name: "Grab", badge: "Cars & Taxis", desc: "Singapore's #1 app for rides, taxis & carpooling.", url: "https://www.grab.com/sg/transport/", color: "#16a34a", text: "#ffffff" },
+    { name: "Gojek SG", badge: "City Rides", desc: "Fast private-hire cars across Singapore.", url: "https://www.gojek.com/sg/", color: "#15803d", text: "#ffffff" },
+  ],
+  TH: [
+    { name: "Grab TH", badge: "Cars & Bikes", desc: "Cabs, GrabBike & airport transfers across Thailand.", url: "https://www.grab.com/th/en/transport/", color: "#16a34a", text: "#ffffff" },
+    { name: "Bolt TH", badge: "Budget Rides", desc: "Often cheaper taxis & bikes in Bangkok & Chiang Mai.", url: "https://bolt.eu/en-th/", color: "#10b981", text: "#14151c" },
+    { name: "inDrive", badge: "Offer Fare", desc: "Set your own fair ride price in Thai tourist hubs.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+  ],
+  MY: [
+    { name: "Grab MY", badge: "Cars & Rides", desc: "Malaysia's top app for quick city & mall rides.", url: "https://www.grab.com/my/transport/", color: "#16a34a", text: "#ffffff" },
+    { name: "Bolt MY", badge: "City Rides", desc: "Affordable rides in Kuala Lumpur & growing hubs.", url: "https://bolt.eu/", color: "#10b981", text: "#14151c" },
+    { name: "inDrive", badge: "Offer Fare", desc: "Flexible local rides across Malaysian cities.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+  ],
+  ID: [
+    { name: "Gojek", badge: "GoRide & GoCar", desc: "Indonesia's #1 bike & car rides for Bali & Jakarta.", url: "https://www.gojek.com/", color: "#16a34a", text: "#ffffff" },
+    { name: "Grab ID", badge: "Bikes & Cars", desc: "Reliable local rides across cities & tourist areas.", url: "https://www.grab.com/id/en/transport/", color: "#15803d", text: "#ffffff" },
+  ],
+  VN: [
+    { name: "Grab VN", badge: "Bikes & Cars", desc: "Easiest bike & car rides in Ho Chi Minh, Hanoi & Da Nang.", url: "https://www.grab.com/vn/en/transport/", color: "#16a34a", text: "#ffffff" },
+    { name: "inDrive", badge: "Offer Fare", desc: "Negotiable rides in major Vietnamese cities.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+  ],
+  PH: [
+    { name: "Grab PH", badge: "Cars & Rides", desc: "Manila & Cebu's most trusted ride-hailing app.", url: "https://www.grab.com/ph/transport/", color: "#16a34a", text: "#ffffff" },
+    { name: "inDrive", badge: "Offer Fare", desc: "Flexible local ride pricing where available.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+  ],
+  AU: [
+    { name: "Uber AU", badge: "City Rides", desc: "Reliable rides across Sydney, Melbourne & Brisbane.", url: "https://www.uber.com/au/en/", color: "#111827", text: "#ffffff" },
+    { name: "DiDi AU", badge: "Budget Rides", desc: "Affordable rides & frequent discount promos.", url: "https://web.didiglobal.com/au/", color: "#ea580c", text: "#ffffff" },
+  ],
+  NZ: [
+    { name: "Uber NZ", badge: "City Rides", desc: "Easy rides in Auckland, Wellington & Queenstown.", url: "https://www.uber.com/nz/en/", color: "#111827", text: "#ffffff" },
+    { name: "DiDi NZ", badge: "Budget Rides", desc: "Low-cost rides across major NZ cities.", url: "https://web.didiglobal.com/nz/", color: "#ea580c", text: "#ffffff" },
+  ],
+  SA: [
+    { name: "Careem KSA", badge: "Rides & Taxis", desc: "Leading ride-hailing across Riyadh, Jeddah & Dammam.", url: "https://www.careem.com/", color: "#16a34a", text: "#ffffff" },
+    { name: "Uber KSA", badge: "Cabs & Comfort", desc: "Fast reliable rides across Saudi cities.", url: "https://www.uber.com/sa/en/", color: "#111827", text: "#ffffff" },
+  ],
+  LK: [
+    { name: "PickMe", badge: "Tuk, Car & Bike", desc: "Sri Lanka's #1 app for tuk-tuks, cars & bike rides.", url: "https://pickme.lk/", color: "#ca8a04", text: "#14151c" },
+    { name: "Uber LK", badge: "Tuk & Rides", desc: "Fast tuk-tuks & cabs around Colombo & Kandy.", url: "https://www.uber.com/lk/en/", color: "#111827", text: "#ffffff" },
+  ],
+  NP: [
+    { name: "Pathao Nepal", badge: "Bike & Car", desc: "Fast bike & cab rides around Kathmandu & Pokhara.", url: "https://pathao.com/np/", color: "#dc2626", text: "#ffffff" },
+    { name: "inDrive", badge: "Offer Fare", desc: "Popular budget ride app across Nepal.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+  ],
+  BD: [
+    { name: "Pathao", badge: "Bike & Car", desc: "Bangladesh's top bike & car ride app.", url: "https://pathao.com/", color: "#dc2626", text: "#ffffff" },
+    { name: "Uber BD", badge: "Cars & CNG", desc: "Reliable rides across Dhaka & Chattogram.", url: "https://www.uber.com/bd/en/", color: "#111827", text: "#ffffff" },
+  ],
+  PK: [
+    { name: "inDrive", badge: "Offer Fare", desc: "Popular budget rides across Pakistani cities.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+    { name: "Careem PK", badge: "Cars & Bikes", desc: "Safe rides across Karachi, Lahore & Islamabad.", url: "https://www.careem.com/", color: "#16a34a", text: "#ffffff" },
+  ],
+  JP: [
+    { name: "GO Taxi", badge: "Japan #1 Taxi", desc: "Japan's leading official taxi-booking app.", url: "https://go.mo-t.com/", color: "#0284c7", text: "#ffffff" },
+    { name: "Uber JP", badge: "Taxi & Black", desc: "Simple English taxi & ride booking in Japan.", url: "https://www.uber.com/jp/en/", color: "#111827", text: "#ffffff" },
+  ],
+  KR: [
+    { name: "Kakao T", badge: "Korea #1 Taxi", desc: "South Korea's go-to taxi & transit app.", url: "https://www.kakaomobility.com/", color: "#facc15", text: "#14151c" },
+    { name: "Uber KR", badge: "UT / Uber Taxi", desc: "Easy English taxi hailing across Seoul & Busan.", url: "https://www.uber.com/kr/en/", color: "#111827", text: "#ffffff" },
+  ],
+};
+
+export function getRideAppsForCountry(country, placeName = "") {
+  const target = placeName || country?.defaultCity || "";
+  const directionsCard = {
+    name: "Google Maps Route",
+    badge: "Auto / Bus / Bike",
+    desc: `Check live routes, public buses & local rides in ${target}.`,
+    url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`auto stand bus stand taxi near ${target}, ${country?.name || ""}`)}`,
+    color: "#0284c7",
+    text: "#ffffff",
+  };
+
+  if (country && COUNTRY_RIDES_MAP[country.code]) {
+    return [...COUNTRY_RIDES_MAP[country.code], directionsCard];
+  }
+
+  const region = country?.region || "";
+  if (region === "Middle East") {
+    return [
+      { name: "Careem", badge: "Rides & Taxi", desc: "Widely available across Middle East cities.", url: "https://www.careem.com/", color: "#16a34a", text: "#ffffff" },
+      { name: "Uber", badge: "City Rides", desc: "Check Uber ride coverage in your city.", url: "https://www.uber.com/", color: "#111827", text: "#ffffff" },
+      directionsCard,
+    ];
+  }
+  if (region === "Europe") {
+    return [
+      { name: "Uber", badge: "City Rides", desc: "Rides & local taxis across European cities.", url: "https://www.uber.com/", color: "#111827", text: "#ffffff" },
+      { name: "Bolt", badge: "Budget Rides", desc: "Fast affordable rides across Europe.", url: "https://bolt.eu/", color: "#10b981", text: "#14151c" },
+      { name: "FREE NOW", badge: "Local Taxis", desc: "Licensed taxis in major European cities.", url: "https://www.free-now.com/", color: "#dc2626", text: "#ffffff" },
+      directionsCard,
+    ];
+  }
+  if (region === "Americas") {
+    return [
+      { name: "Uber", badge: "City Rides", desc: "Widely available across North & South America.", url: "https://www.uber.com/", color: "#111827", text: "#ffffff" },
+      { name: "inDrive", badge: "Offer Fare", desc: "Popular budget ride app across Latin America.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+      directionsCard,
+    ];
+  }
+  if (region === "Africa") {
+    return [
+      { name: "Bolt", badge: "City Rides", desc: "Popular rides across major African cities.", url: "https://bolt.eu/", color: "#10b981", text: "#14151c" },
+      { name: "Uber", badge: "City Rides", desc: "Check Uber availability in your city.", url: "https://www.uber.com/", color: "#111827", text: "#ffffff" },
+      { name: "inDrive", badge: "Offer Fare", desc: "Flexible local fares where supported.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+      directionsCard,
+    ];
+  }
+
+  return [
+    { name: "Uber", badge: "Global Rides", desc: "Check Uber ride coverage in your area.", url: "https://www.uber.com/", color: "#111827", text: "#ffffff" },
+    { name: "inDrive", badge: "Offer Fare", desc: "Check local ride coverage in your city.", url: "https://indrive.com/", color: "#84cc16", text: "#14151c" },
+    directionsCard,
+  ];
+}
