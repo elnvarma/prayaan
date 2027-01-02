@@ -7955,3 +7955,594 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ============================================================
+   INNOVATIVE INTERACTIVE SMART CHECKLIST & AI PLAN CARDS
+   ============================================================ */
+.app .smart-board {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.app .smart-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(201, 160, 92, 0.16) 0%, rgba(232, 201, 138, 0.08) 100%);
+  border: 1px solid rgba(201, 160, 92, 0.36);
+}
+
+.app .smart-hero.compact {
+  padding: 16px 20px;
+}
+
+.app .smart-hero-text {
+  flex: 1;
+  min-width: 220px;
+}
+
+.app .smart-kicker {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a641b;
+  margin-bottom: 6px;
+}
+
+.app .smart-hero-text h3 {
+  margin: 0;
+  font-size: clamp(19px, 2.5vw, 24px);
+  line-height: 1.25;
+  color: #14151c;
+}
+
+.app .smart-hero-text p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #4f5260;
+}
+
+.app .smart-readiness-ring {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.app .smart-ring-visual {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: conic-gradient(#c9a05c var(--pct, 0%), rgba(17, 19, 25, 0.12) 0);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 22px rgba(201, 160, 92, 0.24);
+  transition: background 0.3s ease;
+}
+
+.app .smart-ring-inner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.app .smart-ring-inner strong {
+  font-size: 15px;
+  color: #14151c;
+}
+
+.app .smart-ring-inner span {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #6b4e16;
+}
+
+.app .smart-ring-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.app .smart-ring-meta strong {
+  font-size: 14px;
+  color: #14151c;
+}
+
+.app .smart-ring-meta span {
+  font-size: 12px;
+  color: #5b5d69;
+}
+
+.app .smart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.app .smart-filters,
+.app .smart-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app .smart-filter-btn,
+.app .smart-icon-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 19, 25, 0.14);
+  background: rgba(255, 255, 255, 0.88);
+  color: #1c1e26;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.app .smart-filter-btn:hover,
+.app .smart-icon-btn:hover {
+  border-color: rgba(201, 160, 92, 0.65);
+  transform: translateY(-1px);
+}
+
+.app .smart-filter-btn.active {
+  background: linear-gradient(135deg, #e8c98a 0%, #c9a05c 100%);
+  color: #14151c;
+  border-color: rgba(201, 160, 92, 0.85);
+}
+
+.app .smart-icon-btn.whatsapp {
+  background: rgba(37, 211, 102, 0.14);
+  border-color: rgba(37, 211, 102, 0.42);
+  color: #0e6f34;
+}
+
+.app .smart-icon-btn.danger {
+  color: #b91c1c;
+  border-color: rgba(185, 28, 28, 0.3);
+}
+
+.app .smart-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(17, 19, 25, 0.08);
+  overflow: hidden;
+}
+
+.app .smart-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c9a05c 0%, #f0d79e 50%, #c9a05c 100%);
+  background-size: 200% 100%;
+  transition: width 0.32s ease;
+}
+
+.app .smart-sections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.app .smart-section-card {
+  border-radius: 20px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(17, 19, 25, 0.1);
+  border-top: 3px solid #c9a05c;
+  box-shadow: 0 12px 28px rgba(17, 19, 25, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.app .smart-section-card:hover {
+  transform: translateY(-2px);
+}
+
+.app .smart-section-card.accent-blue { border-top-color: #3b82f6; }
+.app .smart-section-card.accent-amber { border-top-color: #d97706; }
+.app .smart-section-card.accent-emerald { border-top-color: #10b981; }
+.app .smart-section-card.accent-rose { border-top-color: #f43f5e; }
+
+.app .smart-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app .smart-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app .smart-sec-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  background: rgba(201, 160, 92, 0.15);
+  border: 1px solid rgba(201, 160, 92, 0.3);
+  flex-shrink: 0;
+}
+
+.app .smart-sec-head h4 {
+  margin: 0;
+  font-size: 15.5px;
+  color: #14151c;
+}
+
+.app .smart-sec-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(17, 19, 25, 0.06);
+  color: #4f5260;
+  white-space: nowrap;
+}
+
+.app .smart-sec-count.complete {
+  background: rgba(16, 185, 129, 0.16);
+  color: #065f46;
+}
+
+.app .smart-para {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #363946;
+}
+
+.app .smart-check-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.app .smart-check-items.compact {
+  margin-top: 8px;
+}
+
+.app .smart-check-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(17, 19, 25, 0.08);
+  background: rgba(17, 19, 25, 0.025);
+  color: #1f222c;
+  font-size: 13px;
+  line-height: 1.48;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.app .smart-check-row:hover {
+  background: rgba(201, 160, 92, 0.1);
+  border-color: rgba(201, 160, 92, 0.38);
+}
+
+.app .smart-check-items li.checked .smart-check-row {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.28);
+  opacity: 0.78;
+}
+
+.app .smart-check-items li.checked .smart-check-text {
+  text-decoration: line-through;
+}
+
+.app .smart-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  border: 1.8px solid rgba(201, 160, 92, 0.72);
+  background: rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #14151c;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.18s ease;
+}
+
+.app .smart-checkbox.checked {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.app .smart-check-text strong {
+  color: #14151c;
+}
+
+.app .smart-tip-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: rgba(201, 160, 92, 0.12);
+  border: 1px solid rgba(201, 160, 92, 0.34);
+  font-size: 12.8px;
+  line-height: 1.5;
+  color: #3a2d10;
+}
+
+.app .smart-footer-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(18, 19, 26, 0.95) 0%, rgba(28, 30, 42, 0.92) 100%);
+  border: 1px solid rgba(232, 201, 138, 0.35);
+  color: #f7f4ec;
+}
+
+.app .smart-footer-cta strong {
+  display: block;
+  font-size: 15px;
+  color: #f2dfb6;
+}
+
+.app .smart-footer-cta span {
+  display: block;
+  font-size: 12.5px;
+  color: #cbc4b6;
+  margin-top: 2px;
+}
+
+.app .smart-cta-btn {
+  padding: 11px 18px;
+  border-radius: 13px;
+  border: none;
+  background: linear-gradient(135deg, #e8c98a 0%, #c9a05c 100%);
+  color: #14151c;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(201, 160, 92, 0.3);
+  transition: transform 0.18s ease;
+}
+
+.app .smart-cta-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* Hangout Timeline Cards */
+.app .smart-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.app .smart-timeline-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(17, 19, 25, 0.1);
+}
+
+.app .smart-timeline-step {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8c98a 0%, #c9a05c 100%);
+  color: #14151c;
+  font-size: 14px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.app .smart-timeline-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app .smart-bullet-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #262833;
+}
+
+/* Dark / System Obsidian Smoked Glass overrides */
+.app[data-theme="dark"] .smart-hero,
+.app[data-theme="system"] .smart-hero {
+  background: linear-gradient(135deg, rgba(232, 201, 138, 0.14) 0%, rgba(16, 17, 24, 0.72) 100%);
+  border-color: rgba(232, 201, 138, 0.34);
+}
+
+.app[data-theme="dark"] .smart-kicker,
+.app[data-theme="system"] .smart-kicker {
+  color: #f2dfb6;
+}
+
+.app[data-theme="dark"] .smart-hero-text h3,
+.app[data-theme="dark"] .smart-ring-inner strong,
+.app[data-theme="dark"] .smart-ring-meta strong,
+.app[data-theme="dark"] .smart-sec-head h4,
+.app[data-theme="dark"] .smart-check-text strong,
+.app[data-theme="system"] .smart-hero-text h3,
+.app[data-theme="system"] .smart-ring-inner strong,
+.app[data-theme="system"] .smart-ring-meta strong,
+.app[data-theme="system"] .smart-sec-head h4,
+.app[data-theme="system"] .smart-check-text strong {
+  color: #f7f4ec;
+}
+
+.app[data-theme="dark"] .smart-hero-text p,
+.app[data-theme="dark"] .smart-ring-meta span,
+.app[data-theme="dark"] .smart-para,
+.app[data-theme="dark"] .smart-bullet-list,
+.app[data-theme="system"] .smart-hero-text p,
+.app[data-theme="system"] .smart-ring-meta span,
+.app[data-theme="system"] .smart-para,
+.app[data-theme="system"] .smart-bullet-list {
+  color: #cfc8ba;
+}
+
+.app[data-theme="dark"] .smart-ring-visual,
+.app[data-theme="system"] .smart-ring-visual {
+  background: conic-gradient(#e8c98a var(--pct, 0%), rgba(255, 255, 255, 0.12) 0);
+}
+
+.app[data-theme="dark"] .smart-ring-inner,
+.app[data-theme="system"] .smart-ring-inner {
+  background: #14151c;
+}
+
+.app[data-theme="dark"] .smart-ring-inner span,
+.app[data-theme="system"] .smart-ring-inner span {
+  color: #e8c98a;
+}
+
+.app[data-theme="dark"] .smart-filter-btn:not(.active),
+.app[data-theme="dark"] .smart-icon-btn:not(.whatsapp),
+.app[data-theme="system"] .smart-filter-btn:not(.active),
+.app[data-theme="system"] .smart-icon-btn:not(.whatsapp) {
+  background: rgba(28, 30, 40, 0.9);
+  border-color: rgba(232, 201, 138, 0.22);
+  color: #ebe6da;
+}
+
+.app[data-theme="dark"] .smart-icon-btn.whatsapp,
+.app[data-theme="system"] .smart-icon-btn.whatsapp {
+  background: rgba(37, 211, 102, 0.16);
+  border-color: rgba(37, 211, 102, 0.45);
+  color: #86efac;
+}
+
+.app[data-theme="dark"] .smart-icon-btn.danger,
+.app[data-theme="system"] .smart-icon-btn.danger {
+  color: #fca5a5;
+  border-color: rgba(252, 165, 165, 0.35);
+}
+
+.app[data-theme="dark"] .smart-progress-track,
+.app[data-theme="system"] .smart-progress-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app[data-theme="dark"] .smart-section-card,
+.app[data-theme="dark"] .smart-timeline-card,
+.app[data-theme="system"] .smart-section-card,
+.app[data-theme="system"] .smart-timeline-card {
+  background: rgba(20, 21, 29, 0.88);
+  border-color: rgba(232, 201, 138, 0.16);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+}
+
+.app[data-theme="dark"] .smart-sec-count,
+.app[data-theme="system"] .smart-sec-count {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2dcd0;
+}
+
+.app[data-theme="dark"] .smart-sec-count.complete,
+.app[data-theme="system"] .smart-sec-count.complete {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+.app[data-theme="dark"] .smart-check-row,
+.app[data-theme="system"] .smart-check-row {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e6dfd1;
+}
+
+.app[data-theme="dark"] .smart-check-row:hover,
+.app[data-theme="system"] .smart-check-row:hover {
+  background: rgba(232, 201, 138, 0.11);
+  border-color: rgba(232, 201, 138, 0.36);
+}
+
+.app[data-theme="dark"] .smart-check-items li.checked .smart-check-row,
+.app[data-theme="system"] .smart-check-items li.checked .smart-check-row {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.32);
+}
+
+.app[data-theme="dark"] .smart-checkbox:not(.checked),
+.app[data-theme="system"] .smart-checkbox:not(.checked) {
+  background: rgba(16, 17, 23, 0.85);
+  border-color: rgba(232, 201, 138, 0.65);
+}
+
+.app[data-theme="dark"] .smart-tip-callout,
+.app[data-theme="system"] .smart-tip-callout {
+  background: rgba(232, 201, 138, 0.12);
+  border-color: rgba(232, 201, 138, 0.3);
+  color: #f2dfb6;
+}
+
+@media (max-width: 640px) {
+  .app .smart-sections-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app .smart-hero {
+    padding: 16px;
+  }
+
+  .app .smart-timeline-card {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .app .smart-footer-cta {
+    padding: 16px;
+  }
+
+  .app .smart-cta-btn {
+    width: 100%;
+  }
+}

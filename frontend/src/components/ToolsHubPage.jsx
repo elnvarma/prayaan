@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { postAiApi } from "../utils/api";
 import { trackEvent } from "../utils/analytics";
+import { SmartChecklistBoard, SmartPlanCards } from "./AiSmartOutput";
+import { stripMarkdown } from "../utils/aiMarkdown";
 
 const SPLIT_STORAGE_KEY = "lokhvihar-standalone-bills-v1";
+const VISA_CHECKS_STORAGE_KEY = "lokhvihar-visa-checks-v1";
 
 const TOOL_TABS = [
   { id: "split", icon: "💸", label: "Split Bills" },
@@ -432,6 +435,23 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const [selectedCountry, setSelectedCountry] = useState("Thailand");
   const [visaAiResult, setVisaAiResult] = useState("");
   const [visaAiLoading, setVisaAiLoading] = useState(false);
+  const [visaFilter, setVisaFilter] = useState("all");
+  const [checkedVisaMap, setCheckedVisaMap] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VISA_CHECKS_STORAGE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VISA_CHECKS_STORAGE_KEY, JSON.stringify(checkedVisaMap));
+    } catch {
+      // ignore storage errors
+    }
+  }, [checkedVisaMap]);
 
   // 5. Currency Converter state
   const [amountInput, setAmountInput] = useState("1000");
@@ -546,7 +566,7 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
     setHangoutResult("");
     trackEvent("hangout_plan_generated", { city: hangoutCity.trim(), vibe: hangoutVibe });
     try {
-      const prompt = `Create a fun, practical local hangout plan in ${hangoutCity.trim()} for ${hangoutSlot} with a budget of around ₹${hangoutBudget} per person. Vibe: ${hangoutVibe}. Include 3 to 4 realistic stops with approximate timings, what to try/eat, and rough cost estimate per person. Keep it short, crisp, bullet-formatted, and clearly note prices are estimates.`;
+      const prompt = `Create a fun, practical local hangout plan in ${hangoutCity.trim()} for ${hangoutSlot} with a budget of around ₹${hangoutBudget} per person. Vibe: ${hangoutVibe}. Format strictly with ### headings for each time stop (3 to 4 stops) followed by short bullet points (what to do, what to eat/try, rough cost estimate). End with one brief note that prices are approximate estimates.`;
       const data = await postAiApi("chat", { message: prompt, history: [] }, { timeoutMs: 45000 });
       setHangoutResult(data?.reply || "Unable to generate hangout plan right now.");
     } catch (err) {
@@ -559,14 +579,42 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
   const generateVisaChecklist = async () => {
     setVisaAiLoading(true);
     setVisaAiResult("");
+    setVisaFilter("all");
     try {
-      const prompt = `For an Indian passport holder travelling to ${selectedCountry}, give a concise, practical checklist: visa rules (note to verify officially), required documents, packing essentials, money/SIM tips, and 3 quick safety reminders. Keep it short and readable.`;
+      const prompt = `For an Indian passport holder travelling to ${selectedCountry}, create a crisp, practical trip checklist. Use exactly these ### section headings:\n### Visa Rules\n### Required Documents\n### Packing Essentials\n### Money & SIM Tips\n### Quick Safety Reminders\nKeep each item as a concise bullet point (max 1 line). For visa/fee/fund rules, remind the traveler to verify on the official embassy portal instead of guaranteeing exact numbers. Add one helpful blockquote tip starting with "> Tip:". Do not use horizontal rules (---).`;
       const data = await postAiApi("chat", { message: prompt, history: [] }, { timeoutMs: 45000 });
       setVisaAiResult(data?.reply || "Unable to load checklist right now.");
     } catch (err) {
       onToast?.(err?.message || "Unable to load checklist.", "error");
     } finally {
       setVisaAiLoading(false);
+    }
+  };
+
+  const toggleVisaCheck = (key) => {
+    setCheckedVisaMap((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const resetCountryVisaChecks = (countryName) => {
+    setCheckedVisaMap((prev) => {
+      const next = {};
+      Object.entries(prev).forEach(([k, v]) => {
+        if (!k.startsWith(`${countryName}::`)) next[k] = v;
+      });
+      return next;
+    });
+    onToast?.(`Cleared saved checks for ${countryName}.`, "info");
+  };
+
+  const copyPlainText = async (raw, label) => {
+    try {
+      await navigator.clipboard.writeText(stripMarkdown(raw));
+      onToast?.(`${label} copied!`, "success");
+    } catch {
+      onToast?.("Unable to copy automatically.", "warning");
     }
   };
 
@@ -852,29 +900,39 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
             </form>
 
             {hangoutResult && (
-              <div className="tools-ai-output">
-                <pre>{hangoutResult}</pre>
-                <div className="tools-quick-links">
-                  <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer">Zomato ↗</a>
-                  <a href="https://www.eazydiner.com/" target="_blank" rel="noopener noreferrer">EazyDiner ↗</a>
-                  <a href="https://in.bookmyshow.com/" target="_blank" rel="noopener noreferrer">BookMyShow ↗</a>
-                  <button
-                    type="button"
-                    className="results-action-btn whatsapp"
-                    onClick={() =>
-                      window.open(
-                        `https://wa.me/?text=${encodeURIComponent(
-                          `${hangoutCity} Hangout Plan (${hangoutVibe}):\n\n${hangoutResult}\n\nPlan on LOKHVIHAR: https://prayaan-chi.vercel.app/#tools`
-                        )}`,
-                        "_blank",
-                        "noopener,noreferrer"
-                      )
-                    }
-                  >
-                    Share on WhatsApp ↗
-                  </button>
-                </div>
-              </div>
+              <SmartPlanCards
+                markdown={hangoutResult}
+                title={`${hangoutCity} — ${hangoutVibe}`}
+                quickLinks={
+                  <div className="tools-quick-links">
+                    <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer">Zomato ↗</a>
+                    <a href="https://www.eazydiner.com/" target="_blank" rel="noopener noreferrer">EazyDiner ↗</a>
+                    <a href="https://in.bookmyshow.com/" target="_blank" rel="noopener noreferrer">BookMyShow ↗</a>
+                    <button
+                      type="button"
+                      className="smart-icon-btn"
+                      onClick={() => copyPlainText(hangoutResult, "Hangout plan")}
+                    >
+                      Copy Plan
+                    </button>
+                    <button
+                      type="button"
+                      className="results-action-btn whatsapp"
+                      onClick={() =>
+                        window.open(
+                          `https://wa.me/?text=${encodeURIComponent(
+                            `${hangoutCity} Hangout Plan (${hangoutVibe}):\n\n${stripMarkdown(hangoutResult)}\n\nPlan on LOKHVIHAR: https://prayaan-chi.vercel.app/#tools`
+                          )}`,
+                          "_blank",
+                          "noopener,noreferrer"
+                        )
+                      }
+                    >
+                      Share on WhatsApp ↗
+                    </button>
+                  </div>
+                }
+              />
             )}
           </div>
         )}
@@ -953,11 +1011,30 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
               <p className="tools-tip" style={{ marginTop: 8 }}>
                 <strong>Visa rule:</strong> {selectedVisa.visa}
               </p>
-              <ul className="tools-check-list">
-                {selectedVisa.docs.map((doc) => (
-                  <li key={doc}>✓ {doc}</li>
-                ))}
+
+              {/* Static quick checklist is also interactive right away */}
+              <ul className="smart-check-items compact">
+                {selectedVisa.docs.map((doc, idx) => {
+                  const quickKey = `${selectedVisa.country}::quick::${idx}`;
+                  const done = Boolean(checkedVisaMap[quickKey]);
+                  return (
+                    <li key={quickKey} className={done ? "checked" : ""}>
+                      <button
+                        type="button"
+                        className="smart-check-row"
+                        onClick={() => toggleVisaCheck(quickKey)}
+                        aria-pressed={done}
+                      >
+                        <span className={`smart-checkbox ${done ? "checked" : ""}`} aria-hidden="true">
+                          {done ? "✓" : ""}
+                        </span>
+                        <span className="smart-check-text">{doc}</span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+
               <button
                 type="button"
                 className="booking-search-button"
@@ -966,14 +1043,37 @@ function ToolsHubPage({ onPlanPreset, onNavigate, onToast }) {
                 onClick={generateVisaChecklist}
               >
                 {visaAiLoading
-                  ? "Checking with LOKHVIHAR AI..."
-                  : `Get Detailed AI Checklist for ${selectedVisa.country} →`}
+                  ? "Building Interactive Smart Checklist..."
+                  : `Generate Interactive AI Checklist for ${selectedVisa.country} →`}
               </button>
+
               {visaAiResult && (
-                <div className="tools-ai-output" style={{ marginTop: 14 }}>
-                  <pre>{visaAiResult}</pre>
-                </div>
+                <SmartChecklistBoard
+                  markdown={visaAiResult}
+                  country={selectedVisa.country}
+                  checkedMap={checkedVisaMap}
+                  onToggleItem={toggleVisaCheck}
+                  onResetChecks={() => resetCountryVisaChecks(selectedVisa.country)}
+                  filter={visaFilter}
+                  onFilterChange={setVisaFilter}
+                  onCopy={() => copyPlainText(visaAiResult, `${selectedVisa.country} checklist`)}
+                  onShareWhatsApp={() =>
+                    window.open(
+                      `https://wa.me/?text=${encodeURIComponent(
+                        `LOKHVIHAR ${selectedVisa.country} Trip Checklist (Indian Passport):\n\n${stripMarkdown(visaAiResult)}\n\nInteractive checklist: https://prayaan-chi.vercel.app/#tools`
+                      )}`,
+                      "_blank",
+                      "noopener,noreferrer"
+                    )
+                  }
+                  onPlanTrip={() =>
+                    onPlanPreset?.({
+                      destination: selectedVisa.country.replace(/\s*\(.*?\)\s*/g, "").trim(),
+                    })
+                  }
+                />
               )}
+
               <p className="tools-disclaimer">
                 Note: Visa rules change frequently — always verify with the official embassy portal before booking.
               </p>
