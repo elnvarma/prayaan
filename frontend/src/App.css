@@ -8925,3 +8925,176 @@
     padding: 14px;
   }
 }
+
+/* ============================================================
+   GLOBAL WEEKEND CHILL — COUNTRY SWITCHER & INSTANT APPS
+   ============================================================ */
+.app .chill-country-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 auto 24px;
+  padding: 12px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(17, 19, 25, 0.1);
+  box-shadow: 0 16px 38px rgba(17, 19, 25, 0.1);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+.app .chill-country-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 19, 25, 0.12);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1c1e26;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.app .chill-country-pill:hover {
+  border-color: rgba(201, 160, 92, 0.6);
+  transform: translateY(-1px);
+}
+
+.app .chill-country-pill.active {
+  background: linear-gradient(135deg, #e8c98a 0%, #c9a05c 100%);
+  color: #14151c;
+  border-color: rgba(201, 160, 92, 0.9);
+  box-shadow: 0 8px 18px rgba(201, 160, 92, 0.28);
+}
+
+.app .chill-city-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app .chill-chip-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5b5d69;
+  margin-right: 4px;
+}
+
+.app .chill-apps-panel {
+  margin-top: 24px;
+}
+
+.app .chill-apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 16px;
+}
+
+.app .chill-app-card {
+  border-radius: 20px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(17, 19, 25, 0.1);
+  box-shadow: 0 12px 28px rgba(17, 19, 25, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.app .chill-app-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201, 160, 92, 0.6);
+}
+
+.app .chill-app-card .booking-portal-cta {
+  margin-top: auto;
+}
+
+.app .chill-app-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app .chill-app-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.app .chill-app-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.app .chill-app-title h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #14151c;
+}
+
+/* Dark / System Obsidian Smoked Glass overrides */
+.app[data-theme="dark"] .chill-country-bar,
+.app[data-theme="system"] .chill-country-bar {
+  background: rgba(15, 16, 22, 0.72);
+  border: 1px solid rgba(232, 201, 138, 0.22);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.app[data-theme="dark"] .chill-country-pill:not(.active),
+.app[data-theme="system"] .chill-country-pill:not(.active) {
+  background: rgba(26, 28, 38, 0.88);
+  border-color: rgba(232, 201, 138, 0.18);
+  color: #ebe6da;
+}
+
+.app[data-theme="dark"] .chill-chip-label,
+.app[data-theme="system"] .chill-chip-label {
+  color: #b7b0a2;
+}
+
+.app[data-theme="dark"] .chill-app-card,
+.app[data-theme="system"] .chill-app-card {
+  background: rgba(22, 24, 33, 0.84);
+  border-color: rgba(232, 201, 138, 0.16);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+}
+
+.app[data-theme="dark"] .chill-app-title h3,
+.app[data-theme="system"] .chill-app-title h3 {
+  color: #f7f4ec;
+}
+
+@media (max-width: 640px) {
+  .app .chill-country-bar {
+    gap: 6px;
+    padding: 9px;
+  }
+
+  .app .chill-country-pill {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .app .chill-apps-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1426,8 +1426,8 @@ function App() {
             type="button"
             className={`theme-toggle tools-nav-icon ${activePage === "tools" ? "active" : ""}`}
             onClick={() => navigate("tools")}
-            aria-label="Open Travel & Daily Tools Hub"
-            title="Tools Hub (Split Bills, Hangouts, Weekends, Currency & Guides)"
+            aria-label="Open Weekend Chill & Local Apps"
+            title="Weekend Chill (Global Hangouts, Zepto, Blinkit, Instamart & Local Apps)"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="7" height="7" rx="1.8" />

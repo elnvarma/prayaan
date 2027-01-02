@@ -237,7 +237,11 @@ export function SmartPlanCards({ markdown, title, city, budget, slot, vibe, quic
     const visitedCount = hangout.stops.filter((s) => visitedIds[s.id]).length;
     const costShort = hangout.totalCost
       ? hangout.totalCost.replace(/\(.*\)/g, "").trim()
-      : `~₹${budget}`;
+      : budget
+      ? /^[0-9]/.test(String(budget))
+        ? `~₹${budget}`
+        : `~${budget}`
+      : "Estimate";
     const mapsQueryBase = city ? ` ${city}` : "";
 
     return (
